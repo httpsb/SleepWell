@@ -1,0 +1,309 @@
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11.5 12 5l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-5H9v5H5.5A1.5 1.5 0 0 1 4 19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-fish" viewBox="0 0 24 24"><path d="M3 12c3-5 9-6 13-3l4-3v12l-4-3c-4 3-10 2-13-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="8.5" cy="11" r="1.2" fill="currentColor"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z M12 6v13.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-shell" viewBox="0 0 24 24"><path d="M12 4c-5 0-8 4-8 9 0 2 1 3 2 4h12c1-1 2-2 2-4 0-5-3-9-8-9z M12 4v13 M8 6.5 9.5 17 M16 6.5 14.5 17 M5 9.5l3 7.5 M19 9.5l-3 7.5 M9 17l-1 3h8l-1-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M5 6h9M18 6h1M5 12h3M12 12h7M5 18h11M20 18h-1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="6" r="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="12" r="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="18" r="2" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-food" viewBox="0 0 24 24"><circle cx="8" cy="9" r="3.4" fill="#FFB15E"/><circle cx="15.5" cy="8" r="2.8" fill="#FF9F8A"/><circle cx="12" cy="15.5" r="3.6" fill="#FFE16A" stroke="#E0A93A" stroke-width=".8"/></symbol>
+  </defs>
+</svg>
+
+<template id="otter-tpl">
+  <svg viewBox="0 0 200 190" role="img" aria-label="Sea otter companion">
+    <g class="day-only"><circle cx="160" cy="34" r="20" fill="#FFE16A"/><g stroke="#FFE16A" stroke-width="4" stroke-linecap="round"><path d="M160 4v6M160 58v6M130 34h6M184 34h6M139 13l4 4M177 51l4 4M139 55l4-4M177 17l4-4"/></g></g>
+    <g class="night-only"><path d="M168 18a20 20 0 1 0 14 34 16 16 0 1 1-14-34z" fill="#FFE16A"/><circle cx="34" cy="26" r="3" fill="#FFFFFF"/><circle cx="20" cy="50" r="2" fill="#FFFFFF"/><circle cx="182" cy="84" r="2.5" fill="#FFFFFF"/></g>
+    <ellipse cx="100" cy="176" rx="70" ry="10" fill="#42C6E8" opacity=".25"/>
+    <g class="breath">
+      <path d="M58 168c-10-30-6-74 42-74s52 44 42 74z" fill="#B98762"/>
+      <ellipse cx="100" cy="140" rx="28" ry="30" fill="#F4DCC0"/>
+      <g class="night-only"><path d="M64 150c4-22 68-22 72 0 0 12-72 12-72 0z" fill="#FFB8D2"/><path d="M78 133l6 22M92 129l2 26M108 129l-2 26M122 133l-6 22" stroke="#F38AB3" stroke-width="2.5" stroke-linecap="round"/></g>
+      <g class="day-only"><rect class="arm-l" x="54" y="102" width="16" height="40" rx="8" fill="#A97752"/><rect class="arm-r" x="130" y="102" width="16" height="40" rx="8" fill="#A97752"/></g>
+      <g class="night-only"><rect x="62" y="130" width="34" height="15" rx="7.5" fill="#A97752"/><rect x="104" y="130" width="34" height="15" rx="7.5" fill="#A97752"/></g>
+      <circle cx="68" cy="50" r="10" fill="#A97752"/><circle cx="132" cy="50" r="10" fill="#A97752"/>
+      <circle cx="68" cy="50" r="4.5" fill="#F4DCC0"/><circle cx="132" cy="50" r="4.5" fill="#F4DCC0"/>
+      <circle cx="100" cy="72" r="38" fill="#B98762"/>
+      <ellipse cx="100" cy="86" rx="24" ry="17" fill="#F4DCC0"/>
+      <g class="eyes-open day-only"><ellipse cx="86" cy="68" rx="4.5" ry="5.5" fill="#244653"/><ellipse cx="114" cy="68" rx="4.5" ry="5.5" fill="#244653"/><circle cx="87.5" cy="66" r="1.5" fill="#FFFFFF"/><circle cx="115.5" cy="66" r="1.5" fill="#FFFFFF"/></g>
+      <g class="night-only" stroke="#244653" stroke-width="2.6" fill="none" stroke-linecap="round"><path d="M80 69q6 5 12 0"/><path d="M108 69q6 5 12 0"/></g>
+      <circle cx="76" cy="82" r="5.5" fill="#FFB8D2" opacity=".75"/><circle cx="124" cy="82" r="5.5" fill="#FFB8D2" opacity=".75"/>
+      <ellipse cx="100" cy="80" rx="6.5" ry="4.5" fill="#244653"/>
+      <path d="M93 89q7 6 14 0" stroke="#244653" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      <g stroke="#7A5A44" stroke-width="1.4" stroke-linecap="round"><path d="M80 86l-14-3M80 90l-14 1M120 86l14-3M120 90l14 1"/></g>
+      <g class="night-only"><path d="M64 46c6-30 58-36 74-6-22-8-52-8-74 6z" fill="#D9C7FF"/><path d="M136 40c16 2 24 14 24 28" stroke="#D9C7FF" stroke-width="9" stroke-linecap="round" fill="none"/><circle cx="160" cy="72" r="8" fill="#FFFFFF" stroke="#D9C7FF" stroke-width="2"/></g>
+    </g>
+    <g class="night-only zzz" font-family="Fredoka, sans-serif" font-weight="700" fill="#1C7895"><text x="150" y="104" font-size="14">z</text><text x="158" y="94" font-size="17">z</text><text x="166" y="84" font-size="20">z</text></g>
+  </svg>
+</template>
+
+<div class="shell">
+  <nav class="side" aria-label="Main">
+    <div class="brand"><svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true" style="color:#1C7895"><use href="#i-fish"/></svg><span class="brand-word"><span>Sleep</span><span>Well</span></span></div>
+    <button class="navbtn" data-nav="home"><svg aria-hidden="true"><use href="#i-home"/></svg>Home</button>
+    <button class="navbtn" data-nav="aquarium"><svg aria-hidden="true"><use href="#i-fish"/></svg>My Aquarium</button>
+    <button class="navbtn" data-nav="journal"><svg aria-hidden="true"><use href="#i-book"/></svg>Sleep Journal</button>
+    <button class="navbtn" data-nav="mermaid"><svg aria-hidden="true"><use href="#i-shell"/></svg>Mermaid Guide</button>
+    <button class="navbtn" data-nav="preferences"><svg aria-hidden="true"><use href="#i-sliders"/></svg>Settings</button>
+    <p class="small muted" style="margin-top:auto;padding:8px">Academic prototype. Not a diagnostic tool.</p>
+  </nav>
+
+  <main id="main">
+    <div class="mobile-brand"><span class="brand-word"><span>Sleep</span><span>Well</span></span><span class="hud-chip" style="background:#fff"><svg class="food-icon" aria-hidden="true"><use href="#i-food"/></svg><span data-food>0</span><span class="sr">fish food</span></span></div>
+
+    <!-- ================= HOME ================= -->
+    <section class="view" id="v-home" aria-labelledby="home-title">
+      <div class="hero" id="hero">
+        <div class="hero-text">
+          <span class="eyebrow" id="hero-eyebrow">Morning</span>
+          <h1 id="home-title">Good morning, ocean friend.</h1>
+          <p class="speech" id="otter-line">Take a moment to notice how you're feeling today.</p>
+        </div>
+        <div class="otter otter-box" id="hero-otter"></div>
+      </div>
+
+      <div class="notice" id="demo-notice" hidden><span aria-hidden="true">🫧</span><p id="demo-notice-text"></p></div>
+
+      <!-- Morning layout -->
+      <div id="home-morning" class="grid-2">
+        <div class="card" id="checkin-card">
+          <div class="card-head"><h2>Morning check-in</h2><span class="pill food" id="checkin-reward-pill">+1 fish food</span></div>
+          <form id="checkin-form" class="stack" novalidate>
+            <fieldset class="moods" id="moods">
+              <legend class="sr">How are you feeling this morning?</legend>
+            </fieldset>
+            <p class="muted small" id="checkin-q">How are you feeling this morning?</p>
+            <div id="checkin-extra" class="stack" hidden>
+              <p class="small" style="font-weight:800">Anything you'd like to note? <span class="muted" style="font-weight:600">(optional)</span></p>
+              <div class="tags" id="tags"></div>
+              <label class="sr" for="reflection">Reflection</label>
+              <textarea id="reflection" placeholder="A few words about your night or morning, if you like"></textarea>
+              <div class="row"><button class="btn" type="submit" id="checkin-save">Save check-in</button><span class="small muted">There's no right or wrong answer.</span></div>
+            </div>
+          </form>
+          <div id="checkin-done" hidden></div>
+        </div>
+
+        <div class="stack">
+          <div class="card">
+            <div class="card-head"><h2>Your aquarium</h2><button class="btn small soft" data-nav="aquarium">Visit</button></div>
+            <div class="tank preview" id="tank-preview"><canvas aria-label="Aquarium preview with swimming fish" role="img"></canvas>
+              <div class="tank-hud"><span class="hud-chip"><svg class="food-icon" aria-hidden="true"><use href="#i-food"/></svg><span data-food>0</span>&nbsp;food</span><span class="hud-chip" data-stage-name>First Waters</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>Last night</h2><span class="pill research">Research BCG</span></div>
+            <div id="home-report"></div>
+          </div>
+          <div class="card row" style="justify-content:space-between">
+            <div class="row" style="flex-wrap:nowrap"><div style="width:58px;flex:none" class="mermaid-mini" aria-hidden="true"></div><p><b>Marina the mermaid</b><br><span class="small muted">Questions about sleep? She's happy to explain.</span></p></div>
+            <button class="btn small peach" data-nav="mermaid">Chat with Marina</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Evening layout -->
+      <div id="home-evening" class="grid-2" hidden>
+        <div class="stack">
+          <div class="card">
+            <div class="card-head"><h2>Water ambience</h2><span class="wave" id="wave-home" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
+            <div class="amb" data-amb></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>A minute of quiet</h2><span class="small muted">optional</span></div>
+            <div class="breathe">
+              <div class="bubble-breath" id="breath-bubble"><span id="breath-label">Ready</span></div>
+              <p class="small muted" style="text-align:center;max-width:36ch">Breathe in as the bubble grows, out as it settles. Stop any time.</p>
+              <button class="btn soft small" id="breath-btn">Start</button>
+            </div>
+          </div>
+        </div>
+        <div class="stack">
+          <div class="tank preview" id="tank-night" style="height:240px"><canvas aria-label="Calm aquarium scene" role="img"></canvas></div>
+          <div class="card">
+            <div class="card-head"><h2>Anything on your mind?</h2><span class="small muted">optional, private</span></div>
+            <label class="sr" for="bed-note">Bedtime reflection</label>
+            <textarea id="bed-note" placeholder="Set a thought down here so it can wait until morning"></textarea>
+            <div class="row" style="margin-top:10px"><button class="btn soft small" id="bed-note-save">Save note</button><span class="small muted" id="bed-note-status"></span></div>
+          </div>
+          <button class="btn sun" id="ready-bed" style="justify-self:stretch;min-height:54px;font-size:1.05rem">I'm ready for bed</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= AQUARIUM ================= -->
+    <section class="view" id="v-aquarium" hidden aria-labelledby="aq-title">
+      <div class="card-head" style="margin:0"><div><h1 id="aq-title">My Little Ocean</h1><p class="muted">Grows with your reflections and learning. Never with "good" sleep.</p></div></div>
+      <div class="tank full" id="tank-main"><canvas aria-label="Your aquarium. Tap a fish to select it." role="img"></canvas>
+        <div class="tank-hud"><span class="hud-chip"><svg class="food-icon" aria-hidden="true"><use href="#i-food"/></svg><span data-food>0</span>&nbsp;food</span><span class="hud-chip" data-stage-name>First Waters</span></div>
+      </div>
+      <div class="card row" style="justify-content:space-between">
+        <p id="feed-status" aria-live="polite"><b>Pick a fish</b> below or tap one in the water, then feed it.</p>
+        <button class="btn sun" id="feed-btn">Feed <span id="feed-name">a fish</span></button>
+      </div>
+      <div class="grid-2">
+        <div class="card"><div class="card-head"><h2>Fish collection</h2><span class="small muted" id="fish-count"></span></div><div class="fish-grid" id="fish-grid"></div></div>
+        <div class="stack">
+          <div class="card">
+            <div class="card-head"><h2>Sanctuary level</h2><span class="pill computed" id="stage-pill">Stage 1</span></div>
+            <p id="stage-text" class="small"></p>
+            <div class="progress" style="margin:10px 0"><i id="stage-bar" style="width:0%"></i></div>
+            <p class="small muted" id="stage-next"></p>
+          </div>
+          <div class="card"><div class="card-head"><h2>Landscape</h2></div><div class="deco-list" id="deco-list"></div></div>
+          <div class="card">
+            <div class="card-head"><h2>How fish food works</h2></div>
+            <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:4px" id="reward-rules"></ul>
+            <p class="small muted" style="margin-top:8px">No streaks, nothing is lost if you take a break, and every mood earns the same.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= JOURNAL ================= -->
+    <section class="view" id="v-journal" hidden aria-labelledby="j-title">
+      <div><h1 id="j-title">Sleep Journal</h1><p class="muted">Overnight observations and morning reflections, kept side by side but never mixed up.</p></div>
+      <div class="row">
+        <div class="segmented" role="group" aria-label="Whose diary to show" id="diary-switch">
+          <button data-diary="me" aria-pressed="true">My entries</button>
+          <button data-diary="hana" aria-pressed="false">Hana (demo)</button>
+          <button data-diary="mark" aria-pressed="false">Mark (demo)</button>
+        </div>
+      </div>
+      <div class="notice" id="persona-notice" hidden></div>
+
+      <div class="card">
+        <div class="card-head"><h2>Overnight recordings</h2><span class="pill research">Research BCG data</span></div>
+        <div id="research-panel"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h2>Morning reflections</h2><span id="diary-pill"></span></div>
+          <div class="strip" id="mood-strip" aria-label="Recent moods"></div>
+          <div class="stack" id="entries" style="margin-top:12px"></div>
+        </div>
+        <div class="stack">
+          <div class="card" id="pattern-card"></div>
+          <div class="card">
+            <div class="card-head"><h2>What each label means</h2></div>
+            <div class="stack small">
+              <p><span class="pill research">Research BCG</span> Values computed from a published under-mattress sensor recording.</p>
+              <p><span class="pill computed">Computed</span> Calculated by SleepWell's processing pipeline. Exploratory.</p>
+              <p><span class="pill user">Your entry</span> Something you reported yourself.</p>
+              <p><span class="pill sim">Simulated</span> Invented diary for a fictional demo persona.</p>
+              <p><span class="pill ai">AI-written</span> Text written by the mermaid from verified information.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= MERMAID ================= -->
+    <section class="view" id="v-mermaid" hidden aria-labelledby="m-title">
+      <div><h1 id="m-title">Mermaid Guide</h1><p class="muted">Marina explains sleep ideas and helps you reflect. She isn't a doctor or therapist.</p></div>
+      <div class="card">
+        <div class="lagoon">
+          <div class="mermaid-fig" id="mermaid-fig" aria-hidden="true"></div>
+          <div class="cloud" aria-live="polite">
+            <span class="bump3"></span><span class="tail1"></span><span class="tail2"></span>
+            <div class="cloud-body" id="cloud-body"></div>
+          </div>
+        </div>
+        <div class="row" style="margin-top:14px" id="mode-row"><span class="pill illus" id="guide-mode">Connecting…</span><span class="small muted">Conversations stay on this page and are cleared when you leave.</span></div>
+      </div>
+      <div class="card stack">
+        <div class="history" id="history" aria-label="Conversation history"></div>
+        <div class="chips" id="suggestions"></div>
+        <form class="composer" id="chat-form">
+          <label class="sr" for="chat-input">Message Marina</label>
+          <textarea id="chat-input" rows="1" placeholder="Ask Marina about sleep…" maxlength="600"></textarea>
+          <button class="btn" type="submit" id="chat-send">Send</button>
+        </form>
+        <div class="row"><button class="btn ghost small" id="chat-clear">Clear conversation</button></div>
+      </div>
+      <div>
+        <div class="card-head"><h2>Little lessons</h2><span class="pill food">+1 food for each new card read</span></div>
+        <div class="grid-3" id="kb-cards"></div>
+      </div>
+    </section>
+
+    <!-- ================= PREFERENCES ================= -->
+    <section class="view" id="v-preferences" hidden aria-labelledby="p-title">
+      <h1 id="p-title">Settings</h1>
+      <div class="card">
+        <h2 style="margin-bottom:6px">Sound</h2>
+        <div class="amb" data-amb></div>
+      </div>
+      <div class="card">
+        <h2 style="margin-bottom:6px">Display</h2>
+        <div class="prefs-row"><div><b>Calmer motion</b><p class="small muted">Stops swimming, drifting and swaying. Follows your device setting unless you change it here.</p></div>
+          <select id="pref-motion" style="width:auto"><option value="system">Match device</option><option value="reduce">Reduce motion</option><option value="full">Full motion</option></select></div>
+      </div>
+      <div class="card">
+        <h2 style="margin-bottom:6px">Demo controls</h2>
+        <div class="prefs-row"><div><b>Morning or evening view</b><p class="small muted">For testing. "Automatic" follows your local time.</p></div>
+          <select id="pref-mode" style="width:auto"><option value="auto">Automatic</option><option value="morning">Morning</option><option value="evening">Evening</option></select></div>
+        <div class="prefs-row"><div><b>Demo persona</b><p class="small muted">Shows a fictional diary beside research recordings. Persona entries are simulated and never saved as yours.</p></div>
+          <select id="pref-persona" style="width:auto"><option value="none">None</option><option value="hana">Hana, university student</option><option value="mark">Mark, office worker and dad</option></select></div>
+        <div class="prefs-row"><div><b>Reset aquarium</b><p class="small muted">Clears fish food, fish and reward history. Your check-ins stay.</p></div><button class="btn soft small" data-confirm="reset-aquarium">Reset aquarium</button></div>
+        <div class="prefs-row"><div><b>Delete my check-ins</b><p class="small muted">Removes every morning entry and bedtime note you wrote.</p></div><button class="btn soft small" data-confirm="delete-entries">Delete entries</button></div>
+        <div class="prefs-row"><div><b>Remove loaded research file</b><p class="small muted">Only affects a file you loaded yourself.</p></div><button class="btn soft small" data-confirm="remove-research">Remove file</button></div>
+        <div id="confirm-box" hidden class="notice" style="margin-top:10px"></div>
+      </div>
+      <div class="card stack">
+        <h2>Privacy</h2>
+        <p class="small">Everything you enter stays in this browser on this device. Nothing is sent anywhere except the questions you type to Marina in live mode, along with short derived observations (never raw signals, never your diary). Chats are not saved.</p>
+      </div>
+      <div class="card stack" id="about">
+        <h2>Data and credits</h2>
+        <p class="small">Overnight signals come from the published Beijing Sport University ballistocardiogram (BCG) dataset: recordings from 32 participants across 212 nights, made with an under-mattress piezoelectric sensor in participants' own homes, with reference heart-rate and respiration signals.</p>
+        <p class="cite">A ballistocardiogram dataset with reference sensor signals in long-term natural sleep environments. <i>Scientific Data</i> (2024). <a href="https://doi.org/10.1038/s41597-024-03950-5" target="_blank" rel="noopener">doi:10.1038/s41597-024-03950-5</a>. Dataset: <a href="https://figshare.com/articles/dataset/A_ballistocardiogram_dataset_with_reference_sensor_signals_in_long-term_natural_sleep_environments/26013157" target="_blank" rel="noopener">figshare 26013157</a>.</p>
+        <p class="small"><b>What SleepWell does not do.</b> It does not diagnose, score sleep, identify sleep stages, or read emotions from sensor data. Movement detection is exploratory and not validated for judging sleep. Hana and Mark are fictional; their diaries are invented and are not linked to any research participant.</p>
+        <p class="small muted">Illustrations, fish, characters and the water soundscape are original and drawn or synthesised in code.</p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar" aria-label="Main">
+    <button class="navbtn" data-nav="home"><svg aria-hidden="true"><use href="#i-home"/></svg>Home</button>
+    <button class="navbtn" data-nav="aquarium"><svg aria-hidden="true"><use href="#i-fish"/></svg>Aquarium</button>
+    <button class="navbtn" data-nav="journal"><svg aria-hidden="true"><use href="#i-book"/></svg>Journal</button>
+    <button class="navbtn" data-nav="mermaid"><svg aria-hidden="true"><use href="#i-shell"/></svg>Mermaid</button>
+    <button class="navbtn" data-nav="preferences"><svg aria-hidden="true"><use href="#i-sliders"/></svg>Settings</button>
+  </nav>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="overlay" id="goodnight" hidden>
+  <div class="overlay-card">
+    <div class="otter" style="width:200px" id="gn-otter"></div>
+    <h2>Rest well.</h2>
+    <p>There's nothing else you need to do tonight. You can close SleepWell whenever you're ready.</p>
+    <div class="row" style="justify-content:center"><button class="btn soft small" id="gn-fade">Fade sound in 15 min</button><button class="btn small" id="gn-close">Back to the app</button></div>
+  </div>
+</div>
+
+<template id="mermaid-tpl">
+  <svg viewBox="0 0 170 230" role="img" aria-label="Marina the mermaid">
+    <g class="bob">
+      <path class="hair-back" d="M40 70C30 20 140 10 132 72c8 40 4 70-10 92-18-20-50-22-74-2-14-26-14-60-8-92z" fill="#FF9F8A"/>
+      <path d="M58 118c-6 34 0 60 16 78 8 9 14 16 12 26 14-4 22-18 18-34-4-20 4-46 4-70z" fill="#42DCC3"/>
+      <path d="M66 140q20 6 40 0M68 160q18 6 34 0M76 180q12 5 22 0" stroke="#13806F" stroke-width="2" fill="none" opacity=".45"/>
+      <g class="fin"><path d="M86 214c-20 4-34 14-38 26 16-2 28-8 38-16 8 10 20 14 34 14-6-12-18-22-34-24z" fill="#42C6E8"/></g>
+      <rect x="55" y="96" width="58" height="34" rx="16" fill="#FFE2CC"/>
+      <path d="M58 96c-12 10-18 26-12 40" stroke="#FFE2CC" stroke-width="11" stroke-linecap="round" fill="none"/>
+      <path d="M110 96c12 10 18 24 14 36" stroke="#FFE2CC" stroke-width="11" stroke-linecap="round" fill="none"/>
+      <circle cx="72" cy="110" r="9" fill="#D9C7FF"/><circle cx="96" cy="110" r="9" fill="#D9C7FF"/>
+      <path d="M66 106l12 8M90 106l12 8" stroke="#B9A2F2" stroke-width="1.6"/>
+      <rect x="77" y="80" width="14" height="18" rx="6" fill="#FFE2CC"/>
+      <circle cx="84" cy="60" r="30" fill="#FFE9D9"/>
+      <path d="M54 58c4-26 50-34 62-4-12-6-20-14-32-12-10 2-18 10-30 16z" fill="#FF8C73"/>
+      <ellipse cx="73" cy="62" rx="4" ry="5" fill="#244653"/><ellipse cx="95" cy="62" rx="4" ry="5" fill="#244653"/>
+      <circle cx="74.5" cy="60" r="1.4" fill="#FFFFFF"/><circle cx="96.5" cy="60" r="1.4" fill="#FFFFFF"/>
+      <circle cx="66" cy="72" r="5" fill="#FFB8D2" opacity=".8"/><circle cx="102" cy="72" r="5" fill="#FFB8D2" opacity=".8"/>
+      <path class="mouth" d="M78 74q6 5 12 0" stroke="#244653" stroke-width="2.3" fill="none" stroke-linecap="round"/>
+      <path d="M118 40l3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z" fill="#FFE16A" stroke="#E0B33A" stroke-width="1"/>
+    </g>
+  </svg>
+</template>

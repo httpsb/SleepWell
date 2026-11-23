@@ -1,0 +1,359 @@
+/* =====================================================================
+   Aquarium engine: canvas, procedurally drawn original fish and plants
+   ===================================================================== */
+function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+const TAU = Math.PI * 2;
+
+/* Each painter draws a creature centred on (0,0) facing +x, roughly `s` wide. */
+const PAINT = {
+  clown(c, s, ph) {
+    const w = Math.sin(ph) * s * .09;
+    c.fillStyle = "#FF8A3D";
+    c.beginPath(); c.moveTo(-s * .42, 0); c.lineTo(-s * .72, -s * .22 + w); c.quadraticCurveTo(-s * .64, w, -s * .72, s * .22 + w); c.closePath(); c.fill();
+    c.beginPath(); c.ellipse(0, -s * .2, s * .2, s * .12, -.2, 0, TAU); c.fill();
+    c.save(); c.beginPath(); c.ellipse(0, 0, s * .48, s * .28, 0, 0, TAU); c.fill(); c.clip();
+    c.fillStyle = "#FFFFFF"; c.strokeStyle = "#244653"; c.lineWidth = s * .018;
+    [[s * .16, .1], [-s * .17, .09]].forEach(([x, wd]) => { c.beginPath(); c.ellipse(x, 0, s * wd, s * .3, 0, 0, TAU); c.fill(); c.stroke(); });
+    c.restore();
+    PAINT._eye(c, s * .3, -s * .05, s);
+  },
+  tang(c, s, ph) {
+    const w = Math.sin(ph) * s * .08;
+    c.fillStyle = "#FFE16A";
+    c.beginPath(); c.moveTo(-s * .44, 0); c.lineTo(-s * .74, -s * .2 + w); c.lineTo(-s * .66, w); c.lineTo(-s * .74, s * .2 + w); c.closePath(); c.fill();
+    c.fillStyle = "#3BA8E6";
+    c.beginPath(); c.ellipse(0, 0, s * .5, s * .32, 0, 0, TAU); c.fill();
+    c.strokeStyle = "#1C6E9A"; c.lineWidth = s * .05; c.lineCap = "round";
+    c.beginPath(); c.moveTo(s * .25, -s * .14); c.quadraticCurveTo(-s * .05, -s * .2, -s * .2, -s * .02); c.quadraticCurveTo(-s * .3, s * .1, -s * .1, s * .08); c.stroke();
+    c.fillStyle = "#8DE4F5"; c.beginPath(); c.ellipse(s * .05, s * .12, s * .12, s * .05, .4 + Math.sin(ph * 1.3) * .2, 0, TAU); c.fill();
+    PAINT._eye(c, s * .3, -s * .06, s);
+  },
+  gold(c, s, ph) {
+    const w = Math.sin(ph) * s * .14;
+    c.fillStyle = "rgba(255,159,138,.8)";
+    for (const k of [-1, 1]) { c.beginPath(); c.moveTo(-s * .25, 0); c.bezierCurveTo(-s * .55, k * s * .1 + w, -s * .7, k * s * .45 + w, -s * .9, k * s * .3 + w * 1.4); c.quadraticCurveTo(-s * .6, k * s * .05, -s * .25, 0); c.fill(); }
+    c.fillStyle = "#FFC23F"; c.beginPath(); c.ellipse(0, 0, s * .36, s * .3, 0, 0, TAU); c.fill();
+    c.fillStyle = "#FFE16A"; c.beginPath(); c.ellipse(s * .05, s * .06, s * .2, s * .14, 0, 0, TAU); c.fill();
+    c.fillStyle = "rgba(255,159,138,.85)"; c.beginPath(); c.ellipse(-s * .02, -s * .28, s * .14, s * .07, -.3 + Math.sin(ph) * .15, 0, TAU); c.fill();
+    PAINT._eye(c, s * .2, -s * .07, s);
+  },
+  betta(c, s, ph) {
+    const w = Math.sin(ph * .8) * s * .1;
+    const g = c.createLinearGradient(-s, 0, s * .4, 0); g.addColorStop(0, "rgba(217,199,255,.85)"); g.addColorStop(1, "rgba(255,143,191,.9)");
+    c.fillStyle = g;
+    c.beginPath(); c.moveTo(-s * .2, -s * .1); c.bezierCurveTo(-s * .5, -s * .5 + w, -s * 1.0, -s * .3 + w, -s * .95, w);
+    c.bezierCurveTo(-s * 1.0, s * .35 + w, -s * .5, s * .55 + w, -s * .2, s * .1); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(s * .1, -s * .1); c.quadraticCurveTo(-s * .2, -s * .5 + w * .6, -s * .45, -s * .2); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(s * .1, s * .1); c.quadraticCurveTo(-s * .1, s * .5 - w * .6, -s * .4, s * .2); c.closePath(); c.fill();
+    c.fillStyle = "#FF7FB3"; c.beginPath(); c.ellipse(0, 0, s * .34, s * .15, 0, 0, TAU); c.fill();
+    PAINT._eye(c, s * .2, -s * .03, s * .8);
+  },
+  seahorse(c, s, ph) {
+    c.save(); c.scale(.9, .9);
+    c.fillStyle = "#FFD24D"; c.strokeStyle = "#E3A92F"; c.lineWidth = s * .02;
+    c.beginPath();
+    c.moveTo(s * .05, -s * .45); c.quadraticCurveTo(s * .3, -s * .45, s * .28, -s * .3); c.lineTo(s * .5, -s * .28); c.lineTo(s * .5, -s * .2); c.lineTo(s * .25, -s * .18);
+    c.quadraticCurveTo(s * .22, s * .05, s * .05, s * .25); c.quadraticCurveTo(-s * .05, s * .45, s * .12, s * .5); c.quadraticCurveTo(s * .2, s * .62, s * .05, s * .62);
+    c.quadraticCurveTo(-s * .2, s * .55, -s * .12, s * .3); c.quadraticCurveTo(-s * .12, s * .05, -s * .1, -s * .15); c.quadraticCurveTo(-s * .12, -s * .4, s * .05, -s * .45); c.fill(); c.stroke();
+    c.fillStyle = "#FFB8D2"; c.beginPath(); c.ellipse(-s * .14, 0, s * .06, s * .12 + Math.sin(ph * 2) * s * .03, 0, 0, TAU); c.fill();
+    PAINT._eye(c, s * .12, -s * .32, s * .7);
+    c.restore();
+  },
+  jelly(c, s, ph) {
+    const p = (Math.sin(ph) + 1) / 2;
+    c.strokeStyle = "rgba(217,199,255,.9)"; c.lineWidth = s * .03; c.lineCap = "round";
+    for (let i = 0; i < 6; i++) {
+      const x0 = -s * .3 + i * s * .12; c.beginPath(); c.moveTo(x0, 0);
+      for (let k = 1; k <= 4; k++) c.lineTo(x0 + Math.sin(ph + i + k) * s * .06, k * s * .16 * (1.1 - p * .2));
+      c.stroke();
+    }
+    c.fillStyle = "rgba(217,199,255,.75)";
+    c.beginPath(); c.ellipse(0, 0, s * (.42 - p * .06), s * (.32 + p * .05), 0, Math.PI, TAU); c.closePath(); c.fill();
+    c.strokeStyle = "rgba(255,184,210,.95)"; c.lineWidth = s * .03;
+    for (const x of [-.14, -.04, .06, .16]) { c.beginPath(); c.arc(s * x, -s * .1, s * .04, 0, TAU); c.stroke(); }
+    c.fillStyle = "rgba(255,255,255,.6)"; c.beginPath(); c.ellipse(-s * .14, -s * .22, s * .08, s * .04, -.4, 0, TAU); c.fill();
+  },
+  _eye(c, x, y, s) {
+    c.fillStyle = "#FFFFFF"; c.beginPath(); c.arc(x, y, s * .07, 0, TAU); c.fill();
+    c.fillStyle = "#244653"; c.beginPath(); c.arc(x + s * .015, y, s * .042, 0, TAU); c.fill();
+    c.fillStyle = "#FFFFFF"; c.beginPath(); c.arc(x + s * .03, y - s * .02, s * .013, 0, TAU); c.fill();
+  },
+};
+const UPRIGHT = { seahorse: true, jelly: true };
+
+class Fish {
+  constructor(kind, W, H, r) {
+    this.kind = kind; this.r = r;
+    this.size = { clown: 46, tang: 52, gold: 46, betta: 50, seahorse: 50, jelly: 52 }[kind] * (0.9 + r() * .2);
+    this.x = W * (.15 + r() * .7); this.y = H * (.2 + r() * .5);
+    this.vx = 0; this.vy = 0; this.face = 1; this.ph = r() * TAU; this.seed = r() * 100;
+    this.base = { clown: 46, tang: 60, gold: 34, betta: 30, seahorse: 14, jelly: 12 }[kind];
+    this.pick(W, H); this.happy = 0; this.target = null;
+  }
+  pick(W, H) {
+    const r = this.r;
+    this.tx = W * (.08 + r() * .84);
+    this.ty = this.kind === "seahorse" ? H * (.45 + r() * .25) : H * (.12 + r() * .58);
+  }
+  update(dt, t, W, H) {
+    let tx = this.tx, ty = this.ty;
+    if (this.target) { tx = this.target.x; ty = this.target.y; }
+    const dx = tx - this.x, dy = ty - this.y, d = Math.hypot(dx, dy) || 1;
+    if (!this.target && d < 24) this.pick(W, H);
+    const mood = .65 + .35 * Math.sin(t * .27 + this.seed);
+    let sp = this.base * mood * (this.target ? 1.8 : 1) * (this.happy > 0 ? 1.3 : 1);
+    if (d < 60) sp *= Math.max(.3, d / 60);
+    const ax = (dx / d) * sp - this.vx, ay = (dy / d) * sp * .7 - this.vy;
+    const k = Math.min(1, dt * (this.target ? 2.2 : 0.9));
+    this.vx += ax * k; this.vy += ay * k;
+    if (this.kind === "jelly") { this.vy += Math.sin(t * 1.6 + this.seed) * 6 * dt; }
+    this.x += this.vx * dt; this.y += this.vy * dt + (this.kind === "seahorse" ? Math.sin(t * 1.3 + this.seed) * 6 * dt : 0);
+    this.x = Math.max(20, Math.min(W - 20, this.x)); this.y = Math.max(22, Math.min(H * .8, this.y));
+    if (!UPRIGHT[this.kind] && Math.abs(this.vx) > 4) { const f = Math.sign(this.vx); this.face += (f - this.face) * Math.min(1, dt * 3.5); }
+    if (this.kind === "seahorse" && Math.abs(this.vx) > 2) { const f = Math.sign(this.vx); this.face += (f - this.face) * Math.min(1, dt * 2); }
+    const speed = Math.hypot(this.vx, this.vy);
+    this.ph += dt * (this.kind === "jelly" ? 2.2 : 3 + speed * .09) * (this.happy > 0 ? 2 : 1);
+    if (this.happy > 0) this.happy -= dt;
+  }
+  draw(c) {
+    c.save(); c.translate(this.x, this.y);
+    const tilt = UPRIGHT[this.kind] ? 0 : Math.max(-.35, Math.min(.35, this.vy / 90));
+    c.scale(UPRIGHT[this.kind] && this.kind === "jelly" ? 1 : (Math.abs(this.face) < .12 ? .12 * Math.sign(this.face || 1) : this.face), 1);
+    c.rotate(tilt);
+    PAINT[this.kind](c, this.size, this.ph);
+    c.restore();
+  }
+}
+
+class Tank {
+  constructor(el, opts = {}) {
+    this.el = el; this.canvas = $("canvas", el); this.c = this.canvas.getContext("2d");
+    this.opts = opts; this.fish = []; this.pellets = []; this.parts = []; this.bubbles = [];
+    this.t = 0; this.selected = null; this.visible = true;
+    new ResizeObserver(() => this.resize()).observe(el);
+    if (opts.interactive) {
+      this.canvas.addEventListener("click", e => {
+        const b = this.canvas.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
+        let best = null, bd = 60;
+        this.fish.forEach(f => { const d = Math.hypot(f.x - x, f.y - y); if (d < bd) { bd = d; best = f; } });
+        if (best) opts.onSelect?.(best.kind);
+      });
+    }
+    this.resize();
+  }
+  resize() {
+    const b = this.el.getBoundingClientRect(); if (!b.width) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const first = !this.W;
+    this.W = b.width; this.H = b.height;
+    this.canvas.width = Math.round(b.width * dpr); this.canvas.height = Math.round(b.height * dpr);
+    this.c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (first) this.sync(); else { this.layout(); this.draw(); }
+  }
+  layout() {
+    const r = rng(7), W = this.W, H = this.H;
+    this.sand = H * .82;
+    this.plants = Array.from({ length: Math.max(4, Math.round(W / 70)) }, (_, i) => ({ x: (i + .3 + r() * .5) * W / Math.max(4, Math.round(W / 70)), h: H * (.18 + r() * .2), col: ["#42DCC3", "#7BE0B0", "#2FC6A8"][i % 3], ph: r() * TAU, kelp: false }));
+    this.kelp = Array.from({ length: 3 }, (_, i) => ({ x: W * (.12 + i * .36 + r() * .08), h: H * (.45 + r() * .2), col: "#4CC79A", ph: r() * TAU, kelp: true }));
+    this.pebbles = Array.from({ length: Math.round(W / 22) }, () => ({ x: r() * W, y: this.sand + 8 + r() * (H - this.sand - 12), rx: 4 + r() * 7, col: ["#FFD9C7", "#D9C7FF", "#BDF5DF", "#FFFFFF", "#FFE7A3"][Math.floor(r() * 5)] }));
+    this.shells = Array.from({ length: 3 }, (_, i) => ({ x: W * (.2 + i * .28 + r() * .1), y: this.sand + 10 + r() * 10 }));
+    this.coral = [{ x: W * .82, s: H * .26, col: "#FF9F8A" }, { x: W * .07, s: H * .2, col: "#FFB8D2" }, { x: W * .58, s: H * .16, col: "#D9C7FF" }];
+    this.flowers = Array.from({ length: 5 }, (_, i) => ({ x: W * (.15 + i * .18 + r() * .05), y: this.sand + 2, col: ["#FFE16A", "#FFB8D2", "#FF9F8A", "#D9C7FF", "#FFFFFF"][i] }));
+  }
+  sync() {
+    if (!this.W) return;
+    const A = S.aquarium;
+    this.decor = new Set(this.opts.decor || A.unlocked_decoration_ids);
+    const owned = this.opts.only || A.owned_fish_ids;
+    const have = new Set(this.fish.map(f => f.kind));
+    owned.forEach((k, i) => { if (!have.has(k)) this.fish.push(new Fish(k, this.W, this.H, rng(31 + i * 97 + k.length))); });
+    this.fish = this.fish.filter(f => owned.includes(f.kind));
+    this.layout();
+    if (!this.bubbles.length) { const r = rng(3); this.bubbles = Array.from({ length: 14 }, () => ({ x: r() * this.W, y: r() * this.H, r: 2 + r() * 5, v: 12 + r() * 20, ph: r() * TAU })); }
+    this.draw();
+  }
+  feed(kind, done) {
+    const f = this.fish.find(x => x.kind === kind);
+    if (!f || reducedMotion() || !this.visible) { if (f) f.happy = 1; this.draw(); done?.(); return; }
+    const p = { x: Math.max(30, Math.min(this.W - 30, f.x + (Math.random() - .5) * 60)), y: 14, vy: 26, ph: Math.random() * TAU, fish: f, done };
+    this.pellets.push(p); f.target = p;
+  }
+  step(dt) {
+    this.t += dt; const t = this.t, W = this.W, H = this.H;
+    this.fish.forEach(f => f.update(dt, t, W, H));
+    this.pellets = this.pellets.filter(p => {
+      p.y += p.vy * dt; p.x += Math.sin(t * 3 + p.ph) * 10 * dt;
+      if (p.y > this.sand - 6) { p.y = this.sand - 6; }
+      if (Math.hypot(p.fish.x - p.x, p.fish.y - p.y) < p.fish.size * .3) {
+        p.fish.target = null; p.fish.happy = 1.4; p.fish.pick(W, H);
+        for (let i = 0; i < 7; i++) this.parts.push({ x: p.x, y: p.y, vx: (Math.random() - .5) * 50, vy: -20 - Math.random() * 40, life: 1, heart: i < 3 });
+        p.done?.(); return false;
+      }
+      return true;
+    });
+    this.parts = this.parts.filter(q => { q.x += q.vx * dt; q.y += q.vy * dt; q.life -= dt * .9; return q.life > 0; });
+    const extra = this.decor.has("bubbler");
+    this.bubbles.forEach((b, i) => {
+      b.y -= b.v * dt; b.x += Math.sin(t * 1.5 + b.ph) * 8 * dt;
+      if (b.y < -10) { b.y = H + 10; b.x = extra && i % 3 === 0 ? W * .82 + (Math.random() - .5) * 16 : Math.random() * W; }
+    });
+  }
+  draw() {
+    const c = this.c, W = this.W, H = this.H, t = this.t, D = this.decor; if (!W) return;
+    const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#C9F3FB"); g.addColorStop(.55, "#8DE4F5"); g.addColorStop(1, "#5FD0EA");
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    // gentle surface shimmer
+    c.fillStyle = "rgba(255,255,255,.35)";
+    for (let i = 0; i < 6; i++) { c.beginPath(); c.ellipse((i * W / 5 + Math.sin(t * .4 + i) * 20) % (W + 40), 8, 40, 4, 0, 0, TAU); c.fill(); }
+    if (D.has("rays")) {
+      c.save(); c.globalAlpha = .18 + Math.sin(t * .3) * .04; c.fillStyle = "#FFFFFF";
+      for (let i = 0; i < 4; i++) { const x = W * (.15 + i * .25) + Math.sin(t * .2 + i) * 14; c.beginPath(); c.moveTo(x, 0); c.lineTo(x + 40, 0); c.lineTo(x + 120, H); c.lineTo(x + 50, H); c.closePath(); c.fill(); }
+      c.restore();
+    }
+    if (D.has("hills")) {
+      c.fillStyle = "#BDF5DF"; c.beginPath(); c.moveTo(0, this.sand); c.quadraticCurveTo(W * .2, H * .55, W * .45, this.sand); c.quadraticCurveTo(W * .7, H * .6, W, this.sand - 10); c.lineTo(W, H); c.lineTo(0, H); c.fill();
+    }
+    if (D.has("kelp")) this.kelp.forEach(p => this.plant(p));
+    if (D.has("arch")) {
+      c.fillStyle = "#E9D9C9"; c.beginPath(); const ax = W * .3, aw = Math.min(150, W * .28);
+      c.moveTo(ax, this.sand); c.bezierCurveTo(ax, this.sand - aw * .9, ax + aw, this.sand - aw * .9, ax + aw, this.sand);
+      c.lineTo(ax + aw * .78, this.sand); c.bezierCurveTo(ax + aw * .78, this.sand - aw * .55, ax + aw * .22, this.sand - aw * .55, ax + aw * .22, this.sand); c.closePath(); c.fill();
+    }
+    // sand
+    c.fillStyle = "#FFF1C9"; c.beginPath(); c.moveTo(0, this.sand);
+    for (let x = 0; x <= W; x += 20) c.lineTo(x, this.sand + Math.sin(x * .03) * 4); c.lineTo(W, H); c.lineTo(0, H); c.fill();
+    if (D.has("pebbles")) this.pebbles.forEach(p => { c.fillStyle = p.col; c.beginPath(); c.ellipse(p.x, p.y, p.rx, p.rx * .6, 0, 0, TAU); c.fill(); });
+    if (D.has("coral")) this.coral.forEach(k => this.coralDraw(k));
+    if (D.has("seagrass")) this.plants.forEach(p => this.plant(p));
+    if (D.has("shells")) this.shells.forEach(s => this.shell(s.x, s.y));
+    if (D.has("flowers")) this.flowers.forEach(f => this.flower(f));
+    // pellets
+    this.pellets.forEach(p => { c.fillStyle = "#E89A3C"; c.beginPath(); c.arc(p.x, p.y, 4, 0, TAU); c.fill(); c.fillStyle = "#FFE16A"; c.beginPath(); c.arc(p.x - 1, p.y - 1, 1.6, 0, TAU); c.fill(); });
+    this.fish.forEach(f => f.draw(c));
+    if (this.selected) { const f = this.fish.find(x => x.kind === this.selected); if (f) { c.strokeStyle = "rgba(255,255,255,.95)"; c.setLineDash([5, 6]); c.lineWidth = 2; c.beginPath(); c.arc(f.x, f.y, f.size * .62, 0, TAU); c.stroke(); c.setLineDash([]); } }
+    this.parts.forEach(q => {
+      c.globalAlpha = Math.max(0, q.life);
+      if (q.heart) { c.fillStyle = "#FF8FBF"; c.save(); c.translate(q.x, q.y); c.scale(.6, .6); c.beginPath(); c.moveTo(0, 4); c.bezierCurveTo(-10, -4, -4, -12, 0, -5); c.bezierCurveTo(4, -12, 10, -4, 0, 4); c.fill(); c.restore(); }
+      else { c.strokeStyle = "#FFFFFF"; c.lineWidth = 1.5; c.beginPath(); c.arc(q.x, q.y, 3, 0, TAU); c.stroke(); }
+      c.globalAlpha = 1;
+    });
+    c.strokeStyle = "rgba(255,255,255,.85)"; c.lineWidth = 1.4;
+    this.bubbles.forEach(b => { c.beginPath(); c.arc(b.x, b.y, b.r, 0, TAU); c.stroke(); c.fillStyle = "rgba(255,255,255,.5)"; c.beginPath(); c.arc(b.x - b.r * .35, b.y - b.r * .35, b.r * .25, 0, TAU); c.fill(); });
+  }
+  plant(p) {
+    const c = this.c, t = this.t, segs = 7, base = this.sand + 6;
+    c.strokeStyle = p.col; c.lineWidth = p.kelp ? 9 : 6; c.lineCap = "round";
+    for (const off of p.kelp ? [0] : [-6, 0, 6]) {
+      c.beginPath(); c.moveTo(p.x + off, base);
+      let x = p.x + off, y = base;
+      for (let i = 1; i <= segs; i++) { const k = i / segs; x = p.x + off + Math.sin(t * .9 + p.ph + i * .5 + off) * 12 * k; y = base - p.h * k * (off ? .8 : 1); c.lineTo(x, y); }
+      c.stroke();
+      if (p.kelp) for (let i = 2; i < segs; i += 2) { const k = i / segs; const lx = p.x + Math.sin(t * .9 + p.ph + i * .5) * 12 * k, ly = base - p.h * k; c.fillStyle = "#7BE0B0"; c.beginPath(); c.ellipse(lx + 8, ly, 10, 4, .5, 0, TAU); c.fill(); }
+    }
+  }
+  coralDraw(k) {
+    const c = this.c, sw = Math.sin(this.t * .5 + k.x) * 2;
+    c.strokeStyle = k.col; c.lineCap = "round";
+    const br = (x, y, len, ang, w, d) => { if (d > 3) return; const x2 = x + Math.cos(ang) * len, y2 = y + Math.sin(ang) * len; c.lineWidth = w; c.beginPath(); c.moveTo(x, y); c.lineTo(x2 + sw * d, y2); c.stroke(); br(x2 + sw * d, y2, len * .7, ang - .5, w * .75, d + 1); br(x2 + sw * d, y2, len * .7, ang + .45, w * .75, d + 1); };
+    br(k.x, this.sand + 4, k.s * .4, -Math.PI / 2, 10, 0);
+  }
+  shell(x, y) {
+    const c = this.c; c.fillStyle = "#FFB8D2"; c.beginPath(); c.moveTo(x - 10, y + 4); c.quadraticCurveTo(x, y - 14, x + 10, y + 4); c.closePath(); c.fill();
+    c.strokeStyle = "#F38AB3"; c.lineWidth = 1.2; for (const dx of [-5, 0, 5]) { c.beginPath(); c.moveTo(x, y + 4); c.lineTo(x + dx, y - 6); c.stroke(); }
+  }
+  flower(f) {
+    const c = this.c, sw = Math.sin(this.t + f.x) * 3;
+    c.strokeStyle = "#42DCC3"; c.lineWidth = 3; c.beginPath(); c.moveTo(f.x, f.y + 6); c.lineTo(f.x + sw, f.y - 26); c.stroke();
+    c.fillStyle = f.col; for (let i = 0; i < 5; i++) { const a = i / 5 * TAU + this.t * .2; c.beginPath(); c.ellipse(f.x + sw + Math.cos(a) * 6, f.y - 26 + Math.sin(a) * 6, 5, 3, a, 0, TAU); c.fill(); }
+    c.fillStyle = "#FFE16A"; c.beginPath(); c.arc(f.x + sw, f.y - 26, 3, 0, TAU); c.fill();
+  }
+}
+
+/* One shared animation loop. Only visible tanks animate; nothing runs with
+   reduced motion or when the tab is hidden. */
+const Tanks = {
+  list: [], last: 0, raf: 0,
+  add(t) { this.list.push(t); return t; },
+  syncAll() { this.list.forEach(t => t.sync()); },
+  visibilityChanged() {
+    this.list.forEach(t => { t.visible = !!t.el.offsetParent; if (t.visible && !t.W) t.resize(); });
+    this.list.forEach(t => t.draw());
+    this.kick();
+  },
+  kick() {
+    if (this.raf || document.hidden || reducedMotion()) return;
+    this.last = performance.now();
+    const loop = now => {
+      const dt = Math.min(.05, (now - this.last) / 1000); this.last = now;
+      const active = this.list.filter(t => t.visible && t.W);
+      active.forEach(t => { t.step(dt); t.draw(); });
+      this.raf = active.length && !document.hidden && !reducedMotion() ? requestAnimationFrame(loop) : 0;
+    };
+    this.raf = requestAnimationFrame(loop);
+  },
+};
+document.addEventListener("visibilitychange", () => { if (!document.hidden) Tanks.kick(); });
+
+function drawFishThumb(canvas, kind, locked) {
+  const dpr = Math.min(2, window.devicePixelRatio || 1); canvas.width = 96 * dpr; canvas.height = 64 * dpr;
+  const c = canvas.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, 96, 64);
+  c.save(); c.translate(52, kind === "jelly" ? 26 : 32);
+  if (locked) { c.filter = "grayscale(1) brightness(1.25)"; c.globalAlpha = .45; }
+  PAINT[kind](c, kind === "seahorse" ? 52 : 56, 1); c.restore();
+}
+
+/* ---------- aquarium view ---------- */
+let selectedFish = "clown";
+function selectFish(k) {
+  if (!S.aquarium.owned_fish_ids.includes(k)) return;
+  selectedFish = k; mainTank && (mainTank.selected = k); mainTank?.draw();
+  $("#feed-name").textContent = FISH_BY[k].name;
+  $("#feed-status").innerHTML = `<b>${esc(FISH_BY[k].name)}</b> the ${esc(FISH_BY[k].species.toLowerCase())} is swimming nearby.`;
+  renderFishGrid();
+}
+function renderFishGrid() {
+  const A = S.aquarium;
+  $("#fish-count").textContent = `${A.owned_fish_ids.length} of ${FISH.length}`;
+  $("#fish-grid").innerHTML = FISH.map(f => {
+    const own = A.owned_fish_ids.includes(f.id);
+    return `<div class="fish-card ${own ? "" : "locked"} ${own && f.id === selectedFish ? "selected" : ""}">
+      <canvas data-thumb="${f.id}" aria-hidden="true"></canvas>
+      <span class="name">${own ? esc(f.name) : "Not yet"}</span>
+      <span class="desc">${esc(f.species)}${own ? "" : ` · after ${f.feeds} feedings`}</span>
+      ${own ? `<button class="pick" aria-pressed="${f.id === selectedFish}" aria-label="Select ${esc(f.name)} the ${esc(f.species)}"></button>` : ""}
+    </div>`;
+  }).join("");
+  $$("#fish-grid canvas").forEach(cv => drawFishThumb(cv, cv.dataset.thumb, !A.owned_fish_ids.includes(cv.dataset.thumb)));
+  $$("#fish-grid .pick").forEach((b, i) => b.onclick = () => selectFish(FISH.filter(f => A.owned_fish_ids.includes(f.id))[i].id));
+}
+function renderAquariumView() {
+  const A = S.aquarium, P = A.progression_state, st = stageFor(P.total_earned), nx = STAGES.find(s => s.n === st.n + 1);
+  $("#stage-pill").textContent = `Stage ${st.n} of 4`;
+  $("#stage-text").innerHTML = `<b>${esc(st.name)}.</b> ${esc(st.text)}`;
+  const pct = nx ? Math.round(100 * (P.total_earned - st.min) / (nx.min - st.min)) : 100;
+  $("#stage-bar").style.width = pct + "%";
+  $("#stage-next").textContent = nx ? `${nx.min - P.total_earned} more fish food earned until ${nx.name}. Total earned so far: ${P.total_earned}.` : `Your sanctuary is fully grown. Total earned: ${P.total_earned}.`;
+  $("#deco-list").innerHTML = DECOR.map(d => { const u = A.unlocked_decoration_ids.includes(d.id); return `<span class="deco ${u ? "" : "locked"}">${u ? "" : "🔒 "}${esc(d.name)}${u ? "" : ` · stage ${d.stage}`}</span>`; }).join("");
+  $("#reward-rules").innerHTML = Object.entries(REWARDS).filter(([k]) => k !== "welcome").map(([, r]) => `<li>${esc(r.label)}: <b>+${r.amount}</b> <span class="muted">(${esc(r.per)})</span></li>`).join("");
+  if (!A.owned_fish_ids.includes(selectedFish)) selectedFish = A.owned_fish_ids[0];
+  selectFish(selectedFish);
+  $("#feed-btn").disabled = A.fish_food_balance <= 0;
+}
+let feeding = false;
+function feedSelected() {
+  const A = S.aquarium;
+  if (feeding) return;
+  if (A.fish_food_balance <= 0) { $("#feed-status").innerHTML = "You're out of fish food. Check in, read a lesson card or review a report to earn more. Your fish are perfectly fine in the meantime."; return; }
+  A.fish_food_balance = Math.max(0, A.fish_food_balance - 1);
+  A.progression_state.feedings += 1; save(); refreshFood();
+  $("#feed-btn").disabled = true; feeding = true;
+  const name = FISH_BY[selectedFish].name;
+  $("#feed-status").innerHTML = `Dropping a pellet for <b>${esc(name)}</b>…`;
+  mainTank.feed(selectedFish, () => {
+    feeding = false;
+    $("#feed-status").innerHTML = `<b>${esc(name)}</b> enjoyed that. 🫧`;
+    toast(`${name} had a snack.`);
+    updateProgress(true); save(); renderAquariumView();
+  });
+}
+let mainTank;
