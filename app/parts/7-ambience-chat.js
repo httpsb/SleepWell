@@ -151,6 +151,11 @@ function verifiedObservations() {
     `Movement-related episodes (exploratory amplitude method, not validated, not awakenings): ${fv(r, "movement_episode_count")} (${fv(r, "movement_episodes_per_hour")} per hour); by thirds of the night: ${fv(r, "movement_by_thirds").join(" / ")}.`,
     `Longest stretch of stable signal: ${Math.round(fv(r, "longest_stable_period"))} minutes (not a sleep stage).`,
     ...r.observations.map(o => "Observation: " + o),
+    ...(r.night?.available ? [
+      "Night insights (exploratory, from movement and bed presence; written as if addressed to the sleeper):",
+      ...r.night.insights.map(i => "- " + i.text),
+      ...r.night.caveats.map(c => "Caveat: " + c),
+    ] : []),
   ].join("\n");
 }
 const FIXED = {

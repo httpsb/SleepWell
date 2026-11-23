@@ -40,6 +40,8 @@ import numpy as np
 import pandas as pd
 from scipy import signal as sps
 
+from night_insights import NightParams, analyse_night
+
 SCHEMA_VERSION = "1.0"
 DATASET_ID = "bsu-bcg-2024"
 DATASET_CITATION = (
@@ -93,7 +95,10 @@ def _parse_time(col: pd.Series) -> tuple[np.ndarray, str]:
     parsed = pd.to_datetime(col, errors="coerce", utc=True)
     if parsed.isna().mean() > 0.01:
         raise PipelineError(f"Could not parse timestamps in column '{col.name}'")
-    return parsed.astype("int64").to_numpy() / 1e9, "datetime strings (assumed UTC if no zone)"
+    sample = str(col.dropna().iloc[0])
+    if re.search(r"(Z|[+-]\d{2}:?\d{2})$", sample.strip()):
+        return parsed.astype("int64").to_numpy() / 1e9, "datetime strings with time zone"
+    return parsed.astype("int64").to_numpy() / 1e9, "datetime strings without zone (read as local wall-clock time)"
 
 
 def load_recording(path: Path, signal_col: str | None, time_col: str | None,
@@ -149,7 +154,8 @@ def load_recording(path: Path, signal_col: str | None, time_col: str | None,
 
     return {"path": path, "x": x, "t": t, "fs": float(fs),
             "signal_col": signal_col, "time_col": time_col, "notes": notes,
-            "time_is_epoch": bool(t is not None and np.nanmedian(np.abs(t)) > 1e8)}
+            "time_is_epoch": bool(t is not None and np.nanmedian(np.abs(t)) > 1e8),
+            "naive_local": any("without zone" in n for n in notes)}
 
 
 # --------------------------------------------------------------------------- #
@@ -274,7 +280,8 @@ def observations(feat: dict, q: dict, thirds: list[int], n_ep: int, longest_min:
     return obs
 
 
-def process(rec: dict, p: Params, participant: str | None = None) -> dict:
+def process(rec: dict, p: Params, participant: str | None = None, tz: str | None = None,
+            np_params: NightParams | None = None) -> dict:
     x, t, fs = rec["x"], rec["t"], rec["fs"]
     xc, gap_mask, ts_gaps, q = quality_and_clean(x, t, fs, p)
     std, gapw = window_stats(xc, gap_mask, fs, p)
@@ -327,6 +334,12 @@ def process(rec: dict, p: Params, participant: str | None = None) -> dict:
         start_iso = datetime.fromtimestamp(t[0], tz=timezone.utc).isoformat()
         end_iso = datetime.fromtimestamp(t[-1], tz=timezone.utc).isoformat()
 
+    timeline = build_timeline(d, gapw, p)
+    night = None
+    if p.timeline_bin_s == 60:
+        night = analyse_night(timeline, t[0] if rec["time_is_epoch"] else None, tz,
+                              rec.get("naive_local", False), np_params)
+
     stem = rec["path"].stem
     return {
         "id": f"{DATASET_ID}:{stem}",
@@ -346,7 +359,8 @@ def process(rec: dict, p: Params, participant: str | None = None) -> dict:
         "movement_episodes": [{"start_s": round(s, 1), "end_s": round(e, 1)} for s, e in ep_s],
         "stable_periods": [{"start_s": round(s, 1), "end_s": round(e, 1)} for s, e in st_s],
         "gaps": ts_gaps,
-        "timeline": build_timeline(d, gapw, p),
+        "timeline": timeline,
+        "night": night,
         "detection": {"threshold": d["threshold"], "median_window_std": d["median_std"], "mad": d["mad"]},
         "observations": observations({}, q, thirds, n_ep, longest),
         "limitations": [
@@ -392,7 +406,7 @@ def cmd_process(a):
         path = Path(f)
         try:
             rec = load_recording(path, a.signal_col, a.time_col, a.fs)
-            r = process(rec, p, participant=a.participant)
+            r = process(rec, p, participant=a.participant, tz=a.tz)
             out["recordings"].append(r)
             print(f"ok   {path.name}: {r['recording_duration_seconds'] / 3600:.2f} h, "
                   f"{len(r['movement_episodes'])} movement episodes, quality={r['data_quality_status']}")
@@ -444,6 +458,9 @@ def main(argv=None):
     pp.add_argument("--mad-k", type=float, default=Params.mad_k)
     pp.add_argument("--window-s", type=float, default=Params.window_s)
     pp.add_argument("--plot-dir")
+    pp.add_argument("--tz", default="Asia/Shanghai",
+                    help="time zone for epoch timestamps (default Asia/Shanghai, where the BSU "
+                         "dataset was recorded; ignored for wall-clock strings)")
     a = ap.parse_args(argv)
     {"inspect": cmd_inspect, "process": cmd_process}[a.cmd](a)
 

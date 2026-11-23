@@ -8,7 +8,8 @@ A mindful sleep awareness and reflection prototype: an aquarium that grows with 
 |---|---|
 | `app/index.html` | The whole app in one page (vanilla HTML/CSS/JS, no build step). Source split in `app/parts/`. |
 | `scripts/bcg_pipeline.py` | Turns BCG CSV files into the `features.json` the app reads. |
-| `tests/test_pipeline.py` | Pipeline tests (synthetic fixtures generated inside the tests only). |
+| `scripts/night_insights.py` | Night structure and plain-language sleep insights. |
+| `tests/` | Pipeline and insight tests (synthetic fixtures generated inside the tests only). |
 
 ## Run it locally
 
@@ -42,6 +43,23 @@ Marina answers from pre-written content when run locally. In the published Claud
 - Stable periods: runs of ≥10 min with no movement or low signal.
 
 All parameters are exported with the results. The method has **not** been validated against the dataset's reference sensors; episodes are not awakenings and stable periods are not sleep stages.
+
+## Sleep insights
+
+`scripts/night_insights.py` turns the per-minute movement timeline into a description of the night. It is separate from the BCG code so wearable adapters can reuse it later.
+
+| Insight | How it's estimated (exploratory) |
+|---|---|
+| Time in bed | First to last minute someone is detected on the mattress, minus out-of-bed time |
+| Time to settle | From getting into bed to the first 15+ min stretch of low (5-min smoothed) movement |
+| Settled time | Minutes inside 15+ min low-movement stretches |
+| Possibly awake | Sustained movement (smoothed share ≥ 0.15) for 10+ min in the middle of the night |
+| Out of bed | Mattress reads empty for 3+ min mid-night |
+| Heavier movement | Minutes with ≥ 25% movement windows, tagged "while settling", "during the night" or "near morning" (last 90 min) |
+
+Example output: *"There was sustained movement from 1:29 AM to 2:01 AM (32 min), so you may have been awake during that time."*
+
+Times are shown in `--tz` (default `Asia/Shanghai`, where the BSU dataset was recorded). Insights never mention sleep stages, deep sleep, scores or diagnoses (e.g. insomnia), and lying awake without moving can't be detected by movement alone.
 
 ## Integrity rules built in
 

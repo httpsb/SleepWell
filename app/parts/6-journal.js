@@ -28,7 +28,18 @@ function renderHomeReport() {
       <button class="btn small soft" data-nav="journal" style="margin-top:10px">How to add one</button>`;
     return;
   }
-  const r = recs[recs.length - 1];
+  const r = recs[recs.length - 1], N = r.night;
+  if (N?.available) {
+    const m = N.metrics;
+    box.innerHTML = `<div class="stats">
+        <div class="stat"><b>${mins(m.time_in_bed_min)}</b><span>in bed</span></div>
+        <div class="stat"><b>${mins(m.settled_time_min)}</b><span>settled</span></div>
+      </div>
+      <div class="stack" style="margin-top:10px">${N.insights.filter(i => ["possibly_awake", "out_of_bed", "no_disruption", "settling"].includes(i.kind)).slice(0, 2).map(i => `<p class="small">${INS_ICON[i.kind] || "•"} ${esc(i.text)}</p>`).join("")}</div>
+      <p class="small muted" style="margin-top:6px">Example night from research data.</p>
+      <button class="btn small soft" data-nav="journal" style="margin-top:10px">See sleep insights</button>`;
+    return;
+  }
   box.innerHTML = `<div class="stats">
       <div class="stat"><b>${hrs(r.recording_duration_seconds)}</b><span>recording length</span></div>
       <div class="stat"><b>${fv(r, "movement_episode_count")}</b><span>movement episodes (exploratory)</span></div>
@@ -68,7 +79,62 @@ function renderResearchPanel(viewing) {
       <select id="rec-select" style="width:auto;max-width:100%">${recs.map((x, i) => `<option value="${esc(x.id)}" ${x.id === r.id ? "selected" : ""}>${esc(recLabel(x, i))}</option>`).join("")}</select>
       <span class="small muted">${esc(origin)} · ${recs.length} night${recs.length > 1 ? "s" : ""}</span>
     </div>
+    ${r.night?.available ? insightsBlock(r) : legacyBlock(r)}
+    ${pEntry ? `<div class="entry sim" style="margin-top:14px"><div class="entry-top"><b>Demo pairing</b><span class="pill sim">Simulated</span></div>
+      <p class="small">For this demonstration only, this night is shown beside ${esc(persona.name)}'s invented diary entry from ${esc(fmtDay(pEntry.date))}: <b>${MOOD[pEntry.mood].emo} ${esc(MOOD[pEntry.mood].label)}</b>${pEntry.text ? ` · "${esc(pEntry.text)}"` : ""}. The recording belongs to an anonymous research participant, not to ${esc(persona.name)}, and the two are not connected.</p></div>` : ""}
+    <details class="method" style="margin-top:12px"><summary>How these numbers were calculated</summary><ul>
+      <li>Source file: ${esc(r.source_file)} (column "${esc(r.signal_column)}"), sampled at ${r.sampling_frequency_hz} Hz. Signal completeness ${fv(r, "data_completeness")}% (${esc(r.data_quality_status)}).</li>
+      ${r.night?.available ? `<li>Night insights: ${esc(r.night.method)}. Times shown in ${esc(r.night.timezone || "recording time")}. Settled = at least ${r.night.parameters.settle_quiet_min} min of low movement; possibly awake = sustained movement for ${r.night.parameters.awake_min}+ min; out of bed = the mattress sensor reads empty for ${r.night.parameters.out_of_bed_min}+ min.</li>` : ""}
+      ${r.observations.map(o => `<li>${esc(o)}</li>`).join("")}
+      ${r.features.map(f => `<li><b>${esc(f.feature_name.replace(/_/g, " "))}</b>: ${esc(Array.isArray(f.feature_value) ? f.feature_value.join(" / ") : f.feature_value)} ${esc(f.unit)}. <span class="muted">${esc(f.method)} [${esc(f.quality_status)}]</span></li>`).join("")}
+      ${(r.loading_notes || []).map(n => `<li class="muted">${esc(n)}</li>`).join("")}
+    </ul></details>
+    <div class="row" style="margin-top:14px"><p class="small"><b>How did you feel when you woke up?</b></p><button class="btn small soft" data-nav="home">Check in</button></div>
+    ${recs.length >= 2 ? nightsTable(recs) : ""}`;
+  $("#rec-select").onchange = e => { selectedRec = e.target.value; renderResearchPanel(true); };
+  $$("[data-ins]", box).forEach(el => {
+    const on = () => highlight(el.dataset.s, el.dataset.e, true), off = () => highlight(0, 0, false);
+    el.addEventListener("mouseenter", on); el.addEventListener("mouseleave", off);
+    el.addEventListener("focus", on); el.addEventListener("blur", off);
+  });
+}
+
+/* ---------- sleep insights (night structure) ---------- */
+const mins = m => m == null ? "–" : m < 60 ? `${m} min` : `${Math.floor(m / 60)}h ${pad(m % 60)}m`;
+const INS_ICON = { time_in_bed: "🛏️", settling: "🌙", heavy_settling: "〰️", settled: "🫧", possibly_awake: "👀", out_of_bed: "🚶", no_disruption: "🌊", heavy_night: "〰️", heavy_morning: "🌅" };
+const SEG = {
+  not_in_bed: { c: "#EEF3F4", l: "Not in bed" }, settling: { c: "#FFE16A", l: "Settling in" },
+  settled: { c: "#42DCC3", l: "Settled (low movement)" }, restless: { c: "#BDF5DF", l: "Some movement" },
+  possibly_awake: { c: "#FF9F8A", l: "Possibly awake" }, out_of_bed: { c: "#D9C7FF", l: "Out of bed" },
+  missing: { c: "url(#nhatch)", l: "Missing data" },
+};
+function clockFn(N) {
+  if (!N.start_local) return m => `${Math.floor(m / 60)}h${m % 60 ? pad(m % 60) : ""}`;
+  const base = new Date(N.start_local).getTime() + N.utc_offset_minutes * 60000;
+  return (m, hourOnly) => { const d = new Date(base + m * 60000), h = d.getUTCHours(), mm = d.getUTCMinutes();
+    return hourOnly ? `${h % 12 || 12} ${h < 12 ? "AM" : "PM"}` : `${h % 12 || 12}:${pad(mm)} ${h < 12 ? "AM" : "PM"}`; };
+}
+function insightsBlock(r) {
+  const N = r.night, m = N.metrics;
+  const notice = N.insights.filter(i => i.tone === "notice").length;
+  return `
+    <div class="notice" style="border-color:var(--line-strong);margin-bottom:14px"><span aria-hidden="true">🔬</span><p class="small"><b>Example night from research data.</b> It's written as if it were your night, to show how SleepWell would describe yours. The person who slept is an anonymous study participant.</p></div>
     <div class="stats">
+      <div class="stat"><b>${mins(m.time_in_bed_min)}</b><span>time in bed</span></div>
+      <div class="stat"><b>${mins(m.settling_time_min)}</b><span>to settle</span></div>
+      <div class="stat"><b>${mins(m.settled_time_min)}</b><span>settled, low movement</span></div>
+      <div class="stat"><b>${m.possibly_awake_periods + (m.out_of_bed_min ? 1 : 0) ? mins(m.possibly_awake_min + m.out_of_bed_min) : "None"}</b><span>possibly awake or up</span></div>
+    </div>
+    <h3 style="margin:18px 0 4px">Your night</h3>
+    <div class="timeline-wrap">${nightSVG(r)}</div>
+    <div class="legend" style="margin-top:8px">${["settling", "settled", "restless", "possibly_awake", "out_of_bed"].map(k => `<span><i style="background:${SEG[k].c}"></i>${SEG[k].l}</span>`).join("")}<span><i style="background:#E0533D;border-radius:50%"></i>Heavier movement</span></div>
+    <h3 style="margin:18px 0 8px">What we noticed <span class="pill computed">Computed</span></h3>
+    <ul class="ins-list">${N.insights.map(i => `<li class="ins ${i.tone}" tabindex="${i.start_min != null ? 0 : -1}" ${i.start_min != null ? `data-ins data-s="${i.start_min}" data-e="${i.end_min}"` : ""}><span class="ins-ic" aria-hidden="true">${INS_ICON[i.kind] || "•"}</span><span>${esc(i.text)}</span></li>`).join("")}</ul>
+    <p class="small muted" style="margin-top:6px">${N.insights.some(i => i.start_min != null) ? "Hover or tap an insight to see it on the graph. " : ""}${notice ? "Restless stretches happen to everyone now and then. If disrupted nights keep happening and affect your days, it's worth talking to a doctor." : ""}</p>
+    <div class="notice" style="margin-top:14px;border-color:var(--line-strong)"><span aria-hidden="true">🌊</span><p class="small"><b>How to read this.</b> ${N.caveats.map(esc).join(" ")}</p></div>`;
+}
+function legacyBlock(r) {
+  return `<div class="stats">
       <div class="stat"><b>${hrs(r.recording_duration_seconds)}</b><span>recording length</span></div>
       <div class="stat"><b>${fv(r, "data_completeness")}%</b><span>signal completeness · ${esc(r.data_quality_status)}</span></div>
       <div class="stat"><b>${fv(r, "movement_episode_count")}</b><span>movement episodes · ${fv(r, "movement_episodes_per_hour")}/h</span></div>
@@ -76,33 +142,68 @@ function renderResearchPanel(viewing) {
     </div>
     <h3 style="margin:18px 0 8px">Overnight timeline</h3>
     <div class="timeline-wrap">${timelineSVG(r)}</div>
-    <div class="legend" style="margin-top:8px">
-      <span><i style="background:#FF9F8A"></i>Movement-related activity (share of each minute)</span>
-      <span><i style="background:#42DCC3"></i>Stable signal (10+ min)</span>
-      <span><i style="background:#D9C7FF"></i>Low signal</span>
-      <span><i style="background:repeating-linear-gradient(135deg,#B9C9CE 0 3px,#EEF3F4 3px 6px)"></i>Missing data</span>
-    </div>
-    <p class="small muted" style="margin-top:6px">This is not a sleep-stage chart. It shows only what the sensor signal looked like over time.</p>
+    <p class="small muted" style="margin-top:6px">This file was processed before sleep insights existed. Re-run the pipeline to see them.</p>
     <h3 style="margin:18px 0 8px">What we observed <span class="pill computed">Computed</span></h3>
     <div class="stack">${r.observations.map(o => `<div class="obs"><span aria-hidden="true">🔎</span><p>${esc(o)}</p></div>`).join("")}</div>
-    ${pEntry ? `<div class="entry sim" style="margin-top:14px"><div class="entry-top"><b>Demo pairing</b><span class="pill sim">Simulated</span></div>
-      <p class="small">For this demonstration only, this night is shown beside ${esc(persona.name)}'s invented diary entry from ${esc(fmtDay(pEntry.date))}: <b>${MOOD[pEntry.mood].emo} ${esc(MOOD[pEntry.mood].label)}</b>${pEntry.text ? ` · "${esc(pEntry.text)}"` : ""}. The recording belongs to an anonymous research participant, not to ${esc(persona.name)}, and the two are not connected.</p></div>` : ""}
-    <div class="notice" style="margin-top:14px;border-color:var(--line-strong)"><span aria-hidden="true">🌊</span><p><b>Keep in mind.</b> ${r.limitations.map(esc).join(" ")}</p></div>
-    <details class="method" style="margin-top:12px"><summary>How these numbers were calculated</summary><ul>
-      <li>Source file: ${esc(r.source_file)} (column "${esc(r.signal_column)}"), sampled at ${r.sampling_frequency_hz} Hz.</li>
-      ${r.features.map(f => `<li><b>${esc(f.feature_name.replace(/_/g, " "))}</b>: ${esc(Array.isArray(f.feature_value) ? f.feature_value.join(" / ") : f.feature_value)} ${esc(f.unit)}. <span class="muted">${esc(f.method)} [${esc(f.quality_status)}]</span></li>`).join("")}
-      ${(r.loading_notes || []).map(n => `<li class="muted">${esc(n)}</li>`).join("")}
-    </ul></details>
-    <div class="row" style="margin-top:14px"><p class="small"><b>How did you feel when you woke up?</b></p><button class="btn small soft" data-nav="home">Check in</button></div>
-    ${recs.length >= 2 ? nightsTable(recs) : ""}`;
-  $("#rec-select").onchange = e => { selectedRec = e.target.value; renderResearchPanel(true); };
+    <div class="notice" style="margin-top:14px;border-color:var(--line-strong)"><span aria-hidden="true">🌊</span><p><b>Keep in mind.</b> ${r.limitations.map(esc).join(" ")}</p></div>`;
+}
+let nightGeom = null;
+function nightSVG(r) {
+  const N = r.night, sm = N.movement_smoothed, n = sm.length, clk = clockFn(N);
+  const W = 400, L = 36, R = 8, plotW = W - L - R, x = m => L + (m / n) * plotW;
+  const top = 30, stripH = 16, cTop = top + stripH + 12, cH = 110, cBot = cTop + cH;
+  const vmax = Math.max(0.3, Math.ceil(Math.max(...sm) * 10) / 10), y = v => cBot - (v / vmax) * cH;
+  nightGeom = { x, top, bot: cBot };
+  let s = `<svg viewBox="0 0 ${W} ${cBot + 26}" role="img" aria-label="Graph of the night: time in bed, settled periods, possibly-awake periods and movement intensity over time">
+    <defs><pattern id="nhatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#EEF3F4"/><rect width="3" height="6" fill="#B9C9CE"/></pattern>
+    <linearGradient id="mvfill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#FF9F8A" stop-opacity=".75"/><stop offset="1" stop-color="#FF9F8A" stop-opacity=".12"/></linearGradient></defs>
+    <rect x="${L}" y="${cTop}" width="${plotW}" height="${cH}" fill="#F4FCFD" rx="6"/>`;
+  // shaded possibly-awake / out-of-bed bands across the chart
+  N.segments.filter(g => g.kind === "possibly_awake" || g.kind === "out_of_bed").forEach(g => {
+    s += `<rect x="${x(g.start_min)}" y="${top - 4}" width="${Math.max(2, x(g.end_min) - x(g.start_min))}" height="${cBot - top + 4}" fill="${g.kind === "out_of_bed" ? "#D9C7FF" : "#FF9F8A"}" opacity=".22" rx="4"/>`;
+  });
+  s += `<rect id="ins-hl" x="0" y="${top - 6}" width="0" height="${cBot - top + 10}" fill="none" stroke="#1C7895" stroke-width="2.5" stroke-dasharray="5 3" rx="5" opacity="0"/>`;
+  // phase strip
+  N.segments.forEach(g => { s += `<rect x="${x(g.start_min)}" y="${top}" width="${Math.max(1, x(g.end_min) - x(g.start_min)) + .4}" height="${stripH}" fill="${SEG[g.kind].c}"><title>${esc(SEG[g.kind].l)}: ${clk(g.start_min)}–${clk(g.end_min)}</title></rect>`; });
+  s += `<text x="${L - 5}" y="${top + 12}" font-size="9" text-anchor="end" fill="#557682">phase</text>`;
+  // grid + y labels
+  [0, vmax / 2, vmax].forEach((v, i) => { s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#DCEFF2"/>`; });
+  s += `<text x="${L - 5}" y="${cTop + 10}" font-size="9" text-anchor="end" fill="#557682">more</text><text x="${L - 5}" y="${cBot - 2}" font-size="9" text-anchor="end" fill="#557682">calm</text>`;
+  // movement area
+  let d = `M${x(0)},${cBot}`; sm.forEach((v, i) => { d += ` L${x(i + .5).toFixed(1)},${y(v).toFixed(1)}`; }); d += ` L${x(n)},${cBot} Z`;
+  s += `<path d="${d}" fill="url(#mvfill)"/>`;
+  let ln = ""; sm.forEach((v, i) => { ln += `${i ? "L" : "M"}${x(i + .5).toFixed(1)},${y(v).toFixed(1)} `; });
+  s += `<path d="${ln}" fill="none" stroke="#E0533D" stroke-width="1.6" stroke-linejoin="round"/>`;
+  // heavy movement markers
+  N.heavy_movements.forEach(h => { const cx = x((h.start_min + h.end_min) / 2); s += `<circle cx="${cx}" cy="${cTop - 5}" r="3.5" fill="#E0533D" stroke="#FFFFFF" stroke-width="1.5"><title>Heavier movement around ${clk(h.start_min)}</title></circle>`; });
+  // labels for awake / out of bed
+  N.segments.filter(g => (g.kind === "possibly_awake" || g.kind === "out_of_bed") && g.end_min - g.start_min >= 8).forEach(g => {
+    s += `<text x="${(x(g.start_min) + x(g.end_min)) / 2}" y="${top - 10}" font-size="10" font-weight="700" text-anchor="middle" fill="${g.kind === "out_of_bed" ? "#6B4FB8" : "#B4462F"}">${g.kind === "out_of_bed" ? "Out" : "Awake?"}</text>`;
+  });
+  // bed start / end
+  [[N.bed_start_min, "In bed"], [N.bed_end_min, "Up"]].forEach(([m, lab], i) => {
+    s += `<line x1="${x(m)}" x2="${x(m)}" y1="${top}" y2="${cBot}" stroke="#244653" stroke-width="1.2" stroke-dasharray="3 3"/>`;
+    s += `<text x="${x(m) + (i ? -4 : 4)}" y="${top - 10}" font-size="10" font-weight="700" text-anchor="${i ? "end" : "start"}" fill="#244653">${lab} ${clk(m)}</text>`;
+  });
+  // x axis: hourly ticks
+  const hourly = []; if (N.start_local) { const off = (60 - clockOffsetMin(N)) % 60; for (let m = off; m <= n; m += 60) hourly.push(m); } else for (let m = 0; m <= n; m += 60) hourly.push(m);
+  const stepH = hourly.length > 8 ? 2 : 1;
+  hourly.forEach((m, hi) => { if (hi % stepH) { s += `<line x1="${x(m)}" x2="${x(m)}" y1="${cBot}" y2="${cBot + 3}" stroke="#557682"/>`; return; } s += `<line x1="${x(m)}" x2="${x(m)}" y1="${cBot}" y2="${cBot + 4}" stroke="#557682"/><text x="${x(m)}" y="${cBot + 16}" font-size="10" text-anchor="middle" fill="#557682">${clk(m, true)}</text>`; });
+  return s + `</svg>`;
+}
+function clockOffsetMin(N) { const d = new Date(new Date(N.start_local).getTime() + N.utc_offset_minutes * 60000); return d.getUTCMinutes(); }
+function highlight(a, b, on) {
+  const r = $("#ins-hl"); if (!r || !nightGeom) return;
+  if (!on) { r.setAttribute("opacity", 0); return; }
+  const x1 = nightGeom.x(+a), x2 = nightGeom.x(+b);
+  r.setAttribute("x", x1 - 3); r.setAttribute("width", Math.max(6, x2 - x1 + 6)); r.setAttribute("opacity", 1);
 }
 
 function timelineSVG(r) {
   const tl = r.timeline, n = tl.movement_fraction.length, W = 1000, top = 14, H = 92, x0 = 40;
   const sx = (W - x0 - 10) / n, maxv = Math.max(.1, Math.ceil(Math.max(...tl.movement_fraction) * 10) / 10);
   const y = v => top + H - (v / maxv) * H;
-  let s = `<svg viewBox="0 0 ${W} 170" role="img" aria-label="Overnight timeline of movement-related activity, stable signal, low signal and missing data">
+  let s = `<svg class="legacy" viewBox="0 0 ${W} 170" role="img" aria-label="Overnight timeline of movement-related activity, stable signal, low signal and missing data">
     <defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#EEF3F4"/><rect width="3" height="6" fill="#B9C9CE"/></pattern></defs>
     <rect x="${x0}" y="${top}" width="${W - x0 - 10}" height="${H}" fill="#F4FCFD" rx="6"/>`;
   [0, maxv / 2, maxv].forEach(v => { s += `<line x1="${x0}" x2="${W - 10}" y1="${y(v)}" y2="${y(v)}" stroke="#DCEFF2"/><text x="${x0 - 6}" y="${y(v) + 4}" font-size="11" text-anchor="end" fill="#557682">${Math.round(v * 100)}%</text>`; });

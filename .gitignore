@@ -1,0 +1,12 @@
+__pycache__/
+.pytest_cache/
+*.pyc
+.venv/
+venv/
+.DS_Store
+Thumbs.db
+
+# Raw research data: download from figshare, do not commit
+data/raw/
+*.csv
+plots/
