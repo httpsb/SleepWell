@@ -86,6 +86,8 @@ function renderAmb() {
     $("[data-a=fade]", box).value = S.prefs.fadeMin;
   });
   $("#wave-home")?.classList.toggle("playing", Amb.playing);
+  const hs = $("#hdr-sound");
+  if (hs) { hs.setAttribute("aria-pressed", Amb.playing); hs.setAttribute("aria-label", Amb.playing ? "Pause water sounds" : "Play water sounds"); hs.hidden = !Amb.supported; $(".snd-label", hs).textContent = Amb.playing ? "On" : "Sound"; }
   renderAmbTimer();
 }
 function renderAmbTimer() {

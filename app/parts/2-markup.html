@@ -49,7 +49,12 @@
   </nav>
 
   <main id="main">
-    <div class="mobile-brand"><span class="brand-word"><span>Sleep</span><span>Well</span></span><span class="hud-chip" style="background:#fff"><svg class="food-icon" aria-hidden="true"><use href="#i-food"/></svg><span data-food>0</span><span class="sr">fish food</span></span></div>
+    <div class="mobile-brand"><span class="brand-word"><span>Sleep</span><span>Well</span></span>
+      <div class="row" style="gap:8px;flex-wrap:nowrap">
+        <button class="hud-chip snd" id="hdr-sound" type="button" aria-pressed="false" aria-label="Play water sounds"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path class="snd-on" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path class="snd-off" d="M16 9.5l5 5M21 9.5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="snd-label">Sound</span></button>
+        <span class="hud-chip" style="background:#fff"><svg class="food-icon" aria-hidden="true"><use href="#i-food"/></svg><span data-food>0</span><span class="sr">fish food</span></span>
+      </div></div>
+    <div class="notice" id="motion-notice" hidden style="margin-bottom:12px"><span aria-hidden="true">🐟</span><p class="small" style="flex:1">Animations are paused because your device is set to reduce motion.</p><button class="btn small soft" id="motion-on" type="button">Turn on</button></div>
 
     <!-- ================= HOME ================= -->
     <section class="view" id="v-home" aria-labelledby="home-title">
@@ -65,45 +70,36 @@
       <div class="notice" id="demo-notice" hidden><span aria-hidden="true">🫧</span><p id="demo-notice-text"></p></div>
 
       <!-- Morning layout -->
-      <div id="home-morning" class="grid-2">
+      <div id="home-morning" class="stack" style="gap:18px">
         <div class="card" id="checkin-card">
           <div class="card-head"><h2>Morning check-in</h2><span class="pill food" id="checkin-reward-pill">+1 fish food</span></div>
           <form id="checkin-form" class="stack" novalidate>
             <fieldset class="moods" id="moods">
               <legend class="sr">How are you feeling this morning?</legend>
             </fieldset>
-            <p class="muted small" id="checkin-q">How are you feeling this morning?</p>
-            <div id="checkin-extra" class="stack" hidden>
-              <p class="small" style="font-weight:800">Anything you'd like to note? <span class="muted" style="font-weight:600">(optional)</span></p>
-              <div class="tags" id="tags"></div>
-              <label class="sr" for="reflection">Reflection</label>
-              <textarea id="reflection" placeholder="A few words about your night or morning, if you like"></textarea>
-              <div class="row"><button class="btn" type="submit" id="checkin-save">Save check-in</button><span class="small muted">There's no right or wrong answer.</span></div>
-            </div>
+            <label for="reflection" class="small" style="font-weight:800">Or put it in your own words <span class="muted" style="font-weight:600">(optional)</span></label>
+            <textarea id="reflection" maxlength="1000" placeholder="e.g. Woke up around 4 and couldn't fall back asleep, but feeling okay now"></textarea>
+            <details class="ctx" id="ctx-details"><summary>Add context for today <span class="muted">(exams, stress, caffeine…)</span></summary><div class="tags" id="tags" style="margin-top:10px"></div></details>
+            <div class="row"><button class="btn" type="submit" id="checkin-save">Save check-in</button><span class="small muted">Pick a mood, write a few words, or both.</span></div>
           </form>
           <div id="checkin-done" hidden></div>
         </div>
 
-        <div class="stack">
-          <div class="card">
-            <div class="card-head"><h2>Your aquarium</h2><button class="btn small soft" data-nav="aquarium">Visit</button></div>
-            <div class="tank preview" id="tank-preview"><canvas aria-label="Aquarium preview with swimming fish" role="img"></canvas>
-              <div class="tank-hud"><span class="hud-chip"><svg class="food-icon" aria-hidden="true"><use href="#i-food"/></svg><span data-food>0</span>&nbsp;food</span><span class="hud-chip" data-stage-name>First Waters</span></div>
-            </div>
-          </div>
-          <div class="card">
-            <div class="card-head"><h2>Last night</h2><span class="pill research">Research BCG</span></div>
-            <div id="home-report"></div>
-          </div>
-          <div class="card row" style="justify-content:space-between">
-            <div class="row" style="flex-wrap:nowrap"><div style="width:58px;flex:none" class="mermaid-mini" aria-hidden="true"></div><p><b>Marina the mermaid</b><br><span class="small muted">Questions about sleep? She's happy to explain.</span></p></div>
-            <button class="btn small peach" data-nav="mermaid">Chat with Marina</button>
+        <div class="card" id="last-night-card">
+          <div class="card-head"><h2>Last night</h2><span class="pill research">Research BCG</span></div>
+          <div id="home-report"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>Your aquarium</h2><button class="btn small soft" data-nav="aquarium">Visit</button></div>
+          <div class="tank preview" id="tank-preview"><canvas aria-label="Aquarium preview with swimming fish" role="img"></canvas>
+            <div class="tank-hud"><span class="hud-chip"><svg class="food-icon" aria-hidden="true"><use href="#i-food"/></svg><span data-food>0</span>&nbsp;food</span><span class="hud-chip" data-stage-name>First Waters</span></div>
           </div>
         </div>
       </div>
 
       <!-- Evening layout -->
-      <div id="home-evening" class="grid-2" hidden>
+      <div id="home-evening" class="stack" style="gap:18px" hidden>
         <div class="stack">
           <div class="card">
             <div class="card-head"><h2>Water ambience</h2><span class="wave" id="wave-home" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
@@ -134,29 +130,28 @@
     <!-- ================= AQUARIUM ================= -->
     <section class="view" id="v-aquarium" hidden aria-labelledby="aq-title">
       <div class="card-head" style="margin:0"><div><h1 id="aq-title">My Little Ocean</h1><p class="muted">Grows with your reflections and learning. Never with "good" sleep.</p></div></div>
-      <div class="tank full" id="tank-main"><canvas aria-label="Your aquarium. Tap a fish to select it." role="img"></canvas>
+      <div class="tank full" id="tank-main"><canvas aria-label="Your aquarium. Tap the water to drop food." role="img"></canvas>
         <div class="tank-hud"><span class="hud-chip"><svg class="food-icon" aria-hidden="true"><use href="#i-food"/></svg><span data-food>0</span>&nbsp;food</span><span class="hud-chip" data-stage-name>First Waters</span></div>
       </div>
-      <div class="card row" style="justify-content:space-between">
-        <p id="feed-status" aria-live="polite"><b>Pick a fish</b> below or tap one in the water, then feed it.</p>
-        <button class="btn sun" id="feed-btn">Feed <span id="feed-name">a fish</span></button>
+      <div class="card row" style="justify-content:space-between;flex-wrap:nowrap">
+        <p id="feed-status" class="small" aria-live="polite">Drop some food and watch your fish race for it. You can also tap the water.</p>
+        <button class="btn sun" id="feed-btn" style="flex:none">Feed fish</button>
       </div>
-      <div class="grid-2">
-        <div class="card"><div class="card-head"><h2>Fish collection</h2><span class="small muted" id="fish-count"></span></div><div class="fish-grid" id="fish-grid"></div></div>
-        <div class="stack">
-          <div class="card">
-            <div class="card-head"><h2>Sanctuary level</h2><span class="pill computed" id="stage-pill">Stage 1</span></div>
-            <p id="stage-text" class="small"></p>
-            <div class="progress" style="margin:10px 0"><i id="stage-bar" style="width:0%"></i></div>
-            <p class="small muted" id="stage-next"></p>
-          </div>
-          <div class="card"><div class="card-head"><h2>Landscape</h2></div><div class="deco-list" id="deco-list"></div></div>
-          <div class="card">
-            <div class="card-head"><h2>How fish food works</h2></div>
-            <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:4px" id="reward-rules"></ul>
-            <p class="small muted" style="margin-top:8px">No streaks, nothing is lost if you take a break, and every mood earns the same.</p>
-          </div>
-        </div>
+      <div class="card"><div class="card-head"><h2>Fish collection</h2><span class="small muted" id="fish-count"></span></div><div class="fish-grid" id="fish-grid"></div></div>
+      <div class="card">
+        <div class="card-head"><h2>Sanctuary level</h2><span class="pill computed" id="stage-pill">Stage 1</span></div>
+        <p id="stage-text" class="small"></p>
+        <div class="progress" style="margin:10px 0"><i id="stage-bar" style="width:0%"></i></div>
+        <p class="small muted" id="stage-next"></p>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>Landscapes</h2><span class="small muted">Earn fish food to grow your ocean</span></div>
+        <div class="stage-grid" id="stage-grid"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>How fish food works</h2></div>
+        <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:4px" id="reward-rules"></ul>
+        <p class="small muted" style="margin-top:8px">No streaks, nothing is lost if you take a break, and every mood earns the same.</p>
       </div>
     </section>
 
@@ -172,31 +167,27 @@
       </div>
       <div class="notice" id="persona-notice" hidden></div>
 
+      <div class="row" style="justify-content:space-between"><h2>Last night</h2><span class="pill research">Research BCG data</span></div>
+      <div id="research-panel" class="stack" style="gap:14px"></div>
+
       <div class="card">
-        <div class="card-head"><h2>Sleep insights</h2><span class="pill research">Research BCG data</span></div>
-        <div id="research-panel"></div>
+        <div class="card-head"><h2>Morning reflections</h2><span id="diary-pill"></span></div>
+        <div class="strip" id="mood-strip" aria-label="Recent moods"></div>
+        <div class="stack" id="entries" style="margin-top:12px"></div>
       </div>
 
-      <div class="grid-2">
-        <div class="card">
-          <div class="card-head"><h2>Morning reflections</h2><span id="diary-pill"></span></div>
-          <div class="strip" id="mood-strip" aria-label="Recent moods"></div>
-          <div class="stack" id="entries" style="margin-top:12px"></div>
+      <div class="card" id="pattern-card"></div>
+
+      <details class="card flat">
+        <summary style="cursor:pointer;font-weight:800">What each label means</summary>
+        <div class="stack small" style="margin-top:10px">
+          <p><span class="pill research">Research BCG</span> Values computed from a published under-mattress sensor recording.</p>
+          <p><span class="pill computed">Computed</span> Calculated by SleepWell's processing pipeline. Exploratory.</p>
+          <p><span class="pill user">Your entry</span> Something you reported yourself.</p>
+          <p><span class="pill sim">Simulated</span> Invented diary for a fictional demo persona.</p>
+          <p><span class="pill ai">AI-written</span> Text written by the mermaid from verified information.</p>
         </div>
-        <div class="stack">
-          <div class="card" id="pattern-card"></div>
-          <div class="card">
-            <div class="card-head"><h2>What each label means</h2></div>
-            <div class="stack small">
-              <p><span class="pill research">Research BCG</span> Values computed from a published under-mattress sensor recording.</p>
-              <p><span class="pill computed">Computed</span> Calculated by SleepWell's processing pipeline. Exploratory.</p>
-              <p><span class="pill user">Your entry</span> Something you reported yourself.</p>
-              <p><span class="pill sim">Simulated</span> Invented diary for a fictional demo persona.</p>
-              <p><span class="pill ai">AI-written</span> Text written by the mermaid from verified information.</p>
-            </div>
-          </div>
-        </div>
-      </div>
+      </details>
     </section>
 
     <!-- ================= MERMAID ================= -->
@@ -264,6 +255,11 @@
       </div>
     </section>
   </main>
+
+  <button class="marina-fab" id="marina-fab" type="button" data-nav="mermaid" aria-label="Chat with Marina the mermaid about sleep">
+    <span class="fab-bubble" aria-hidden="true">Questions about sleep?</span>
+    <span class="fab-avatar mermaid-mini" aria-hidden="true"></span>
+  </button>
 
   <nav class="tabbar" aria-label="Main">
     <button class="navbtn" data-nav="home"><svg aria-hidden="true"><use href="#i-home"/></svg>Home</button>

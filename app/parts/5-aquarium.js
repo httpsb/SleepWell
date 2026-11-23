@@ -97,13 +97,14 @@ class Fish {
   }
   update(dt, t, W, H) {
     let tx = this.tx, ty = this.ty;
-    if (this.target) { tx = this.target.x; ty = this.target.y; }
+    if (this.target) { tx = this.target.x; ty = this.target.y + (this.target.vy || 0) * 0.6; }
     const dx = tx - this.x, dy = ty - this.y, d = Math.hypot(dx, dy) || 1;
     if (!this.target && d < 24) this.pick(W, H);
     const mood = .65 + .35 * Math.sin(t * .27 + this.seed);
     let sp = this.base * mood * (this.target ? 1.8 : 1) * (this.happy > 0 ? 1.3 : 1);
-    if (d < 60) sp *= Math.max(.3, d / 60);
-    const ax = (dx / d) * sp - this.vx, ay = (dy / d) * sp * .7 - this.vy;
+    if (this.target) sp = Math.max(sp, 70);
+    else if (d < 60) sp *= Math.max(.3, d / 60);
+    const ax = (dx / d) * sp - this.vx, ay = (dy / d) * sp * (this.target ? 1 : .7) - this.vy;
     const k = Math.min(1, dt * (this.target ? 2.2 : 0.9));
     this.vx += ax * k; this.vy += ay * k;
     if (this.kind === "jelly") { this.vy += Math.sin(t * 1.6 + this.seed) * 6 * dt; }
@@ -133,10 +134,8 @@ class Tank {
     new ResizeObserver(() => this.resize()).observe(el);
     if (opts.interactive) {
       this.canvas.addEventListener("click", e => {
-        const b = this.canvas.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
-        let best = null, bd = 60;
-        this.fish.forEach(f => { const d = Math.hypot(f.x - x, f.y - y); if (d < bd) { bd = d; best = f; } });
-        if (best) opts.onSelect?.(best.kind);
+        const b = this.canvas.getBoundingClientRect();
+        opts.onTap?.(e.clientX - b.left, e.clientY - b.top);
       });
     }
     this.resize();
@@ -166,28 +165,41 @@ class Tank {
     this.decor = new Set(this.opts.decor || A.unlocked_decoration_ids);
     const owned = this.opts.only || A.owned_fish_ids;
     const have = new Set(this.fish.map(f => f.kind));
-    owned.forEach((k, i) => { if (!have.has(k)) this.fish.push(new Fish(k, this.W, this.H, rng(31 + i * 97 + k.length))); });
+    owned.forEach((k, i) => { if (!have.has(k)) { const f = new Fish(k, this.W, this.H, rng(31 + i * 97 + k.length)); f.size *= this.opts.fishScale || 1; f.base *= this.opts.fishScale || 1; this.fish.push(f); } });
     this.fish = this.fish.filter(f => owned.includes(f.kind));
     this.layout();
     if (!this.bubbles.length) { const r = rng(3); this.bubbles = Array.from({ length: 14 }, () => ({ x: r() * this.W, y: r() * this.H, r: 2 + r() * 5, v: 12 + r() * 20, ph: r() * TAU })); }
     this.draw();
   }
-  feed(kind, done) {
-    const f = this.fish.find(x => x.kind === kind);
-    if (!f || reducedMotion() || !this.visible) { if (f) f.happy = 1; this.draw(); done?.(); return; }
-    const p = { x: Math.max(30, Math.min(this.W - 30, f.x + (Math.random() - .5) * 60)), y: 14, vy: 26, ph: Math.random() * TAU, fish: f, done };
-    this.pellets.push(p); f.target = p;
+  /* Drop food pellets; every fish chases the nearest one and whoever reaches it first eats it.
+     `done` runs once the whole batch has been eaten. */
+  drop(count, atX, done) {
+    if (!this.fish.length) { done?.(); return; }
+    if (reducedMotion() || !this.visible) { this.fish.forEach(f => f.happy = 1); this.draw(); done?.(); return; }
+    const batch = { left: count, done };
+    for (let i = 0; i < count; i++) {
+      const x = atX != null ? atX + (i - (count - 1) / 2) * 14 : this.W * (.2 + .6 * (i + Math.random() * .6) / count);
+      this.pellets.push({ x: Math.max(24, Math.min(this.W - 24, x)), y: 10 - i * 8, vy: 24 + Math.random() * 10, ph: Math.random() * TAU, batch });
+    }
   }
   step(dt) {
     this.t += dt; const t = this.t, W = this.W, H = this.H;
+    // each fish heads for the nearest pellet, if there are any
+    this.fish.forEach(f => {
+      let best = null, bd = Infinity;
+      this.pellets.forEach(p => { const d = Math.hypot(p.x - f.x, p.y - f.y); if (d < bd) { bd = d; best = p; } });
+      if (best) f.target = best; else if (f.target) { f.target = null; f.pick(W, H); }
+    });
     this.fish.forEach(f => f.update(dt, t, W, H));
     this.pellets = this.pellets.filter(p => {
       p.y += p.vy * dt; p.x += Math.sin(t * 3 + p.ph) * 10 * dt;
       if (p.y > this.sand - 6) { p.y = this.sand - 6; }
-      if (Math.hypot(p.fish.x - p.x, p.fish.y - p.y) < p.fish.size * .3) {
-        p.fish.target = null; p.fish.happy = 1.4; p.fish.pick(W, H);
-        for (let i = 0; i < 7; i++) this.parts.push({ x: p.x, y: p.y, vx: (Math.random() - .5) * 50, vy: -20 - Math.random() * 40, life: 1, heart: i < 3 });
-        p.done?.(); return false;
+      const eater = this.fish.find(f => Math.hypot(f.x - p.x, f.y - p.y) < f.size * .45);
+      if (eater) {
+        eater.happy = 1.4;
+        for (let i = 0; i < 6; i++) this.parts.push({ x: p.x, y: p.y, vx: (Math.random() - .5) * 50, vy: -20 - Math.random() * 40, life: 1, heart: i < 2 });
+        if (--p.batch.left === 0) p.batch.done?.();
+        return false;
       }
       return true;
     });
@@ -230,7 +242,6 @@ class Tank {
     // pellets
     this.pellets.forEach(p => { c.fillStyle = "#E89A3C"; c.beginPath(); c.arc(p.x, p.y, 4, 0, TAU); c.fill(); c.fillStyle = "#FFE16A"; c.beginPath(); c.arc(p.x - 1, p.y - 1, 1.6, 0, TAU); c.fill(); });
     this.fish.forEach(f => f.draw(c));
-    if (this.selected) { const f = this.fish.find(x => x.kind === this.selected); if (f) { c.strokeStyle = "rgba(255,255,255,.95)"; c.setLineDash([5, 6]); c.lineWidth = 2; c.beginPath(); c.arc(f.x, f.y, f.size * .62, 0, TAU); c.stroke(); c.setLineDash([]); } }
     this.parts.forEach(q => {
       c.globalAlpha = Math.max(0, q.life);
       if (q.heart) { c.fillStyle = "#FF8FBF"; c.save(); c.translate(q.x, q.y); c.scale(.6, .6); c.beginPath(); c.moveTo(0, 4); c.bezierCurveTo(-10, -4, -4, -12, 0, -5); c.bezierCurveTo(4, -12, 10, -4, 0, 4); c.fill(); c.restore(); }
@@ -303,28 +314,39 @@ function drawFishThumb(canvas, kind, locked) {
 }
 
 /* ---------- aquarium view ---------- */
-let selectedFish = "clown";
-function selectFish(k) {
-  if (!S.aquarium.owned_fish_ids.includes(k)) return;
-  selectedFish = k; mainTank && (mainTank.selected = k); mainTank?.draw();
-  $("#feed-name").textContent = FISH_BY[k].name;
-  $("#feed-status").innerHTML = `<b>${esc(FISH_BY[k].name)}</b> the ${esc(FISH_BY[k].species.toLowerCase())} is swimming nearby.`;
-  renderFishGrid();
-}
 function renderFishGrid() {
   const A = S.aquarium;
   $("#fish-count").textContent = `${A.owned_fish_ids.length} of ${FISH.length}`;
   $("#fish-grid").innerHTML = FISH.map(f => {
     const own = A.owned_fish_ids.includes(f.id);
-    return `<div class="fish-card ${own ? "" : "locked"} ${own && f.id === selectedFish ? "selected" : ""}">
+    return `<div class="fish-card ${own ? "" : "locked"}">
       <canvas data-thumb="${f.id}" aria-hidden="true"></canvas>
       <span class="name">${own ? esc(f.name) : "Not yet"}</span>
       <span class="desc">${esc(f.species)}${own ? "" : ` · after ${f.feeds} feedings`}</span>
-      ${own ? `<button class="pick" aria-pressed="${f.id === selectedFish}" aria-label="Select ${esc(f.name)} the ${esc(f.species)}"></button>` : ""}
     </div>`;
   }).join("");
   $$("#fish-grid canvas").forEach(cv => drawFishThumb(cv, cv.dataset.thumb, !A.owned_fish_ids.includes(cv.dataset.thumb)));
-  $$("#fish-grid .pick").forEach((b, i) => b.onclick = () => selectFish(FISH.filter(f => A.owned_fish_ids.includes(f.id))[i].id));
+}
+const stagePreviews = [];
+function renderStageGrid() {
+  const P = S.aquarium.progression_state, cur = stageFor(P.total_earned).n, grid = $("#stage-grid");
+  if (!grid.dataset.built) {
+    grid.dataset.built = 1;
+    grid.innerHTML = STAGES.map(st => `<div class="stage-card" data-stage="${st.n}">
+        <div class="tank" style="position:relative"><canvas role="img" aria-label="Preview of the ${esc(st.name)} landscape"></canvas><span class="here" hidden>You're here</span><span class="lock" hidden></span></div>
+        <h3>${st.n}. ${esc(st.name)}</h3><p>${esc(DECOR.filter(d => d.stage === st.n).map(d => d.name).join(", "))}</p></div>`).join("");
+    STAGES.forEach(st => {
+      const el = $(`.stage-card[data-stage="${st.n}"] .tank`, grid);
+      stagePreviews.push(Tanks.add(new Tank(el, { decor: DECOR.filter(d => d.stage <= st.n).map(d => d.id), only: FISH.slice(0, st.n + 1).map(f => f.id), fishScale: .5 })));
+    });
+  }
+  STAGES.forEach(st => {
+    const card = $(`.stage-card[data-stage="${st.n}"]`, grid), locked = st.n > cur;
+    card.classList.toggle("locked", locked);
+    $(".here", card).hidden = st.n !== cur;
+    const lock = $(".lock", card); lock.hidden = !locked;
+    if (locked) lock.textContent = `🔒 ${st.min - P.total_earned} more food`;
+  });
 }
 function renderAquariumView() {
   const A = S.aquarium, P = A.progression_state, st = stageFor(P.total_earned), nx = STAGES.find(s => s.n === st.n + 1);
@@ -333,26 +355,21 @@ function renderAquariumView() {
   const pct = nx ? Math.round(100 * (P.total_earned - st.min) / (nx.min - st.min)) : 100;
   $("#stage-bar").style.width = pct + "%";
   $("#stage-next").textContent = nx ? `${nx.min - P.total_earned} more fish food earned until ${nx.name}. Total earned so far: ${P.total_earned}.` : `Your sanctuary is fully grown. Total earned: ${P.total_earned}.`;
-  $("#deco-list").innerHTML = DECOR.map(d => { const u = A.unlocked_decoration_ids.includes(d.id); return `<span class="deco ${u ? "" : "locked"}">${u ? "" : "🔒 "}${esc(d.name)}${u ? "" : ` · stage ${d.stage}`}</span>`; }).join("");
   $("#reward-rules").innerHTML = Object.entries(REWARDS).filter(([k]) => k !== "welcome").map(([, r]) => `<li>${esc(r.label)}: <b>+${r.amount}</b> <span class="muted">(${esc(r.per)})</span></li>`).join("");
-  if (!A.owned_fish_ids.includes(selectedFish)) selectedFish = A.owned_fish_ids[0];
-  selectFish(selectedFish);
-  $("#feed-btn").disabled = A.fish_food_balance <= 0;
+  renderFishGrid(); renderStageGrid();
+  $("#feed-btn").disabled = feeding;
 }
 let feeding = false;
-function feedSelected() {
+function feedFish(atX) {
   const A = S.aquarium;
   if (feeding) return;
   if (A.fish_food_balance <= 0) { $("#feed-status").innerHTML = "You're out of fish food. Check in, read a lesson card or review a report to earn more. Your fish are perfectly fine in the meantime."; return; }
-  A.fish_food_balance = Math.max(0, A.fish_food_balance - 1);
-  A.progression_state.feedings += 1; save(); refreshFood();
-  $("#feed-btn").disabled = true; feeding = true;
-  const name = FISH_BY[selectedFish].name;
-  $("#feed-status").innerHTML = `Dropping a pellet for <b>${esc(name)}</b>…`;
-  mainTank.feed(selectedFish, () => {
-    feeding = false;
-    $("#feed-status").innerHTML = `<b>${esc(name)}</b> enjoyed that. 🫧`;
-    toast(`${name} had a snack.`);
+  A.fish_food_balance -= 1; A.progression_state.feedings += 1; save(); refreshFood();
+  feeding = true; $("#feed-btn").disabled = true;
+  $("#feed-status").textContent = "Food's in! Watch them race for it…";
+  mainTank.drop(atX != null ? 1 : 3, atX, () => {
+    feeding = false; $("#feed-btn").disabled = false;
+    $("#feed-status").innerHTML = "All gone. Your fish enjoyed that. 🫧";
     updateProgress(true); save(); renderAquariumView();
   });
 }

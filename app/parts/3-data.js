@@ -9,14 +9,18 @@ const MOODS = [
   { id: "refreshed", emo: "✨", label: "Refreshed" },
 ];
 const MOOD = Object.fromEntries(MOODS.map(m => [m.id, m]));
+const NOTE_ONLY = { id: null, emo: "📝", label: "Wrote a note" };
+const moodOf = e => MOOD[e?.mood] || NOTE_ONLY;
 
 const TAGS = [
+  { id: "exams", label: "Exams or deadlines" },
   { id: "late", label: "Stayed up late" },
   { id: "stress", label: "Academic or work stress" },
   { id: "caffeine", label: "Caffeine" },
   { id: "screen", label: "Late-night screen use" },
   { id: "exercise", label: "Exercise" },
   { id: "disturbance", label: "Environmental disturbance" },
+  { id: "travel", label: "Travel" },
   { id: "schedule", label: "Unusual schedule" },
   { id: "other", label: "Other" },
   { id: "pns", label: "Prefer not to say" },
@@ -64,12 +68,12 @@ const PERSONAS = {
     name: "Hana", role: "University student",
     blurb: "Hana sometimes studies late and her bedtime shifts from night to night.",
     entries: [
-      { date: "2026-10-27", mood: "tired", tags: ["late", "stress"], text: "Finished my stats assignment around 2am." },
+      { date: "2026-10-27", mood: "tired", tags: ["exams", "late", "stress"], text: "Finished my stats assignment around 2am.", bed: "Still need to check two answers. Too wired to sleep." },
       { date: "2026-10-28", mood: "okay", tags: ["screen"], text: "" },
-      { date: "2026-10-30", mood: "good", tags: ["exercise"], text: "Walked along the river before dinner." },
+      { date: "2026-10-30", mood: "good", tags: ["exercise"], text: "Walked along the river before dinner.", bed: "Feeling calm. Reading a few pages." },
       { date: "2026-11-01", mood: "refreshed", tags: [], text: "Slept in a little on Saturday." },
-      { date: "2026-11-03", mood: "tired", tags: ["schedule"], text: "Early lab session." },
-      { date: "2026-11-05", mood: "okay", tags: ["caffeine", "stress"], text: "Two iced americanos during exam prep." },
+      { date: "2026-11-03", mood: "tired", tags: ["schedule"], text: "Early lab session.", bed: "Alarm set for 6. Hope I fall asleep fast." },
+      { date: "2026-11-05", mood: "okay", tags: ["exams", "caffeine", "stress"], text: "Two iced americanos during exam prep.", bed: "Midterm tomorrow. Reviewed flashcards in bed." },
       { date: "2026-11-07", mood: "good", tags: [], text: "" },
     ],
   },
@@ -78,11 +82,11 @@ const PERSONAS = {
     blurb: "Mark has full office days and a toddler at home, and often wakes up tired.",
     entries: [
       { date: "2026-10-26", mood: "tired", tags: ["disturbance"], text: "Little one woke up around 3." },
-      { date: "2026-10-27", mood: "okay", tags: ["stress"], text: "Big meeting day ahead." },
+      { date: "2026-10-27", mood: "okay", tags: ["stress"], text: "Big meeting day ahead.", bed: "Going over slides in my head." },
       { date: "2026-10-29", mood: "tired", tags: ["screen"], text: "Answered emails in bed." },
       { date: "2026-10-31", mood: "good", tags: ["exercise"], text: "Short jog at lunch yesterday." },
-      { date: "2026-11-02", mood: "okay", tags: ["schedule"], text: "Family visit and a late dinner." },
-      { date: "2026-11-04", mood: "tired", tags: ["disturbance", "stress"], text: "" },
+      { date: "2026-11-02", mood: "okay", tags: ["schedule", "travel"], text: "Family visit and a late dinner.", bed: "Long drive back. Exhausted." },
+      { date: "2026-11-04", mood: "tired", tags: ["disturbance", "stress"], text: "", bed: "Little one has a cough. Might be a long night." },
       { date: "2026-11-06", mood: "refreshed", tags: [], text: "Toddler slept through the night." },
     ],
   },

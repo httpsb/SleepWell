@@ -14,8 +14,10 @@ function wire() {
     const n = e.target.closest("[data-nav]"); if (n) { e.preventDefault(); go(n.dataset.nav); }
   });
   window.addEventListener("hashchange", () => go(location.hash.slice(1), false));
-  $("#feed-btn").onclick = feedSelected;
+  $("#feed-btn").onclick = () => feedFish();
   $("#breath-btn").onclick = toggleBreath;
+  $("#hdr-sound").onclick = () => Amb.playing ? Amb.pause() : Amb.play();
+  $("#motion-on").onclick = () => { S.prefs.motion = "full"; save(); applyMotion(); renderPrefs(); Tanks.visibilityChanged(); toast("Animations are on. You can change this in Settings."); };
   $("#bed-note-save").onclick = () => {
     const t = $("#bed-note").value.trim(); if (!t) { $("#bed-note-status").textContent = "Nothing to save yet."; return; }
     S.bedNotes.push({ id: uid(), date: dayKey(), text: t.slice(0, 1000), source_type: "user_input", created_at: new Date().toISOString() }); save();
@@ -24,11 +26,11 @@ function wire() {
   $("#ready-bed").onclick = () => { $("#goodnight").hidden = false; $("#gn-close").focus(); };
   $("#gn-close").onclick = () => { $("#goodnight").hidden = true; };
   $("#gn-fade").onclick = async () => { S.prefs.fadeMin = 15; save(); if (!Amb.playing) await Amb.play(); else Amb.startFade(15); renderAmb(); toast("Water sounds will fade out in 15 minutes"); };
-  $$("#diary-switch button").forEach(b => b.onclick = () => { diary = b.dataset.diary; editingId = deletingId = null; renderDiary(); renderPatterns(); });
+  $$("#diary-switch button").forEach(b => b.onclick = () => { diary = b.dataset.diary; editingId = deletingId = null; calFor = null; renderDiary(); renderPatterns(); });
   $("#pref-mode").onchange = e => { S.prefs.mode = e.target.value; save(); renderHome(); };
   $("#pref-motion").onchange = e => { S.prefs.motion = e.target.value; save(); applyMotion(); Tanks.visibilityChanged(); };
   $("#pref-persona").onchange = e => { S.prefs.persona = e.target.value; diary = e.target.value === "none" ? "me" : e.target.value; save(); renderDemoNotice(); };
-  mq.addEventListener?.("change", () => Tanks.visibilityChanged());
+  mq.addEventListener?.("change", () => { applyMotion(); Tanks.visibilityChanged(); });
   $$("[data-confirm]").forEach(b => b.onclick = () => {
     const [q, fn] = CONFIRMS[b.dataset.confirm], box = $("#confirm-box");
     box.hidden = false; box.innerHTML = `<p class="small" style="flex:1"><b>${esc(q)}</b></p><button class="btn small peach" id="cf-yes">Yes, do it</button><button class="btn small ghost" id="cf-no">Cancel</button>`;
@@ -68,8 +70,8 @@ function init() {
   $("#mermaid-fig").appendChild($("#mermaid-tpl").content.cloneNode(true));
   $$(".mermaid-mini").forEach(el => el.appendChild($("#mermaid-tpl").content.cloneNode(true)));
   $$(".mermaid-mini svg").forEach(s => { s.style.width = "100%"; s.style.height = "auto"; });
-  buildCheckinForm(); wire(); renderPrefs(); renderKB(); renderAmb(); renderHistory(); greet();
-  mainTank = Tanks.add(new Tank($("#tank-main"), { interactive: true, onSelect: k => selectFish(k) }));
+  buildCheckinForm(); wire(); applyMotion(); renderPrefs(); renderKB(); renderAmb(); renderHistory(); greet();
+  mainTank = Tanks.add(new Tank($("#tank-main"), { interactive: true, onTap: x => feedFish(x) }));
   Tanks.add(new Tank($("#tank-preview")));
   Tanks.add(new Tank($("#tank-night")));
   refreshFood();

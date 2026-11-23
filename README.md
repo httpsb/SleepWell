@@ -6,18 +6,34 @@ A mindful sleep awareness and reflection prototype: an aquarium that grows with 
 
 | Path | What it is |
 |---|---|
-| `app/index.html` | The whole app in one page (vanilla HTML/CSS/JS, no build step). Source split in `app/parts/`. |
+| `app/index.html` | The whole app in one page (vanilla HTML/CSS/JS). Built from `app/parts/` by `build.py`. |
+| `build.py` | Rebuilds `app/index.html` from `app/parts/`. |
 | `scripts/bcg_pipeline.py` | Turns BCG CSV files into the `features.json` the app reads. |
 | `scripts/night_insights.py` | Night structure and plain-language sleep insights. |
 | `tests/` | Pipeline and insight tests (synthetic fixtures generated inside the tests only). |
 
 ## Run it locally
 
+Open `app/index.html` in a browser (double-click works), or serve it:
+
 ```bash
 cd app
 python -m http.server 8000      # open http://localhost:8000
 ```
+In VS Code, the **Live Server** extension also works: right-click `app/index.html` → *Open with Live Server*.
+
 Marina answers from pre-written content when run locally. In the published Claude artifact she uses live Claude (each viewer is asked once).
+
+If the fish and otter don't move, your device is asking for reduced motion (on Windows: *Settings → Accessibility → Visual effects → Animation effects*). Tap **Turn on** in the banner, or choose *Full motion* in SleepWell's Settings. Water sounds start with the **Sound** button at the top.
+
+## Editing the app
+
+Edit the files in `app/parts/`, then rebuild the page:
+
+```bash
+python build.py
+```
+This writes `app/index.html`, a single self-contained page. Don't edit `index.html` by hand, as the next build overwrites it.
 
 ## Add real BCG data
 

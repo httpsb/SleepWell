@@ -151,7 +151,7 @@ def analyse_night(timeline: dict, start_epoch: float | None = None, tz_name: str
             phase = "near_morning"
         else:
             phase = "night"
-        heavy.append({"start_min": s, "end_min": e, "phase": phase,
+        heavy.append({"start_min": s, "end_min": e, "phase": phase, "at": clock.at(s),
                       "peak": round(float(mv[s:e].max()), 3)})
 
     # minute-by-minute segment labels for the graph
@@ -178,6 +178,12 @@ def analyse_night(timeline: dict, start_epoch: float | None = None, tz_name: str
     settled_min = int(sum(e - s for s, e in settled_runs))
     awake_min = int(sum(e - s for s, e in awake))
     latency = (onset - b0) if onset is not None else None
+    # Estimated sleep: from first settling to the end of the last quiet stretch, minus
+    # possibly-awake and out-of-bed time inside that window. Movement-based, like actigraphy.
+    est_sleep = None
+    if onset is not None:
+        inside_oob = sum(max(0, min(e, last_settled_end) - max(s, onset)) for s, e in out_of_bed)
+        est_sleep = int((last_settled_end - onset) - awake_min - inside_oob)
     longest = max(settled_runs, key=lambda r: r[1] - r[0]) if settled_runs else None
 
     insights = []
@@ -243,10 +249,13 @@ def analyse_night(timeline: dict, start_epoch: float | None = None, tz_name: str
         "start_local": clock.start.isoformat() if clock.start else None,
         "bed_start_min": b0, "bed_end_min": b1,
         "settle_min": onset, "last_settled_end_min": last_settled_end,
+        "clock": {"bed": clock.at(b0), "settled": None if onset is None else clock.at(onset),
+                  "woke": None if last_settled_end is None else clock.at(last_settled_end), "up": clock.at(b1)},
         "metrics": {
             "time_in_bed_min": int(in_bed_min),
             "settling_time_min": None if latency is None else int(latency),
             "settled_time_min": settled_min,
+            "estimated_sleep_min": est_sleep,
             "possibly_awake_min": awake_min,
             "out_of_bed_min": int(oob_total),
             "possibly_awake_periods": len(awake),

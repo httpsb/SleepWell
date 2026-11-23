@@ -52,7 +52,13 @@ function toast(msg) {
 }
 const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
 const reducedMotion = () => S.prefs.motion === "reduce" || (S.prefs.motion === "system" && mq.matches);
-function applyMotion() { document.documentElement.classList.toggle("reduce-motion", S.prefs.motion === "reduce"); }
+function applyMotion() {
+  const el = document.documentElement;
+  el.classList.toggle("reduce-motion", S.prefs.motion === "reduce");
+  el.classList.toggle("full-motion", S.prefs.motion === "full");
+  const n = document.getElementById("motion-notice");
+  if (n) n.hidden = !(S.prefs.motion === "system" && mq.matches);
+}
 
 /* =====================================================================
    Rewards (idempotent) and progression
@@ -96,6 +102,12 @@ function go(view, push = true) {
   $$(".navbtn[data-nav]").forEach(b => { if (b.dataset.nav === view) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   if (push && location.hash !== "#" + view) { try { history.replaceState(null, "", "#" + view); } catch (e) { location.hash = view; } }
   window.scrollTo({ top: 0 });
+  const fab = document.getElementById("marina-fab");
+  if (fab) {
+    fab.hidden = view !== "home";
+    fab.classList.remove("quiet"); clearTimeout(go.fabT);
+    if (view === "home") go.fabT = setTimeout(() => fab.classList.add("quiet"), 6000);
+  }
   if (view === "journal") renderJournal(true);
   if (view === "aquarium") renderAquariumView();
   Tanks.visibilityChanged();
@@ -143,13 +155,12 @@ function buildCheckinForm() {
     f.appendChild(w);
   });
   $("#tags").innerHTML = TAGS.map(t => `<span class="tag"><input type="checkbox" id="tag-${t.id}" value="${t.id}"><label for="tag-${t.id}">${esc(t.label)}</label></span>`).join("");
-  f.addEventListener("change", () => { $("#checkin-extra").hidden = false; });
   $("#checkin-form").addEventListener("submit", e => {
     e.preventDefault();
-    const mood = $("input[name=mood]:checked")?.value;
-    if (!mood) { toast("Choose how you're feeling first."); return; }
-    const tags = $$("#tags input:checked").map(i => i.value);
+    const mood = $("input[name=mood]:checked")?.value || null;
     const text = $("#reflection").value.trim().slice(0, 1000);
+    if (!mood && !text) { toast("Pick a mood or write a few words first."); $("#reflection").focus(); return; }
+    const tags = $$("#tags input:checked").map(i => i.value);
     const now = new Date().toISOString();
     let entry = todayEntry();
     if (entry) Object.assign(entry, { mood, context_tags: tags, reflection_text: text, updated_at: now });
@@ -157,7 +168,7 @@ function buildCheckinForm() {
     const got = award("checkin:" + entry.date, "checkin");
     const gotR = text ? award("reflection:" + entry.date, "reflection") : false;
     save(); editingToday = false;
-    renderCheckin(got, gotR); renderHome();
+    renderHome(); renderCheckin(got, gotR);
   });
 }
 function renderCheckin(justEarned, earnedReflection) {
@@ -167,19 +178,20 @@ function renderCheckin(justEarned, earnedReflection) {
   $("#checkin-done").hidden = showForm;
   $("#checkin-reward-pill").hidden = !!(e && S.aquarium.reward_history["checkin:" + e.date]);
   if (showForm) {
-    $$("input[name=mood]").forEach(i => i.checked = !!e && e.mood === i.value);
+    $$("input[name=mood]").forEach(i => { i.checked = !!e && e.mood === i.value; });
     $$("#tags input").forEach(i => i.checked = !!e && e.context_tags.includes(i.value));
     $("#reflection").value = e?.reflection_text || "";
-    $("#checkin-extra").hidden = !e;
+    $("#ctx-details").open = !!(e && e.context_tags.length);
     $("#checkin-save").textContent = e ? "Save changes" : "Save check-in";
     return;
   }
-  const m = MOOD[e.mood];
+  const m = moodOf(e);
   const earned = [justEarned && "+1 fish food", earnedReflection && "+1 for your reflection"].filter(Boolean).join(" · ");
   const msgs = ["Thanks for taking a moment to check in.", "There's no right or wrong way to feel today."];
   $("#checkin-done").innerHTML = `<div class="thanks">
       <p style="font-size:1.6rem" aria-hidden="true">${m.emo}</p>
-      <p><b>You're feeling ${esc(m.label.toLowerCase())} this morning.</b> ${msgs[justEarned ? 0 : 1]}</p>
+      <p><b>${e.mood ? `You're feeling ${esc(m.label.toLowerCase())} this morning.` : "Your note is saved."}</b> ${msgs[justEarned ? 0 : 1]}</p>
+      ${e.reflection_text ? `<p class="small">"${esc(e.reflection_text)}"</p>` : ""}
       ${e.context_tags.length ? `<div class="chips">${e.context_tags.map(t => `<span class="chip">${esc(TAG[t].label)}</span>`).join("")}</div>` : ""}
       ${earned ? `<p class="small"><span class="pill food">${earned}</span></p>` : ""}
     </div>

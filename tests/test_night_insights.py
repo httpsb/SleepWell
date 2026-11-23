@@ -66,6 +66,9 @@ def test_full_night_structure(tmp_path):
     m = n["metrics"]
     assert 20 <= m["settling_time_min"] <= 40
     assert m["out_of_bed_min"] == 10
+    # settles ~50 min in, last quiet stretch ends ~425; minus ~32 awake and 10 out of bed
+    assert 320 <= m["estimated_sleep_min"] <= 350
+    assert n["clock"]["bed"] == "11:20 PM" and n["clock"]["up"] == "6:45 AM"
     assert m["possibly_awake_periods"] == 1
     a = next(i for i in n["insights"] if i["kind"] == "possibly_awake")
     assert 145 <= a["start_min"] <= 156 and 176 <= a["end_min"] <= 186
