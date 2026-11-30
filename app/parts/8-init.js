@@ -72,9 +72,10 @@ function init() {
   if (!S.aquarium.reward_history.welcome) award("welcome", "welcome");
   updateProgress(false);
   mountOtter($("#hero-otter")); mountOtter($("#gn-otter")); $("#gn-otter").classList.add("is-night");
-  $("#mermaid-fig").appendChild($("#mermaid-tpl").content.cloneNode(true));
-  $$(".mermaid-mini").forEach(el => el.appendChild($("#mermaid-tpl").content.cloneNode(true)));
+  mountMermaid($("#mermaid-fig"));
+  $$(".mermaid-mini").forEach(el => mountMermaid(el));
   $$(".mermaid-mini svg").forEach(s => { s.style.width = "100%"; s.style.height = "auto"; });
+  loadArt(() => { Tanks.list.forEach(t => t.draw()); if (!$("#v-aquarium").hidden) renderFishGrid(); });
   buildCheckinForm(); wire(); applyMotion(); renderPrefs(); renderKB(); renderAmb(); renderHistory(); greet();
   mainTank = Tanks.add(new Tank($("#tank-main"), { interactive: true, onTap: x => feedFish(x) }));
   Tanks.add(new Tank($("#tank-preview")));

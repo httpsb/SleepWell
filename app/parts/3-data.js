@@ -45,19 +45,47 @@ const STAGES = [
   { n: 4, name: "Personal Sanctuary", min: 18, text: "Rolling hills, a rock arch and sea flowers fill your ocean." },
 ];
 const DECOR = [
-  { id: "seagrass", name: "Seagrass", stage: 1 }, { id: "pebbles", name: "Pebbles", stage: 1 },
-  { id: "shells", name: "Shells", stage: 2 }, { id: "kelp", name: "Tall kelp", stage: 2 },
-  { id: "coral", name: "Coral", stage: 3 }, { id: "rays", name: "Light rays", stage: 3 }, { id: "bubbler", name: "Bubble stream", stage: 3 },
-  { id: "flowers", name: "Sea flowers", stage: 4 }, { id: "arch", name: "Rock arch", stage: 4 }, { id: "hills", name: "Sand hills", stage: 4 },
+  { id: "seagrass", name: "Seagrass", stage: 1 }, { id: "pebbles", name: "Pebbles", stage: 1 }, { id: "rocks", name: "Smooth rocks", stage: 1 },
+  { id: "shells", name: "Shells", stage: 2 }, { id: "kelp", name: "Tall kelp", stage: 2 }, { id: "oyster", name: "Pearl oyster", stage: 2 },
+  { id: "coral", name: "Coral", stage: 3 }, { id: "rays", name: "Light rays", stage: 3 }, { id: "bubbler", name: "Bubble stream", stage: 3 }, { id: "clam", name: "Giant clam", stage: 3 }, { id: "fern", name: "Sea fern", stage: 3 },
+  { id: "flowers", name: "Sea flowers", stage: 4 }, { id: "arch", name: "Rock arch", stage: 4 }, { id: "hills", name: "Sand hills", stage: 4 }, { id: "chest", name: "Treasure chest", stage: 4 }, { id: "lily", name: "White sea lily", stage: 4 },
 ];
 const FISH = [
   { id: "clown", name: "Pip", species: "Clownfish", feeds: 0, desc: "Your first friend. Curious about everything." },
   { id: "tang", name: "Skye", species: "Blue tang", feeds: 2, desc: "Joins after 2 feedings. Loves the open water." },
-  { id: "gold", name: "Mango", species: "Fantail goldfish", feeds: 4, desc: "Joins after 4 feedings. Wiggles when happy." },
-  { id: "betta", name: "Rosa", species: "Betta-inspired fish", feeds: 6, desc: "Joins after 6 feedings. Fins like ribbons." },
+  { id: "gold", name: "Mango", species: "Orange discus", feeds: 4, desc: "Joins after 4 feedings. Wiggles when happy." },
+  { id: "betta", name: "Rosa", species: "Striped angelfish", feeds: 6, desc: "Joins after 6 feedings. Stripes like sunlight." },
   { id: "seahorse", name: "Hugo", species: "Seahorse", feeds: 9, desc: "Joins after 9 feedings. Takes life slowly." },
   { id: "jelly", name: "Luna", species: "Moon jellyfish", feeds: 12, desc: "Joins after 12 feedings. Glows softly." },
+  { id: "puffer", name: "Bubbles", species: "Pufferfish", feeds: 15, desc: "Joins after 15 feedings. Puffs up when excited." },
+  { id: "butterfly", name: "Sunny", species: "Butterflyfish", feeds: 18, desc: "Joins after 18 feedings. Brightens every corner." },
+  { id: "angler", name: "Glow", species: "Anglerfish", feeds: 22, desc: "Joins after 22 feedings. Brings its own night light." },
+  { id: "dolphin", name: "Splash", species: "Dolphin", feeds: 26, desc: "Joins after 26 feedings. Visits with a big smile." },
 ];
+
+/* Illustrations from app/assets (see app/assets/CREDITS.md). build.py embeds them as SW_ASSETS.
+   flip: art faces left, so mirror it to face right. tail: share of the width (from the left) that wags.
+   scale: size correction for art with more or less empty space around it. */
+const ART = {
+  clown: { file: "fish/fish-svgrepo-com (2).svg", tail: .3, scale: 1.25 },
+  tang: { file: "fish/fish-svgrepo-com (5).svg", tail: .26 },
+  gold: { file: "fish/fish-svgrepo-com (3).svg", tail: .24 },
+  betta: { file: "fish/fish-svgrepo-com (7).svg", tail: .2, flip: true },
+  puffer: { file: "fish/fish-svgrepo-com (6).svg", tail: .28, scale: .9 },
+  butterfly: { file: "fish/fish-svgrepo-com (4).svg", tail: .2 },
+  angler: { file: "fish/fish-svgrepo-com (1).svg", tail: .22 },
+  school: { file: "fish/fish-svgrepo-com.svg" },
+  seahorse: { file: "fish/seahorse-svgrepo-com.svg", tail: 0 },
+  dolphin: { file: "fish/dolphin-svgrepo-com.svg", tail: .3 },
+  oyster: { file: "deco/oyster-svgrepo-com.svg" },
+  rock: { file: "deco/rock-svgrepo-com.svg" },
+  clam: { file: "deco/pearl-svgrepo-com.svg" },
+  fern: { file: "deco/seaweed-svgrepo-com.svg" },
+  chest: { file: "deco/treasure-chest-svgrepo-com.svg" },
+  lily: { file: "deco/white-champaca-svgrepo-com.svg" },
+  otter: { file: "characters/otter-svgrepo-com.svg" },
+  mermaid: { file: "characters/mermaid-light-skin-tone-svgrepo-com.svg" },
+};
 const FISH_BY = Object.fromEntries(FISH.map(f => [f.id, f]));
 
 /* Fictional personas. Every entry is SIMULATED and labelled as such (PRD 9).

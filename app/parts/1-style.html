@@ -350,6 +350,13 @@ details.more[open] > summary { margin-bottom: 12px; }
 /* ---------- mermaid ---------- */
 .lagoon { display: grid; grid-template-columns: 96px 1fr; gap: 12px; align-items: start; }
 .mermaid-fig svg { width: 100%; height: auto; overflow: visible; display: block; }
+.mermaid-fig .mermaid-img { width: 100%; height: auto; display: block; }
+.mermaid-fig.talking .mermaid-img { animation: nod .4s ease-in-out 4; transform-origin: 50% 30%; }
+@keyframes nod { 50% { transform: rotate(-4deg) translateY(-2px); } }
+.fab-avatar .bob { width: 100%; height: 100%; }
+.fab-avatar .mermaid-img { width: 112px; height: 112px; max-width: none; transform: translate(-22px, -6px); }
+.otter .otter-art { transform-box: fill-box; transform-origin: 50% 100%; }
+.otter.is-night .otter-art { filter: brightness(.9) saturate(.9); }
 .mermaid-fig .bob { animation: bob 4.5s ease-in-out infinite; }
 .mermaid-fig .fin { transform-box: fill-box; transform-origin: 50% 0%; animation: fin 3.2s ease-in-out infinite; }
 .mermaid-fig .hair-back { transform-box: fill-box; transform-origin: 50% 0%; animation: hair 5s ease-in-out infinite; }

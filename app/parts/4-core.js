@@ -129,7 +129,19 @@ function currentMode() {
   const h = new Date().getHours();
   return h >= 5 && h < 18 ? "morning" : "evening";
 }
-function mountOtter(el) { el.innerHTML = ""; el.appendChild($("#otter-tpl").content.cloneNode(true)); el.classList.add("otter"); }
+function mountOtter(el) {
+  el.innerHTML = ""; el.appendChild($("#otter-tpl").content.cloneNode(true)); el.classList.add("otter");
+  const src = artSrc("otter"); if (!src) return;
+  // swap the drawn otter for the illustration; keep the sun/moon, shadow and "z z z" around it
+  const g = $(".breath", el), im = document.createElementNS("http://www.w3.org/2000/svg", "image");
+  im.setAttribute("href", src); im.setAttribute("x", "18"); im.setAttribute("y", "34"); im.setAttribute("width", "164"); im.setAttribute("height", "150");
+  im.setAttribute("class", "breath otter-art"); g.replaceWith(im);
+}
+function mountMermaid(el) {
+  const src = artSrc("mermaid");
+  if (!src) { el.appendChild($("#mermaid-tpl").content.cloneNode(true)); return; }
+  el.innerHTML = `<div class="bob"><img class="mermaid-img" alt="" src="${src}"></div>`;
+}
 function renderHome() {
   const m = currentMode();
   const night = m === "evening";
