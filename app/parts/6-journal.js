@@ -138,16 +138,14 @@ function headline(n, clk) {
   if (w.length) {
     const g = [...w].sort((a, b) => (b.end_min - b.start_min) - (a.end_min - a.start_min))[0], len = g.end_min - g.start_min;
     const text = w.length === 1
-      ? `You woke up in the middle of the night, from ${g.at} to ${g.until}, and it was about ${mins(len)} before you fell back asleep.`
-      : `Your sleep was interrupted ${w.length} times in the night. The longest wake-up was from ${g.at} to ${g.until} (${mins(len)}).`;
-    return { tone: "warn", text, sub: "Waking in the night now and then is common. If it keeps happening and leaves you tired, it's worth talking to a doctor.",
-             short: `Awake around ${g.at}${w.length > 1 ? `, ${w.length} wake-ups in all` : ""}` };
+      ? `Your watch recorded you awake from ${g.at} to ${g.until} (${mins(len)}), and then asleep again.`
+      : `Your watch recorded ${w.length} awake periods of 5+ minutes. The longest was from ${g.at} to ${g.until} (${mins(len)}).`;
+    return { tone: "warn", text, sub: "Brief awakenings are a normal part of sleep (Bonnet & Arand, 2007). If long wake-ups keep happening and affect your days, it's worth talking to a doctor.",
+             short: `Awake ${g.at}–${g.until}${w.length > 1 ? `, ${w.length} periods in all` : ""}` };
   }
-  if ((m.fell_asleep_min ?? 0) >= 30)
-    return { tone: "", text: `It took about ${mins(m.fell_asleep_min)} to fall asleep after getting into bed, but once you did, the night stayed fairly calm.`, short: "Slow to fall asleep, then calm" };
   if (n.data_quality !== "complete")
     return { tone: "", text: "The watch only recorded part of this night, so there's less to go on than usual.", short: "Partly recorded" };
-  return { tone: "", text: `A calm night: you fell asleep around ${clk(n.sleep_start_min)} and no long wake-ups were recorded.`, short: "Calm, no long wake-ups" };
+  return { tone: "", text: `Your watch recorded you asleep from ${clk(n.sleep_start_min)} to ${clk(n.sleep_end_min)}, with no awake periods of 5+ minutes.`, short: `Asleep ${clk(n.sleep_start_min)}–${clk(n.sleep_end_min)}` };
 }
 
 /* What the person reported the morning after this night. */
@@ -234,16 +232,16 @@ function insightsBlock(n, clk) {
     <h3 style="margin:18px 0 4px">Your night</h3>
     <div class="timeline-wrap">${nightSVG(n, clk)}</div>
     <h3 style="margin:18px 0 8px">What we noticed <span class="pill computed">Computed</span></h3>
-    <ul class="ins-list">${n.insights.map(i => `<li class="ins ${i.tone}" tabindex="${i.start_min != null ? 0 : -1}" ${i.start_min != null ? `data-ins data-s="${i.start_min}" data-e="${i.end_min}"` : ""}><span class="ins-ic" aria-hidden="true">${INS_ICON[i.kind] || "•"}</span><span>${esc(i.text)}</span></li>`).join("")}</ul>
-    <p class="small muted" style="margin-top:6px">Hover or tap an insight to see it on the timeline.${m.long_wakes ? " Waking up now and then is normal. If disrupted nights keep happening and affect your days, it's worth talking to a doctor." : ""}</p>
+    <ul class="ins-list">${n.insights.map(i => `<li class="ins ${i.tone}" tabindex="${i.start_min != null ? 0 : -1}" ${i.start_min != null ? `data-ins data-s="${i.start_min}" data-e="${i.end_min}"` : ""}><span class="ins-ic" aria-hidden="true">${INS_ICON[i.kind] || "•"}</span><span>${esc(i.text)}${KB_BY[i.basis] ? ` <a class="small" href="${esc(KB_BY[i.basis].url)}" target="_blank" rel="noopener">Source</a>` : ""}</span></li>`).join("")}</ul>
+    <p class="small muted" style="margin-top:6px">Hover or tap an insight to see it on the timeline.${m.long_wakes ? " Brief awakenings are a normal part of sleep. If long wake-ups keep happening and affect your days, it's worth talking to a doctor." : ""}</p>
     <div class="notice" style="margin-top:14px;border-color:var(--line-strong)"><span aria-hidden="true">🌊</span><p class="small"><b>How to read this.</b> ${n.caveats.map(esc).join(" ")}</p></div>`;
 }
 function methodBlock(n) {
   const d = sleepData(), p = d.parameters || {};
   return `<details class="method" style="margin-top:12px"><summary>Where these numbers come from</summary><ul>
     <li>Source: ${esc(n.source?.name || "watch")}${n.source?.devices?.length ? ` (${esc(n.source.devices.join(", "))})` : ""}${n.source?.in_bed_from?.length ? `; time in bed from ${esc(n.source.in_bed_from.join(", "))}` : ""}.</li>
-    <li>Your watch's sleep stages (light/core, deep, REM) are combined into "asleep". Wake-ups of ${p.long_wake_min ?? 5}+ minutes are listed; shorter ones are counted as brief.</li>
-    <li>Gaps inside the night with no watch data are shown as "No data" and not counted as sleep.</li>
+    <li><b>SleepWell never analyses raw sensor signals.</b> Whether you were asleep or awake comes only from your watch's own labels (Apple HealthKit sleep analysis; Samsung Health sleep stages).</li>
+    ${(d.rules || []).map(r => `<li>${esc(r.rule)} <span class="muted">${r.official ? "Basis: " : ""}${esc(r.basis)}</span></li>`).join("")}
     ${(d.sources || []).flatMap(s => s.notes).map(x => `<li class="muted">${esc(x)}</li>`).join("")}
     <li class="muted">Converted with scripts/wearable_pipeline.py (schema ${esc(d.schema_version)}) using the open-source parse-apple-health-data and samsung-health-sdk libraries.</li>
   </ul></details>`;

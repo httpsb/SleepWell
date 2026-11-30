@@ -152,7 +152,7 @@ function verifiedObservations() {
       ? "This night is SYNTHETIC sample data generated for the demo, not the user's own sleep."
       : `This night comes from the user's own ${PLATFORM[n.source.platform] || "watch"} sleep tracking (${n.source.name}).`,
     `Night of ${n.night_of}. Data: ${n.data_quality}.`,
-    "Sleep stages from the watch are combined into 'asleep'; SleepWell never reports stages.",
+    "Asleep/awake labels come from the watch's own sleep tracking; SleepWell does not analyse sensor signals. Stages are combined into 'asleep'; SleepWell never reports stages. The 5-minute wake-up cut-off is a SleepWell display choice, not a clinical definition.",
     "Night insights (written as if addressed to the sleeper):",
     ...n.insights.map(i => "- " + i.text),
     ...n.caveats.map(c => "Caveat: " + c),

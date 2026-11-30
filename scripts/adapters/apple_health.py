@@ -62,11 +62,25 @@ def _find_xml(path: Path, workdir: Path) -> Path:
     raise AppleHealthError(f"Expected export.zip, export.xml or the unzipped export folder, got {path.name}")
 
 
+_POSSESSIVE = re.compile(r"^.{1,60}?['\u2019]s\s+(?=\S)")
+
+
+def anonymise(name: str | None) -> str | None:
+    """Drop the owner's name that iOS puts in device and source names.
+
+    "Ahmad's Apple Watch" -> "Apple Watch", "Balqis’s iPhone" -> "iPhone".
+    App names without a possessive (e.g. "AutoSleep") are kept as they are.
+    """
+    if not name:
+        return name
+    return _POSSESSIVE.sub("", name.strip()) or name
+
+
 def _device_name(device: str | None) -> str | None:
     if not device or device == "unknown":
         return None
     m = re.search(r"name:([^,>]+)", device)
-    return m.group(1).strip() if m else None
+    return anonymise(m.group(1).strip()) if m else None
 
 
 def load(path: str | Path) -> tuple[list[SleepSample], list[str]]:
@@ -95,7 +109,7 @@ def load(path: str | Path) -> tuple[list[SleepSample], list[str]]:
             continue
         samples.append(SleepSample(
             start=r.start_date, end=r.end_date, kind=kind,
-            source=str(r.source_name), platform="apple_health",
+            source=anonymise(str(r.source_name)), platform="apple_health",
             utc_offset_min=int(r.start_date.utcoffset().total_seconds() // 60),
             device=_device_name(r.device), raw=str(r.value)))
     sources = sorted({s.source for s in samples})

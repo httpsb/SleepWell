@@ -1,7 +1,7 @@
 {
  "schema_version": "2.0",
  "kind": "sleepwell_nights",
- "generated_at": "2026-11-27T13:38:12.789269+00:00",
+ "generated_at": "2026-11-30T05:46:35.416530+00:00",
  "synthetic": true,
  "sources": [
   {
@@ -19,6 +19,44 @@
   "min_main_sleep_min": 60,
   "night_boundary_hour": 12
  },
+ "rules": [
+  {
+   "id": "stages_merged",
+   "rule": "Light/core, deep and REM labels are combined into \"asleep\".",
+   "basis": "Wrist devices agree with lab sleep studies far less on individual stages than on sleep vs wake (\"A Validation of Six Wearable Devices for Estimating Sleep, Heart Rate and Heart Rate Variability in Healthy Adults\", 2022, https://pmc.ncbi.nlm.nih.gov/articles/PMC9412437).",
+   "official": true
+  },
+  {
+   "id": "min_sleep",
+   "rule": "Sleep periods under 60 minutes are not treated as a night.",
+   "basis": "Matches Apple's own behaviour: HealthKit doesn't create sleep analysis for rest shorter than an hour (Apple Developer Forums, Worldwide Developer Relations: https://developer.apple.com/forums/thread/762318).",
+   "official": true
+  },
+  {
+   "id": "wake_5min",
+   "rule": "Awake periods of 5+ minutes are listed one by one; shorter ones are counted together.",
+   "basis": "SleepWell display choice to keep the list readable. Not a clinical cut-off.",
+   "official": false
+  },
+  {
+   "id": "night_noon",
+   "rule": "Sleep that starts before noon belongs to the previous evening's night.",
+   "basis": "SleepWell display choice. Not a clinical definition.",
+   "official": false
+  },
+  {
+   "id": "one_source",
+   "rule": "If several apps recorded the same sleep, the one with the most asleep time is used.",
+   "basis": "SleepWell data-handling choice, to avoid counting the same sleep twice.",
+   "official": false
+  },
+  {
+   "id": "no_data",
+   "rule": "Gaps inside the night with no watch data are shown as \"No data\", never as sleep.",
+   "basis": "SleepWell data-handling choice: nothing is filled in that the watch didn't record.",
+   "official": false
+  }
+ ],
  "nights": [
   {
    "id": "apple_health:2026-11-13",
@@ -123,35 +161,40 @@
      "text": "You fell asleep around 12:19 AM and woke up around 7:39 AM. You got into bed at 11:56 PM.",
      "start_min": 23,
      "end_min": 463,
-     "tone": "neutral"
+     "tone": "neutral",
+     "basis": "watch"
     },
     {
      "kind": "asleep",
      "text": "Your watch recorded about 7h 15m asleep, out of 7h 53m in bed.",
      "start_min": 23,
      "end_min": 463,
-     "tone": "calm"
+     "tone": "neutral",
+     "basis": "watch"
     },
     {
      "kind": "fell_asleep",
-     "text": "It took about 23 min to fall asleep after getting into bed (from 11:56 PM to 12:19 AM).",
+     "text": "The watch recorded about 23 min between getting into bed and falling asleep (from 11:56 PM to 12:19 AM).",
      "start_min": 0,
      "end_min": 23,
-     "tone": "neutral"
+     "tone": "neutral",
+     "basis": "watch"
     },
     {
      "kind": "no_long_wake",
-     "text": "No wake-ups of 5 minutes or more were recorded during the night.",
+     "text": "No awake periods of 5 minutes or more were recorded during the night.",
      "start_min": null,
      "end_min": null,
-     "tone": "calm"
+     "tone": "neutral",
+     "basis": "watch"
     },
     {
      "kind": "brief_wakes",
-     "text": "There were 3 brief wake-ups of under 5 minutes. Short wake-ups like these are a normal part of sleep and often aren't remembered.",
+     "text": "The watch also recorded 3 shorter awake periods (under 5 minutes). Brief awakenings are a normal part of sleep.",
      "start_min": null,
      "end_min": null,
-     "tone": "neutral"
+     "tone": "neutral",
+     "basis": "kb-wakeups"
     }
    ],
    "caveats": [
@@ -234,28 +277,32 @@
      "text": "You fell asleep around 11:44 PM and woke up around 7:05 AM. You got into bed at 11:31 PM.",
      "start_min": 13,
      "end_min": 454,
-     "tone": "neutral"
+     "tone": "neutral",
+     "basis": "watch"
     },
     {
      "kind": "asleep",
      "text": "Your watch recorded about 7h 21m asleep, out of 7h 56m in bed.",
      "start_min": 13,
      "end_min": 454,
-     "tone": "calm"
+     "tone": "neutral",
+     "basis": "watch"
     },
     {
      "kind": "fell_asleep",
-     "text": "It took about 13 min to fall asleep after getting into bed (from 11:31 PM to 11:44 PM).",
+     "text": "The watch recorded about 13 min between getting into bed and falling asleep (from 11:31 PM to 11:44 PM).",
      "start_min": 0,
      "end_min": 13,
-     "tone": "neutral"
+     "tone": "neutral",
+     "basis": "watch"
     },
     {
      "kind": "no_long_wake",
-     "text": "No wake-ups of 5 minutes or more were recorded during the night.",
+     "text": "No awake periods of 5 minutes or more were recorded during the night.",
      "start_min": null,
      "end_min": null,
-     "tone": "calm"
+     "tone": "neutral",
+     "basis": "watch"
     }
    ],
    "caveats": [
@@ -395,35 +442,40 @@
      "text": "You fell asleep around 12:28 AM and woke up around 7:33 AM. You got into bed at 12:17 AM.",
      "start_min": 11,
      "end_min": 436,
-     "tone": "neutral"
+     "tone": "neutral",
+     "basis": "watch"
     },
     {
      "kind": "asleep",
      "text": "Your watch recorded about 6h 32m asleep, out of 7h 34m in bed.",
      "start_min": 11,
      "end_min": 436,
-     "tone": "calm"
+     "tone": "neutral",
+     "basis": "watch"
     },
     {
      "kind": "fell_asleep",
-     "text": "It took about 11 min to fall asleep after getting into bed (from 12:17 AM to 12:28 AM).",
+     "text": "The watch recorded about 11 min between getting into bed and falling asleep (from 12:17 AM to 12:28 AM).",
      "start_min": 0,
      "end_min": 11,
-     "tone": "neutral"
+     "tone": "neutral",
+     "basis": "watch"
     },
     {
      "kind": "wake",
      "text": "You were awake from 3:55 AM to 4:23 AM (28 min), then fell back asleep.",
      "start_min": 218,
      "end_min": 246,
-     "tone": "notice"
+     "tone": "notice",
+     "basis": "watch"
     },
     {
      "kind": "brief_wakes",
-     "text": "There were 4 brief wake-ups of under 5 minutes. Short wake-ups like these are a normal part of sleep and often aren't remembered.",
+     "text": "The watch also recorded 4 shorter awake periods (under 5 minutes). Brief awakenings are a normal part of sleep.",
      "start_min": null,
      "end_min": null,
-     "tone": "neutral"
+     "tone": "neutral",
+     "basis": "kb-wakeups"
     }
    ],
    "caveats": [
@@ -546,35 +598,40 @@
      "text": "You fell asleep around 1:05 AM and woke up around 8:02 AM. You got into bed at 12:40 AM.",
      "start_min": 25,
      "end_min": 442,
-     "tone": "neutral"
+     "tone": "neutral",
+     "basis": "watch"
     },
     {
      "kind": "asleep",
      "text": "Your watch recorded about 6h 51m asleep, out of 7h 24m in bed.",
      "start_min": 25,
      "end_min": 442,
-     "tone": "calm"
+     "tone": "neutral",
+     "basis": "watch"
     },
     {
      "kind": "fell_asleep",
-     "text": "It took about 25 min to fall asleep after getting into bed (from 12:40 AM to 1:05 AM).",
+     "text": "The watch recorded about 25 min between getting into bed and falling asleep (from 12:40 AM to 1:05 AM).",
      "start_min": 0,
      "end_min": 25,
-     "tone": "neutral"
+     "tone": "neutral",
+     "basis": "watch"
     },
     {
      "kind": "no_long_wake",
-     "text": "No wake-ups of 5 minutes or more were recorded during the night.",
+     "text": "No awake periods of 5 minutes or more were recorded during the night.",
      "start_min": null,
      "end_min": null,
-     "tone": "calm"
+     "tone": "neutral",
+     "basis": "watch"
     },
     {
      "kind": "brief_wakes",
-     "text": "There were 4 brief wake-ups of under 5 minutes. Short wake-ups like these are a normal part of sleep and often aren't remembered.",
+     "text": "The watch also recorded 4 shorter awake periods (under 5 minutes). Brief awakenings are a normal part of sleep.",
      "start_min": null,
      "end_min": null,
-     "tone": "neutral"
+     "tone": "neutral",
+     "basis": "kb-wakeups"
     }
    ],
    "caveats": [
@@ -687,35 +744,40 @@
      "text": "You fell asleep around 11:27 PM and woke up around 6:13 AM. You got into bed at 11:10 PM.",
      "start_min": 17,
      "end_min": 423,
-     "tone": "neutral"
+     "tone": "neutral",
+     "basis": "watch"
     },
     {
      "kind": "asleep",
      "text": "Your watch recorded about 6h 41m asleep, out of 7h 15m in bed.",
      "start_min": 17,
      "end_min": 423,
-     "tone": "calm"
+     "tone": "neutral",
+     "basis": "watch"
     },
     {
      "kind": "fell_asleep",
-     "text": "It took about 17 min to fall asleep after getting into bed (from 11:10 PM to 11:27 PM).",
+     "text": "The watch recorded about 17 min between getting into bed and falling asleep (from 11:10 PM to 11:27 PM).",
      "start_min": 0,
      "end_min": 17,
-     "tone": "neutral"
+     "tone": "neutral",
+     "basis": "watch"
     },
     {
      "kind": "no_long_wake",
-     "text": "No wake-ups of 5 minutes or more were recorded during the night.",
+     "text": "No awake periods of 5 minutes or more were recorded during the night.",
      "start_min": null,
      "end_min": null,
-     "tone": "calm"
+     "tone": "neutral",
+     "basis": "watch"
     },
     {
      "kind": "brief_wakes",
-     "text": "There were 3 brief wake-ups of under 5 minutes. Short wake-ups like these are a normal part of sleep and often aren't remembered.",
+     "text": "The watch also recorded 3 shorter awake periods (under 5 minutes). Brief awakenings are a normal part of sleep.",
      "start_min": null,
      "end_min": null,
-     "tone": "neutral"
+     "tone": "neutral",
+     "basis": "kb-wakeups"
     }
    ],
    "caveats": [
@@ -825,35 +887,40 @@
      "text": "You fell asleep around 1:13 AM and woke up around 7:52 AM. You got into bed at 12:56 AM.",
      "start_min": 17,
      "end_min": 416,
-     "tone": "neutral"
+     "tone": "neutral",
+     "basis": "watch"
     },
     {
      "kind": "asleep",
      "text": "Your watch recorded about 6h 11m asleep, out of 7h 12m in bed.",
      "start_min": 17,
      "end_min": 416,
-     "tone": "calm"
+     "tone": "neutral",
+     "basis": "watch"
     },
     {
      "kind": "fell_asleep",
-     "text": "It took about 17 min to fall asleep after getting into bed (from 12:56 AM to 1:13 AM).",
+     "text": "The watch recorded about 17 min between getting into bed and falling asleep (from 12:56 AM to 1:13 AM).",
      "start_min": 0,
      "end_min": 17,
-     "tone": "neutral"
+     "tone": "neutral",
+     "basis": "watch"
     },
     {
      "kind": "wake",
      "text": "You were awake from 3:47 AM to 4:12 AM (25 min), then fell back asleep.",
      "start_min": 171,
      "end_min": 196,
-     "tone": "notice"
+     "tone": "notice",
+     "basis": "watch"
     },
     {
      "kind": "brief_wakes",
-     "text": "There was 1 brief wake-up of under 5 minutes. Short wake-ups like these are a normal part of sleep and often aren't remembered.",
+     "text": "The watch also recorded 1 shorter awake period (under 5 minutes). Brief awakenings are a normal part of sleep.",
      "start_min": null,
      "end_min": null,
-     "tone": "neutral"
+     "tone": "neutral",
+     "basis": "kb-wakeups"
     }
    ],
    "caveats": [
@@ -946,35 +1013,40 @@
      "text": "You fell asleep around 12:42 AM and woke up around 8:03 AM. You got into bed at 12:09 AM.",
      "start_min": 33,
      "end_min": 474,
-     "tone": "neutral"
+     "tone": "neutral",
+     "basis": "watch"
     },
     {
      "kind": "asleep",
      "text": "Your watch recorded about 7h 19m asleep, out of 8h 05m in bed.",
      "start_min": 33,
      "end_min": 474,
-     "tone": "calm"
+     "tone": "neutral",
+     "basis": "watch"
     },
     {
      "kind": "fell_asleep",
-     "text": "It took about 33 min to fall asleep after getting into bed (from 12:09 AM to 12:42 AM).",
+     "text": "The watch recorded about 33 min between getting into bed and falling asleep (from 12:09 AM to 12:42 AM).",
      "start_min": 0,
      "end_min": 33,
-     "tone": "notice"
+     "tone": "neutral",
+     "basis": "watch"
     },
     {
      "kind": "no_long_wake",
-     "text": "No wake-ups of 5 minutes or more were recorded during the night.",
+     "text": "No awake periods of 5 minutes or more were recorded during the night.",
      "start_min": null,
      "end_min": null,
-     "tone": "calm"
+     "tone": "neutral",
+     "basis": "watch"
     },
     {
      "kind": "brief_wakes",
-     "text": "There was 1 brief wake-up of under 5 minutes. Short wake-ups like these are a normal part of sleep and often aren't remembered.",
+     "text": "The watch also recorded 1 shorter awake period (under 5 minutes). Brief awakenings are a normal part of sleep.",
      "start_min": null,
      "end_min": null,
-     "tone": "neutral"
+     "tone": "neutral",
+     "basis": "kb-wakeups"
     }
    ],
    "caveats": [
@@ -1067,35 +1139,40 @@
      "text": "You fell asleep around 12:23 AM and woke up around 7:13 AM. You got into bed at 12:11 AM.",
      "start_min": 12,
      "end_min": 422,
-     "tone": "neutral"
+     "tone": "neutral",
+     "basis": "watch"
     },
     {
      "kind": "asleep",
      "text": "Your watch recorded about 6h 48m asleep, out of 7h 16m in bed.",
      "start_min": 12,
      "end_min": 422,
-     "tone": "calm"
+     "tone": "neutral",
+     "basis": "watch"
     },
     {
      "kind": "fell_asleep",
-     "text": "It took about 12 min to fall asleep after getting into bed (from 12:11 AM to 12:23 AM).",
+     "text": "The watch recorded about 12 min between getting into bed and falling asleep (from 12:11 AM to 12:23 AM).",
      "start_min": 0,
      "end_min": 12,
-     "tone": "neutral"
+     "tone": "neutral",
+     "basis": "watch"
     },
     {
      "kind": "no_long_wake",
-     "text": "No wake-ups of 5 minutes or more were recorded during the night.",
+     "text": "No awake periods of 5 minutes or more were recorded during the night.",
      "start_min": null,
      "end_min": null,
-     "tone": "calm"
+     "tone": "neutral",
+     "basis": "watch"
     },
     {
      "kind": "brief_wakes",
-     "text": "There was 1 brief wake-up of under 5 minutes. Short wake-ups like these are a normal part of sleep and often aren't remembered.",
+     "text": "The watch also recorded 1 shorter awake period (under 5 minutes). Brief awakenings are a normal part of sleep.",
      "start_min": null,
      "end_min": null,
-     "tone": "neutral"
+     "tone": "neutral",
+     "basis": "kb-wakeups"
     }
    ],
    "caveats": [
@@ -1198,35 +1275,40 @@
      "text": "You fell asleep around 1:19 AM and woke up around 9:07 AM. You got into bed at 1:07 AM.",
      "start_min": 12,
      "end_min": 480,
-     "tone": "neutral"
+     "tone": "neutral",
+     "basis": "watch"
     },
     {
      "kind": "asleep",
      "text": "Your watch recorded about 7h 43m asleep, out of 8h 15m in bed.",
      "start_min": 12,
      "end_min": 480,
-     "tone": "calm"
+     "tone": "neutral",
+     "basis": "watch"
     },
     {
      "kind": "fell_asleep",
-     "text": "It took about 12 min to fall asleep after getting into bed (from 1:07 AM to 1:19 AM).",
+     "text": "The watch recorded about 12 min between getting into bed and falling asleep (from 1:07 AM to 1:19 AM).",
      "start_min": 0,
      "end_min": 12,
-     "tone": "neutral"
+     "tone": "neutral",
+     "basis": "watch"
     },
     {
      "kind": "no_long_wake",
-     "text": "No wake-ups of 5 minutes or more were recorded during the night.",
+     "text": "No awake periods of 5 minutes or more were recorded during the night.",
      "start_min": null,
      "end_min": null,
-     "tone": "calm"
+     "tone": "neutral",
+     "basis": "watch"
     },
     {
      "kind": "brief_wakes",
-     "text": "There were 2 brief wake-ups of under 5 minutes. Short wake-ups like these are a normal part of sleep and often aren't remembered.",
+     "text": "The watch also recorded 2 shorter awake periods (under 5 minutes). Brief awakenings are a normal part of sleep.",
      "start_min": null,
      "end_min": null,
-     "tone": "neutral"
+     "tone": "neutral",
+     "basis": "kb-wakeups"
     }
    ],
    "caveats": [
@@ -1366,35 +1448,40 @@
      "text": "You fell asleep around 2:07 AM and woke up around 9:47 AM. You got into bed at 1:38 AM.",
      "start_min": 29,
      "end_min": 489,
-     "tone": "neutral"
+     "tone": "neutral",
+     "basis": "watch"
     },
     {
      "kind": "asleep",
      "text": "Your watch recorded about 7h 07m asleep, out of 8h 11m in bed.",
      "start_min": 29,
      "end_min": 489,
-     "tone": "calm"
+     "tone": "neutral",
+     "basis": "watch"
     },
     {
      "kind": "fell_asleep",
-     "text": "It took about 29 min to fall asleep after getting into bed (from 1:38 AM to 2:07 AM).",
+     "text": "The watch recorded about 29 min between getting into bed and falling asleep (from 1:38 AM to 2:07 AM).",
      "start_min": 0,
      "end_min": 29,
-     "tone": "neutral"
+     "tone": "neutral",
+     "basis": "watch"
     },
     {
      "kind": "wake",
      "text": "You were awake from 4:45 AM to 5:09 AM (24 min), then fell back asleep.",
      "start_min": 187,
      "end_min": 211,
-     "tone": "notice"
+     "tone": "notice",
+     "basis": "watch"
     },
     {
      "kind": "brief_wakes",
-     "text": "There were 4 brief wake-ups of under 5 minutes. Short wake-ups like these are a normal part of sleep and often aren't remembered.",
+     "text": "The watch also recorded 4 shorter awake periods (under 5 minutes). Brief awakenings are a normal part of sleep.",
      "start_min": null,
      "end_min": null,
-     "tone": "neutral"
+     "tone": "neutral",
+     "basis": "kb-wakeups"
     }
    ],
    "caveats": [
@@ -1507,35 +1594,40 @@
      "text": "You fell asleep around 11:44 PM and woke up around 6:30 AM. You got into bed at 11:18 PM.",
      "start_min": 26,
      "end_min": 432,
-     "tone": "neutral"
+     "tone": "neutral",
+     "basis": "watch"
     },
     {
      "kind": "asleep",
      "text": "Your watch recorded about 6h 41m asleep, out of 7h 19m in bed.",
      "start_min": 26,
      "end_min": 432,
-     "tone": "calm"
+     "tone": "neutral",
+     "basis": "watch"
     },
     {
      "kind": "fell_asleep",
-     "text": "It took about 26 min to fall asleep after getting into bed (from 11:18 PM to 11:44 PM).",
+     "text": "The watch recorded about 26 min between getting into bed and falling asleep (from 11:18 PM to 11:44 PM).",
      "start_min": 0,
      "end_min": 26,
-     "tone": "neutral"
+     "tone": "neutral",
+     "basis": "watch"
     },
     {
      "kind": "no_long_wake",
-     "text": "No wake-ups of 5 minutes or more were recorded during the night.",
+     "text": "No awake periods of 5 minutes or more were recorded during the night.",
      "start_min": null,
      "end_min": null,
-     "tone": "calm"
+     "tone": "neutral",
+     "basis": "watch"
     },
     {
      "kind": "brief_wakes",
-     "text": "There were 3 brief wake-ups of under 5 minutes. Short wake-ups like these are a normal part of sleep and often aren't remembered.",
+     "text": "The watch also recorded 3 shorter awake periods (under 5 minutes). Brief awakenings are a normal part of sleep.",
      "start_min": null,
      "end_min": null,
-     "tone": "neutral"
+     "tone": "neutral",
+     "basis": "kb-wakeups"
     }
    ],
    "caveats": [
@@ -1655,35 +1747,40 @@
      "text": "You fell asleep around 12:13 AM and woke up around 7:11 AM. You got into bed at 12:05 AM.",
      "start_min": 8,
      "end_min": 426,
-     "tone": "neutral"
+     "tone": "neutral",
+     "basis": "watch"
     },
     {
      "kind": "asleep",
      "text": "Your watch recorded about 6h 48m asleep, out of 7h 22m in bed.",
      "start_min": 8,
      "end_min": 426,
-     "tone": "calm"
+     "tone": "neutral",
+     "basis": "watch"
     },
     {
      "kind": "fell_asleep",
-     "text": "You fell asleep within about 8 min of getting into bed.",
+     "text": "The watch recorded about 8 min between getting into bed and falling asleep (from 12:05 AM to 12:13 AM).",
      "start_min": 0,
      "end_min": 8,
-     "tone": "calm"
+     "tone": "neutral",
+     "basis": "watch"
     },
     {
      "kind": "wake",
      "text": "You were awake from 3:38 AM to 3:46 AM (8 min), then fell back asleep.",
      "start_min": 213,
      "end_min": 221,
-     "tone": "notice"
+     "tone": "notice",
+     "basis": "watch"
     },
     {
      "kind": "brief_wakes",
-     "text": "There were 2 brief wake-ups of under 5 minutes. Short wake-ups like these are a normal part of sleep and often aren't remembered.",
+     "text": "The watch also recorded 2 shorter awake periods (under 5 minutes). Brief awakenings are a normal part of sleep.",
      "start_min": null,
      "end_min": null,
-     "tone": "neutral"
+     "tone": "neutral",
+     "basis": "kb-wakeups"
     }
    ],
    "caveats": [
@@ -1786,35 +1883,40 @@
      "text": "You fell asleep around 12:34 AM and woke up around 7:07 AM. You got into bed at 12:03 AM.",
      "start_min": 31,
      "end_min": 424,
-     "tone": "neutral"
+     "tone": "neutral",
+     "basis": "watch"
     },
     {
      "kind": "asleep",
      "text": "Your watch recorded about 6h 30m asleep, out of 7h 15m in bed.",
      "start_min": 31,
      "end_min": 424,
-     "tone": "calm"
+     "tone": "neutral",
+     "basis": "watch"
     },
     {
      "kind": "fell_asleep",
-     "text": "It took about 31 min to fall asleep after getting into bed (from 12:03 AM to 12:34 AM).",
+     "text": "The watch recorded about 31 min between getting into bed and falling asleep (from 12:03 AM to 12:34 AM).",
      "start_min": 0,
      "end_min": 31,
-     "tone": "notice"
+     "tone": "neutral",
+     "basis": "watch"
     },
     {
      "kind": "no_long_wake",
-     "text": "No wake-ups of 5 minutes or more were recorded during the night.",
+     "text": "No awake periods of 5 minutes or more were recorded during the night.",
      "start_min": null,
      "end_min": null,
-     "tone": "calm"
+     "tone": "neutral",
+     "basis": "watch"
     },
     {
      "kind": "brief_wakes",
-     "text": "There were 2 brief wake-ups of under 5 minutes. Short wake-ups like these are a normal part of sleep and often aren't remembered.",
+     "text": "The watch also recorded 2 shorter awake periods (under 5 minutes). Brief awakenings are a normal part of sleep.",
      "start_min": null,
      "end_min": null,
-     "tone": "neutral"
+     "tone": "neutral",
+     "basis": "kb-wakeups"
     }
    ],
    "caveats": [
@@ -1944,35 +2046,40 @@
      "text": "You fell asleep around 11:35 PM and woke up around 5:56 AM. You got into bed at 11:29 PM.",
      "start_min": 6,
      "end_min": 387,
-     "tone": "neutral"
+     "tone": "neutral",
+     "basis": "watch"
     },
     {
      "kind": "asleep",
      "text": "Your watch recorded about 5h 52m asleep, out of 6h 37m in bed.",
      "start_min": 6,
      "end_min": 387,
-     "tone": "calm"
+     "tone": "neutral",
+     "basis": "watch"
     },
     {
      "kind": "fell_asleep",
-     "text": "You fell asleep within about 6 min of getting into bed.",
+     "text": "The watch recorded about 6 min between getting into bed and falling asleep (from 11:29 PM to 11:35 PM).",
      "start_min": 0,
      "end_min": 6,
-     "tone": "calm"
+     "tone": "neutral",
+     "basis": "watch"
     },
     {
      "kind": "wake",
      "text": "You were awake from 3:27 AM to 3:51 AM (24 min), then fell back asleep.",
      "start_min": 238,
      "end_min": 262,
-     "tone": "notice"
+     "tone": "notice",
+     "basis": "watch"
     },
     {
      "kind": "brief_wakes",
-     "text": "There were 3 brief wake-ups of under 5 minutes. Short wake-ups like these are a normal part of sleep and often aren't remembered.",
+     "text": "The watch also recorded 3 shorter awake periods (under 5 minutes). Brief awakenings are a normal part of sleep.",
      "start_min": null,
      "end_min": null,
-     "tone": "neutral"
+     "tone": "neutral",
+     "basis": "kb-wakeups"
     }
    ],
    "caveats": [
@@ -2001,8 +2108,8 @@
   "insights": [
    "Across 14 nights, your watch recorded an average of 6h 50m asleep (from 5h 52m to 7h 43m).",
    "You usually fell asleep around 12:26 AM and woke up around 7:23 AM.",
-   "Your falling-asleep time moved around quite a bit: on a typical night it was between 11:51 PM and 12:59 AM.",
-   "On 5 of 14 nights there was at least one wake-up of 5 minutes or more."
+   "On half of these nights you fell asleep between 11:51 PM and 12:59 AM.",
+   "On 5 of 14 nights the watch recorded at least one awake period of 5 minutes or more."
   ]
  },
  "errors": []

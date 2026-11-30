@@ -35,7 +35,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from adapters import apple_health, samsung_health  # noqa: E402
-from sleep_model import NightParams, build_nights, params_dict, summarise  # noqa: E402
+from sleep_model import RULES, NightParams, build_nights, params_dict, summarise  # noqa: E402
 
 SCHEMA_VERSION = "2.0"
 
@@ -51,9 +51,9 @@ def collect(a) -> tuple[list, list, list]:
         try:
             s, notes = fn(path)
             samples += s
-            sources.append({"platform": platform, "file": Path(path).name, "notes": notes})
+            sources.append({"platform": platform, "notes": notes})  # no file names or paths: they can contain names
         except (apple_health.AppleHealthError, samsung_health.SamsungHealthError, OSError) as e:
-            errors.append({"platform": platform, "file": Path(path).name, "error": str(e)})
+            errors.append({"platform": platform, "file": Path(path).name, "error": str(e)})  # printed only
     return samples, sources, errors
 
 
@@ -74,9 +74,10 @@ def build(a) -> dict:
         "synthetic": synthetic,
         "sources": sources,
         "parameters": params_dict(p),
+        "rules": RULES,
         "nights": nights,
         "summary": summarise(nights),
-        "errors": errors,
+        "errors": [{"platform": e["platform"], "error": e["error"]} for e in errors],
     }
 
 
@@ -85,7 +86,7 @@ def cmd_process(a):
         sys.exit("Pass --apple <export.zip> and/or --samsung <export folder>.")
     out = build(a)
     for e in out["errors"]:
-        print(f"FAIL {e['file']}: {e['error']}", file=sys.stderr)
+        print(f"FAIL {e['platform']}: {e['error']}", file=sys.stderr)
     for s in out["sources"]:
         for note in s["notes"]:
             print("note:", note)
@@ -105,7 +106,7 @@ def cmd_inspect(a):
     for e in errors:
         print(f"FAIL {e['file']}: {e['error']}")
     for s in sources:
-        print(f"{s['platform']}: {s['file']}")
+        print(s["platform"])
         for note in s["notes"]:
             print("  ", note)
     if samples:

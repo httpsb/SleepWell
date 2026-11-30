@@ -59,7 +59,8 @@ def test_no_banned_language():
     [n] = build_nights(one_night())
     import re
     text = " ".join(i["text"] for i in n["insights"]).lower()
-    for word in ("deep sleep", "rem", "score", "insomnia", "disorder", "poor sleep", "bad night"):
+    for word in ("deep sleep", "rem", "score", "insomnia", "disorder", "poor sleep", "bad night", "good night",
+                 "calm night", "slow", "quickly", "too", "should", "healthy", "quite a bit", "steady"):
         assert not re.search(rf"\b{word}\b", text), word
 
 
@@ -226,10 +227,38 @@ def test_pipeline_end_to_end_both_platforms_agree(tmp_path):
         assert x["metrics"]["asleep_min"] == y["metrics"]["asleep_min"]
         assert x["clock"]["asleep"] == y["clock"]["asleep"] and x["clock"]["woke"] == y["clock"]["woke"]
         assert x["provenance"]["source_type"] == "synthetic_sample"
-    assert a["summary"]["available"] and "/" not in a["sources"][0]["file"]  # file name only, no path
+    assert a["summary"]["available"] and "file" not in a["sources"][0]  # no file names or paths stored
 
 
 def test_long_wake_threshold_param():
     p = NightParams(long_wake_min=1)
     [n] = build_nights(one_night(), p)
     assert n["metrics"]["long_wakes"] == 2 and n["metrics"]["brief_wakes"] == 0
+
+
+def test_every_non_watch_insight_has_a_source():
+    nights = build_nights(one_night())
+    for i in nights[0]["insights"]:
+        assert i["basis"] == "watch" or i["basis"].startswith("kb-")
+    assert all(i["tone"] in ("neutral", "notice") for i in nights[0]["insights"])
+
+
+def test_rules_are_published():
+    import sleep_model
+    ids = {r["id"] for r in sleep_model.RULES}
+    assert {"stages_merged", "wake_5min", "night_noon"} <= ids
+
+
+def test_owner_names_are_removed(tmp_path):
+    assert apple_health.anonymise("Ahmad's Apple Watch") == "Apple Watch"
+    assert apple_health.anonymise("Balqis\u2019s iPhone") == "iPhone"
+    assert apple_health.anonymise("AutoSleep") == "AutoSleep"
+    z = _apple_zip(tmp_path, [
+        _rec("InBed", "2026-11-20 23:00:00 +0900", "2026-11-21 07:00:00 +0900", "Ahmad's iPhone"),
+        _rec("AsleepCore", "2026-11-20 23:10:00 +0900", "2026-11-21 06:50:00 +0900", "Ahmad's Apple Watch"),
+    ])
+    out = tmp_path / "out.json"
+    wp.main(["process", "--apple", str(z), "-o", str(out)])
+    text = out.read_text()
+    assert "Ahmad" not in text and "export.zip" not in text
+    assert json.loads(text)["nights"][0]["source"]["name"] == "Apple Watch"

@@ -29,6 +29,29 @@ from statistics import median
 
 KINDS = ("in_bed", "asleep", "awake")
 
+# SleepWell never interprets raw sensor signals. Sleep/wake labels come from the watch
+# (Apple HealthKit HKCategoryValueSleepAnalysis; Samsung Health sleep stages). The rules
+# below are SleepWell's own ways of grouping and displaying those labels. They are listed
+# in every output file and in the app so nobody mistakes them for clinical definitions.
+RULES = [
+    {"id": "stages_merged", "rule": "Light/core, deep and REM labels are combined into \"asleep\".",
+     "basis": "Wrist devices agree with lab sleep studies far less on individual stages than on sleep vs wake "
+              "(\"A Validation of Six Wearable Devices for Estimating Sleep, Heart Rate and Heart Rate Variability "
+              "in Healthy Adults\", 2022, https://pmc.ncbi.nlm.nih.gov/articles/PMC9412437).", "official": True},
+    {"id": "min_sleep", "rule": "Sleep periods under 60 minutes are not treated as a night.",
+     "basis": "Matches Apple's own behaviour: HealthKit doesn't create sleep analysis for rest shorter than an hour "
+              "(Apple Developer Forums, Worldwide Developer Relations: https://developer.apple.com/forums/thread/762318).",
+     "official": True},
+    {"id": "wake_5min", "rule": "Awake periods of 5+ minutes are listed one by one; shorter ones are counted together.",
+     "basis": "SleepWell display choice to keep the list readable. Not a clinical cut-off.", "official": False},
+    {"id": "night_noon", "rule": "Sleep that starts before noon belongs to the previous evening's night.",
+     "basis": "SleepWell display choice. Not a clinical definition.", "official": False},
+    {"id": "one_source", "rule": "If several apps recorded the same sleep, the one with the most asleep time is used.",
+     "basis": "SleepWell data-handling choice, to avoid counting the same sleep twice.", "official": False},
+    {"id": "no_data", "rule": "Gaps inside the night with no watch data are shown as \"No data\", never as sleep.",
+     "basis": "SleepWell data-handling choice: nothing is filled in that the watch didn't record.", "official": False},
+]
+
 
 @dataclass
 class SleepSample:
@@ -214,31 +237,28 @@ def analyse_episode(ep: list[SleepSample], p: NightParams | None = None,
     segments = [g for g in segments if g["kind"] != "none"]
 
     insights = []
-    def add(kind, text, start=None, end=None, tone="neutral"):
-        insights.append({"kind": kind, "text": text, "start_min": start, "end_min": end, "tone": tone})
+    def add(kind, text, start=None, end=None, tone="neutral", basis="watch"):
+        # basis: "watch" = restates the watch's own labels; otherwise a KB source id
+        insights.append({"kind": kind, "text": text, "start_min": start, "end_min": end, "tone": tone, "basis": basis})
 
     t = f"You fell asleep around {at(sleep_start)} and woke up around {at(sleep_end)}."
     if has_in_bed:
         t += f" You got into bed at {at(bed_start)}."
     add("sleep_window", t, sleep_start, sleep_end)
     add("asleep", f"Your watch recorded about {dur(asleep_min)} asleep"
-                  + (f", out of {dur(time_in_bed)} in bed." if time_in_bed else "."), sleep_start, sleep_end, "calm")
+                  + (f", out of {dur(time_in_bed)} in bed." if time_in_bed else "."), sleep_start, sleep_end)
     if latency is not None:
-        if latency <= 10:
-            add("fell_asleep", f"You fell asleep within about {dur(max(latency, 1))} of getting into bed.", bed_start, sleep_start, "calm")
-        else:
-            add("fell_asleep", f"It took about {dur(latency)} to fall asleep after getting into bed "
-                               f"(from {at(bed_start)} to {at(sleep_start)}).", bed_start, sleep_start,
-                "notice" if latency >= 30 else "neutral")
+        add("fell_asleep", f"The watch recorded about {dur(max(latency, 1))} between getting into bed and falling "
+                           f"asleep (from {at(bed_start)} to {at(sleep_start)}).", bed_start, sleep_start)
     for s, e in long_wakes:
         add("wake", f"You were awake from {at(s)} to {at(e)} ({dur(e - s)}), then fell back asleep.", s, e, "notice")
     if not long_wakes:
-        add("no_long_wake", f"No wake-ups of {p.long_wake_min} minutes or more were recorded during the night.", None, None, "calm")
+        add("no_long_wake", f"No awake periods of {p.long_wake_min} minutes or more were recorded during the night.")
     if brief_wakes:
         k = len(brief_wakes)
-        add("brief_wakes", f"There {'was' if k == 1 else 'were'} {k} brief wake-up{'' if k == 1 else 's'} of under "
-                           f"{p.long_wake_min} minutes. Short wake-ups like these are a normal part of sleep and "
-                           f"often aren't remembered.")
+        add("brief_wakes", f"The watch also recorded {k} shorter awake period{'' if k == 1 else 's'} (under "
+                           f"{p.long_wake_min} minutes). Brief awakenings are a normal part of sleep.",
+            basis="kb-wakeups")
     if no_data_min >= 15:
         add("no_data", f"The watch has no data for {dur(no_data_min)} of the night, so this picture may be incomplete.",
             None, None, "notice")
@@ -363,14 +383,9 @@ def summarise(nights: list[dict]) -> dict:
         f"(from {dur(out['min_asleep_min'])} to {dur(out['max_asleep_min'])}).",
         f"You usually fell asleep around {out['typical_asleep_clock']} and woke up around {out['typical_woke_clock']}.",
     ]
-    if out["asleep_spread_min"] >= 60:
-        ins.append(f"Your falling-asleep time moved around quite a bit: on a typical night it was between "
-                   f"{out['asleep_iqr'][0]} and {out['asleep_iqr'][1]}.")
-    else:
-        ins.append(f"Your falling-asleep time was fairly steady, usually between {out['asleep_iqr'][0]} "
-                   f"and {out['asleep_iqr'][1]}.")
+    ins.append(f"On half of these nights you fell asleep between {out['asleep_iqr'][0]} and {out['asleep_iqr'][1]}.")
     if with_wakes:
-        ins.append(f"On {with_wakes} of {len(nights)} nights there was at least one wake-up of 5 minutes or more.")
+        ins.append(f"On {with_wakes} of {len(nights)} nights the watch recorded at least one awake period of 5 minutes or more.")
     if len(nights) < 7:
         ins.append("That's only a few nights, so treat these as a snapshot rather than a pattern.")
     out["insights"] = ins
