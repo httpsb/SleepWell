@@ -112,6 +112,7 @@ main {
 
 .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px; font-size: .78rem; font-weight: 800; letter-spacing: .02em; white-space: nowrap; }
 .pill.research { background: #DDF4FB; color: var(--ocean-strong); }
+.pill.watch { background: #DDF4FB; color: var(--ocean-strong); }
 .pill.sim { background: repeating-linear-gradient(135deg, #FFEAF2 0 6px, #FFF5F9 6px 12px); color: #A63C68; border: 1px dashed #F38AB3; }
 .pill.user { background: var(--seafoam); color: var(--turq-strong); }
 .pill.computed { background: #FFF6CC; color: #806400; }
@@ -418,6 +419,59 @@ input[type="range"] { accent-color: var(--ocean-strong); width: 160px; }
 .prefs-row > div { min-width: 0; flex: 1 1 220px; }
 .cite { font-size: .85rem; padding: 12px 14px; border-radius: var(--r-sm); background: var(--aqua); }
 a { color: var(--ocean-strong); }
+
+/* ---------- dark mode: "night ocean" ----------
+   Switched by html.sw-dark (SleepWell's own setting, independent of the host's theme).
+   Deep blue-teal surfaces, never pure black, softer contrast for evening use. */
+html.sw-dark {
+  color-scheme: dark;
+  --aqua: #0B1E2B; --white: #13293A; --cream: #13293A;
+  --ink: #E3F1F4; --ink-soft: #9DB8C1; --line: #213D50; --line-strong: #2E5268;
+  --ocean-strong: #5CC8E6; --turq-strong: #6FE3CB; --seafoam: #17473F; --coral-ink: #FF9F8A;
+  --shadow: 0 8px 24px rgba(0, 0, 0, .35); --shadow-sm: 0 3px 10px rgba(0, 0, 0, .3);
+}
+html.sw-dark body { background: var(--aqua); }
+@media (min-width: 520px) { html.sw-dark { background: linear-gradient(170deg, #0A2233 0%, #0B1E2B 50%, #141B33 100%) fixed; } }
+html.sw-dark .btn, html.sw-dark .btn.sun, html.sw-dark .btn.peach { color: #06202B; }
+html.sw-dark .btn { box-shadow: 0 4px 0 rgba(0,0,0,.35); }
+html.sw-dark .btn.soft { background: #17384A; color: var(--ocean-strong); border-color: var(--line-strong); }
+html.sw-dark .btn.ghost { color: var(--ocean-strong); }
+html.sw-dark .segmented button[aria-pressed="true"], html.sw-dark .msg.user, html.sw-dark .cal-day.today .cal-n { color: #06202B; }
+html.sw-dark .hero { background: linear-gradient(160deg, #1A3550 0%, #12314A 60%, #103A44 100%); }
+html.sw-dark .hero.night { background: linear-gradient(160deg, #262250 0%, #17304C 60%, #123B40 100%); }
+html.sw-dark .pill.research { background: #17384A; color: #8DE4F5; }
+html.sw-dark .pill.sim { background: repeating-linear-gradient(135deg, #3A1F30 0 6px, #2E1A28 6px 12px); color: #FFB8D2; border-color: #8C4A68; }
+html.sw-dark .pill.computed, html.sw-dark .pill.food, html.sw-dark .q-part { background: #3A3418; color: #FFE16A; }
+html.sw-dark .pill.ai { background: #2A2448; color: #D9C7FF; }
+html.sw-dark .pill.illus { background: #1C3344; color: var(--ink-soft); }
+html.sw-dark .q-poor, html.sw-dark .ins.notice, html.sw-dark .ln-note.notice, html.sw-dark .headline.warn { background: #3A2420; }
+html.sw-dark .q-poor { color: #FF9F8A; }
+html.sw-dark .mood input:checked + label, html.sw-dark .fish-card.selected, html.sw-dark .cal-day.has { background: #163A50; }
+html.sw-dark .cal-day.sel { background: #1C4560; }
+html.sw-dark .fish-card.locked { background: #102433; }
+html.sw-dark .entry.sim { background: #1E1A2A; border-color: #8C4A68; }
+html.sw-dark .notice { border-color: #8C4A68; }
+html.sw-dark .obs { background: #2A2716; }
+html.sw-dark .ins.calm { background: #123A35; }
+html.sw-dark .glimpse { background: #102F40; }
+html.sw-dark .msg.mermaid { background: #17384A; }
+html.sw-dark .overlay { background: rgba(8, 22, 32, .95); }
+html.sw-dark .hud-chip, html.sw-dark .mobile-brand .hud-chip, html.sw-dark .snd { background: rgba(19, 41, 58, .92) !important; color: var(--ink); }
+html.sw-dark .snd[aria-pressed="true"] { background: var(--ocean-strong) !important; color: #06202B; }
+html.sw-dark .tag input:checked + label { color: var(--turq-strong); }
+html.sw-dark .stage-card .here { background: #13293A; }
+/* charts drawn as SVG use a few fixed light colours; map them to the night palette */
+html.sw-dark :is(.timeline-wrap, .glimpse) svg [fill="#F4FCFD"] { fill: #0E2534; }
+html.sw-dark :is(.timeline-wrap, .glimpse) svg :is([fill="#EEF6F7"], [fill="#EEF3F4"]) { fill: #1A3244; }
+html.sw-dark :is(.timeline-wrap, .glimpse) svg [stroke="#DCEFF2"] { stroke: #203A4C; }
+html.sw-dark :is(.timeline-wrap, .glimpse) svg text[fill="#557682"], html.sw-dark :is(.timeline-wrap, .glimpse) svg text[fill="#8AA3AB"] { fill: #9DB8C1; }
+html.sw-dark :is(.timeline-wrap, .glimpse) svg text[fill="#244653"] { fill: #E3F1F4; }
+html.sw-dark :is(.timeline-wrap, .glimpse) svg :is([stroke="#244653"], [stroke="#557682"]) { stroke: #9DB8C1; }
+html.sw-dark :is(.timeline-wrap, .glimpse) svg text[fill="#B4462F"] { fill: #FFB3A1; }
+html.sw-dark :is(.timeline-wrap, .glimpse) svg text[fill="#6B4FB8"] { fill: #CDB9FF; }
+html.sw-dark .theme-btn .i-moon { display: none; }
+html:not(.sw-dark) .theme-btn .i-sun { display: none; }
+.theme-btn { border: 0; cursor: pointer; background: #fff; color: var(--ocean-strong); min-height: 36px; min-width: 40px; justify-content: center; }
 
 @media (prefers-reduced-motion: reduce) {
   html:not(.full-motion) *, html:not(.full-motion) *::before, html:not(.full-motion) *::after { animation: none !important; transition: none !important; }

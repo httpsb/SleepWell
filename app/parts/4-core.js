@@ -26,8 +26,8 @@ function freshAquarium() {
 function freshState() {
   return {
     v: 1,
-    prefs: { mode: "auto", motion: "system", persona: "none", volume: 0.55, muted: false, fadeMin: 0 },
-    checkins: [], bedNotes: [], aquarium: freshAquarium(), research: null, readCards: [],
+    prefs: { mode: "auto", motion: "system", theme: "auto", persona: "none", volume: 0.55, muted: false, fadeMin: 0 },
+    checkins: [], bedNotes: [], aquarium: freshAquarium(), sleep: null, readCards: [],
   };
 }
 let S = freshState();
@@ -52,6 +52,18 @@ function toast(msg) {
 }
 const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
 const reducedMotion = () => S.prefs.motion === "reduce" || (S.prefs.motion === "system" && mq.matches);
+const isDark = () => S.prefs.theme === "dark" || (S.prefs.theme === "auto" && currentMode() === "evening");
+function applyTheme() {
+  const dark = isDark(), el = document.documentElement;
+  if (el.classList.contains("sw-dark") === dark && applyTheme.done) return;
+  applyTheme.done = true;
+  el.classList.toggle("sw-dark", dark);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#0B1E2B" : "#EAFBFA");
+  const b = document.getElementById("hdr-theme");
+  if (b) { b.setAttribute("aria-pressed", dark); b.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode"); }
+  if (typeof Tanks !== "undefined") Tanks.list.forEach(t => t.draw());
+  if (typeof renderJournal === "function" && !document.getElementById("v-journal").hidden) renderJournal();
+}
 function applyMotion() {
   const el = document.documentElement;
   el.classList.toggle("reduce-motion", S.prefs.motion === "reduce");
@@ -129,6 +141,7 @@ function renderHome() {
     ? ["Anything on your mind before you rest?", "Would you like to try a little quiet time?", "There's nothing else you need to achieve tonight."]
     : (todayEntry() ? ["Every morning is different. Thanks for checking in."] : ["Take a moment to notice how you're feeling today.", "Every morning is different. Let's check in."]);
   $("#otter-line").textContent = lines[new Date().getDate() % lines.length];
+  applyTheme();
   $("#home-morning").hidden = night;
   $("#home-evening").hidden = !night;
   renderDemoNotice();
@@ -139,7 +152,7 @@ function renderHome() {
 function renderDemoNotice() {
   const p = S.prefs.persona, n = $("#demo-notice");
   n.hidden = p === "none";
-  if (p !== "none") $("#demo-notice-text").innerHTML = `<b>Demo persona: ${esc(PERSONAS[p].name)}.</b> Research BCG data is used for signal demonstrations. Morning reflections belong to a fictional demo persona and are simulated. Your own check-ins below are still yours.`;
+  if (p !== "none") $("#demo-notice-text").innerHTML = `<b>Demo persona: ${esc(PERSONAS[p].name)}.</b> Sleep nights shown are sample or watch data. Morning reflections belong to a fictional demo persona and are simulated. Your own check-ins below are still yours.`;
 }
 
 /* =====================================================================

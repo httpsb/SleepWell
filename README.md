@@ -1,6 +1,6 @@
 # SleepWell
 
-A mindful sleep awareness and reflection prototype: an aquarium that grows with reflection, a sea otter for bedtime and morning check-ins, a sleep journal built on real BCG recordings, synthesised water ambience, and Marina the mermaid sleep guide.
+A mindful sleep awareness and reflection prototype: an aquarium that grows with reflection, a sea otter for bedtime and morning check-ins, a sleep journal and dashboard built on your own Apple Watch or Galaxy Watch sleep data, synthesised water ambience, and Marina the mermaid sleep guide.
 
 ## What's here
 
@@ -8,9 +8,12 @@ A mindful sleep awareness and reflection prototype: an aquarium that grows with 
 |---|---|
 | `app/index.html` | The whole app in one page (vanilla HTML/CSS/JS). Built from `app/parts/` by `build.py`. |
 | `build.py` | Rebuilds `app/index.html` from `app/parts/`. |
-| `scripts/bcg_pipeline.py` | Turns BCG CSV files into the `features.json` the app reads. |
-| `scripts/night_insights.py` | Night structure and plain-language sleep insights. |
-| `tests/` | Pipeline and insight tests (synthetic fixtures generated inside the tests only). |
+| `app/sample_sleep_data.json` | 14 synthetic sample nights, built into the page so the dashboard works before you load your own. |
+| `scripts/wearable_pipeline.py` | Turns your Apple Health or Samsung Health export into `sleep_data.json`. |
+| `scripts/adapters/` | One adapter per export format; each wraps an open-source parser. |
+| `scripts/sleep_model.py` | Groups sleep into nights and writes the plain-language insights. |
+| `scripts/make_sample_exports.py` | Makes synthetic Apple and Samsung exports for demos and tests. |
+| `tests/` | Pipeline tests (synthetic data generated inside the tests only). |
 
 ## Run it locally
 
@@ -35,52 +38,65 @@ python build.py
 ```
 This writes `app/index.html`, a single self-contained page. Don't edit `index.html` by hand, as the next build overwrites it.
 
-## Add real BCG data
+## Use your own sleep data
 
-1. Download one or more nights from the Beijing Sport University dataset:
-   https://figshare.com/articles/dataset/26013157 (paper: https://doi.org/10.1038/s41597-024-03950-5)
-2. Inspect a file to confirm columns and sampling rate:
-   ```bash
-   pip install pandas numpy scipy matplotlib
-   python scripts/bcg_pipeline.py inspect path/to/night.csv
-   ```
-3. Process (pass `--signal-col`, `--time-col` or `--fs` if `inspect` couldn't tell):
-   ```bash
-   python scripts/bcg_pipeline.py process path/to/*.csv -o app/features.json --plot-dir plots
-   ```
-4. Either place `features.json` next to `index.html` (loaded automatically), or use **Load features.json** in the Sleep Journal.
+SleepWell reads the sleep your watch already tracks. You export it from your phone, convert it on your computer, and load the result in the app. Nothing is uploaded anywhere.
 
-## Processing method (exploratory)
+**1. Export from your phone**
 
-- Missing values: runs ≤1 s interpolated; longer runs marked as gaps and excluded.
-- 0.5 Hz high-pass Butterworth (order 2, zero-phase) to remove baseline drift.
-- Standard deviation in 2 s windows. Windows below 5% of the median are "low signal" (e.g. empty bed).
-- A window is movement-related when its std > median + 6 × 1.4826 × MAD of normal windows; flagged windows within 10 s merge into one episode.
-- Stable periods: runs of ≥10 min with no movement or low signal.
+| Watch | How to export | You get |
+|---|---|---|
+| Apple Watch | iPhone **Health** app → your profile picture → **Export All Health Data** | `export.zip` |
+| Galaxy Watch | **Samsung Health** → Settings → **Download personal data** | a folder of CSV files |
 
-All parameters are exported with the results. The method has **not** been validated against the dataset's reference sensors; episodes are not awakenings and stable periods are not sleep stages.
+**2. Convert it**
 
-## Sleep insights
+```bash
+pip install -r requirements.txt
+python scripts/wearable_pipeline.py process --apple path/to/export.zip -o sleep_data.json
+# or
+python scripts/wearable_pipeline.py process --samsung path/to/samsunghealth_folder -o sleep_data.json
+```
+Run `inspect` instead of `process` to see what's in the export first. Useful options: `--last 30` (keep the latest 30 nights), `--long-wake-min 10` (only list wake-ups of 10+ minutes), `--samsung-clock utc|local` (if Samsung times look shifted by your time-zone offset).
 
-`scripts/night_insights.py` turns the per-minute movement timeline into a description of the night. It is separate from the BCG code so wearable adapters can reuse it later.
+**3. Load it**
 
-| Insight | How it's estimated (exploratory) |
+In SleepWell → **Sleep Journal** → **Load your own sleep data**, pick `sleep_data.json`. It stays in your browser. If you serve the app, you can also put `sleep_data.json` next to `index.html` and it loads automatically.
+
+**No watch?** The app shows synthetic sample nights until you load your own. To make your own sample exports:
+```bash
+python scripts/make_sample_exports.py -o sample_exports --nights 14
+python scripts/wearable_pipeline.py process --apple sample_exports/apple/export.zip --synthetic -o app/sample_sleep_data.json
+python build.py
+```
+
+## How the data is processed
+
+Parsing is done by two existing open-source libraries, installed from PyPI (both MIT licence):
+
+| Export | Library |
 |---|---|
-| Time in bed | First to last minute someone is detected on the mattress, minus out-of-bed time |
-| Time to settle | From getting into bed to the first 15+ min stretch of low (5-min smoothed) movement |
-| Settled time | Minutes inside 15+ min low-movement stretches |
-| Possibly awake | Sustained movement (smoothed share ≥ 0.15) for 10+ min in the middle of the night |
-| Out of bed | Mattress reads empty for 3+ min mid-night |
-| Heavier movement | Minutes with ≥ 25% movement windows, tagged "while settling", "during the night" or "near morning" (last 90 min) |
+| Apple Health | [parse-apple-health-data](https://github.com/soomelauri/parse_apple_health_data) by Lauri Soome |
+| Samsung Health | [samsung-health-sdk](https://pypi.org/project/samsung-health-sdk/) (unofficial, not made by Samsung) |
 
-Example output: *"There was sustained movement from 1:29 AM to 2:01 AM (32 min), so you may have been awake during that time."*
+SleepWell's own code (`scripts/adapters/`, `scripts/sleep_model.py`) turns their output into nights:
 
-Times are shown in `--tz` (default `Asia/Shanghai`, where the BSU dataset was recorded). Insights never mention sleep stages, deep sleep, scores or diagnoses (e.g. insomnia), and lying awake without moving can't be detected by movement alone.
+- **Stages are merged.** Core/light, deep and REM all become *asleep*. SleepWell doesn't show sleep stages: wrist devices estimate them much less reliably than a lab sleep study.
+- **One night per evening.** Sleep that starts before noon belongs to the previous evening. The longest sleep is the night; other sleep that day (e.g. a nap) is noted but not merged.
+- **One source per night.** If several apps recorded the same sleep, the one with the most asleep time is used (watches win ties). Time in bed can come from another source, such as the iPhone's bedtime schedule.
+- **Wake-ups.** Awake periods of 5+ minutes inside the night are listed; shorter ones are counted as brief.
+- **Gaps are not sleep.** Minutes inside the night with no watch data are shown as *No data*.
+- **Samsung clock times.** Samsung CSVs store a date-time plus a `time_offset`. Exports differ on whether that date-time is UTC or local, so the pipeline checks which reading puts sleep in the evening and records its choice in the output.
+
+Output: `sleep_data.json` (schema 2.0) with one entry per night (times, segments, metrics, insights, caveats) and a summary across nights. Only file names are stored, never paths.
+
+### Tested with
+Synthetic exports only so far (`tests/`). If you try it with a real export and something looks off, please open an issue with the `inspect` output (it contains no health values).
 
 ## Integrity rules built in
 
-- No sleep score, sleep stages or emotion inference anywhere.
-- Every value carries `source_type` (`research_dataset`, `computed_feature`, `simulated_persona`, `user_input`, `ai_generated`), and the UI labels each.
+- No sleep score, sleep stages or emotion inference anywhere. Watch stages are merged into "asleep".
+- Every value carries `source_type` (`wearable_export`, `synthetic_sample`, `simulated_persona`, `user_input`, `ai_generated`), and the UI labels each.
 - Hana and Mark are fictional; their diaries are simulated, kept separate, and never saved as user data.
 - Fish food is awarded idempotently (keyed per action and day/entry/week) and never for mood or sleep length. No streaks, no lost progress.
 - Mermaid: self-harm, medication, diagnosis and rule-breaking requests are handled by fixed app responses, never left to the model. Live answers are retrieved from the curated sources, schema-validated and checked for banned claims before display; failures fall back to pre-written answers.
@@ -89,4 +105,12 @@ Times are shown in `--tz` (default `Asia/Shanghai`, where the BSU dataset was re
 
 - The knowledge-base links and summaries need a final review by the team (marked "review pending").
 - Data stays in the browser (localStorage); there are no accounts or server.
+- There's no live connection to the watch: you re-export to see new nights. A phone app using HealthKit or Health Connect could do this later.
+- The pipeline hasn't been checked against real Apple or Samsung exports yet, only synthetic ones.
+- Very large Apple exports (several GB) are read fully into memory by the parser and can be slow.
+
+## Acknowledgements
+
+- [parse-apple-health-data](https://github.com/soomelauri/parse_apple_health_data), MIT licence
+- [samsung-health-sdk](https://pypi.org/project/samsung-health-sdk/), MIT licence
 - No chatbot evaluation set beyond the PRD's safety prompts has been run.

@@ -51,6 +51,7 @@
   <main id="main">
     <div class="mobile-brand"><span class="brand-word"><span>Sleep</span><span>Well</span></span>
       <div class="row" style="gap:8px;flex-wrap:nowrap">
+        <button class="hud-chip theme-btn" id="hdr-theme" type="button" aria-pressed="false" aria-label="Switch to dark mode"><svg class="i-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="currentColor"/></svg><svg class="i-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
         <button class="hud-chip snd" id="hdr-sound" type="button" aria-pressed="false" aria-label="Play water sounds"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path class="snd-on" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path class="snd-off" d="M16 9.5l5 5M21 9.5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="snd-label">Sound</span></button>
         <span class="hud-chip" style="background:#fff"><svg class="food-icon" aria-hidden="true"><use href="#i-food"/></svg><span data-food>0</span><span class="sr">fish food</span></span>
       </div></div>
@@ -86,7 +87,7 @@
         </div>
 
         <div class="card" id="last-night-card">
-          <div class="card-head"><h2>Last night</h2><span class="pill research">Research BCG</span></div>
+          <div class="card-head"><h2>Last night</h2><span id="home-sleep-pill"><span class="pill watch">Your watch</span></span></div>
           <div id="home-report"></div>
         </div>
 
@@ -129,7 +130,7 @@
 
     <!-- ================= AQUARIUM ================= -->
     <section class="view" id="v-aquarium" hidden aria-labelledby="aq-title">
-      <div class="card-head" style="margin:0"><div><h1 id="aq-title">My Little Ocean</h1><p class="muted">Grows with your reflections and learning. Never with "good" sleep.</p></div></div>
+      <div class="card-head" style="margin:0"><div><h1 id="aq-title">My Little Ocean</h1><p class="muted">Grows with your reflections and learning.</p></div></div>
       <div class="tank full" id="tank-main"><canvas aria-label="Your aquarium. Tap the water to drop food." role="img"></canvas>
         <div class="tank-hud"><span class="hud-chip"><svg class="food-icon" aria-hidden="true"><use href="#i-food"/></svg><span data-food>0</span>&nbsp;food</span><span class="hud-chip" data-stage-name>First Waters</span></div>
       </div>
@@ -167,8 +168,10 @@
       </div>
       <div class="notice" id="persona-notice" hidden></div>
 
-      <div class="row" style="justify-content:space-between"><h2>Last night</h2><span class="pill research">Research BCG data</span></div>
-      <div id="research-panel" class="stack" style="gap:14px"></div>
+      <div class="row" style="justify-content:space-between"><h2>Last night</h2><span id="journal-sleep-pill"><span class="pill watch">Your watch</span></span></div>
+      <div id="sleep-panel" class="stack" style="gap:14px"></div>
+
+      <div class="card" id="trend-card" hidden></div>
 
       <div class="card">
         <div class="card-head"><h2>Morning reflections</h2><span id="diary-pill"></span></div>
@@ -181,7 +184,8 @@
       <details class="card flat">
         <summary style="cursor:pointer;font-weight:800">What each label means</summary>
         <div class="stack small" style="margin-top:10px">
-          <p><span class="pill research">Research BCG</span> Values computed from a published under-mattress sensor recording.</p>
+          <p><span class="pill watch">Apple Watch / Galaxy Watch</span> Times recorded by your own watch and converted on your computer.</p>
+          <p><span class="pill sim">Sample data</span> Synthetic nights generated for the demo. Nobody slept them.</p>
           <p><span class="pill computed">Computed</span> Calculated by SleepWell's processing pipeline. Exploratory.</p>
           <p><span class="pill user">Your entry</span> Something you reported yourself.</p>
           <p><span class="pill sim">Simulated</span> Invented diary for a fictional demo persona.</p>
@@ -228,6 +232,8 @@
       </div>
       <div class="card">
         <h2 style="margin-bottom:6px">Display</h2>
+        <div class="prefs-row"><div><b>Dark mode</b><p class="small muted">Easier on the eyes at night. "Automatic" turns dark during the evening view.</p></div>
+          <select id="pref-theme" style="width:auto"><option value="auto">Automatic (evenings)</option><option value="light">Always light</option><option value="dark">Always dark</option></select></div>
         <div class="prefs-row"><div><b>Calmer motion</b><p class="small muted">Stops swimming, drifting and swaying. Follows your device setting unless you change it here.</p></div>
           <select id="pref-motion" style="width:auto"><option value="system">Match device</option><option value="reduce">Reduce motion</option><option value="full">Full motion</option></select></div>
       </div>
@@ -235,11 +241,11 @@
         <h2 style="margin-bottom:6px">Demo controls</h2>
         <div class="prefs-row"><div><b>Morning or evening view</b><p class="small muted">For testing. "Automatic" follows your local time.</p></div>
           <select id="pref-mode" style="width:auto"><option value="auto">Automatic</option><option value="morning">Morning</option><option value="evening">Evening</option></select></div>
-        <div class="prefs-row"><div><b>Demo persona</b><p class="small muted">Shows a fictional diary beside research recordings. Persona entries are simulated and never saved as yours.</p></div>
+        <div class="prefs-row"><div><b>Demo persona</b><p class="small muted">Shows a fictional diary beside the sleep data. Persona entries are simulated and never saved as yours.</p></div>
           <select id="pref-persona" style="width:auto"><option value="none">None</option><option value="hana">Hana, university student</option><option value="mark">Mark, office worker and dad</option></select></div>
         <div class="prefs-row"><div><b>Reset aquarium</b><p class="small muted">Clears fish food, fish and reward history. Your check-ins stay.</p></div><button class="btn soft small" data-confirm="reset-aquarium">Reset aquarium</button></div>
         <div class="prefs-row"><div><b>Delete my check-ins</b><p class="small muted">Removes every morning entry and bedtime note you wrote.</p></div><button class="btn soft small" data-confirm="delete-entries">Delete entries</button></div>
-        <div class="prefs-row"><div><b>Remove loaded research file</b><p class="small muted">Only affects a file you loaded yourself.</p></div><button class="btn soft small" data-confirm="remove-research">Remove file</button></div>
+        <div class="prefs-row"><div><b>Remove my sleep file</b><p class="small muted">Removes the sleep_data.json you loaded. The sample nights come back.</p></div><button class="btn soft small" data-confirm="remove-sleep">Remove file</button></div>
         <div id="confirm-box" hidden class="notice" style="margin-top:10px"></div>
       </div>
       <div class="card stack">
@@ -248,9 +254,9 @@
       </div>
       <div class="card stack" id="about">
         <h2>Data and credits</h2>
-        <p class="small">Overnight signals come from the published Beijing Sport University ballistocardiogram (BCG) dataset: recordings from 32 participants across 212 nights, made with an under-mattress piezoelectric sensor in participants' own homes, with reference heart-rate and respiration signals.</p>
-        <p class="cite">A ballistocardiogram dataset with reference sensor signals in long-term natural sleep environments. <i>Scientific Data</i> (2024). <a href="https://doi.org/10.1038/s41597-024-03950-5" target="_blank" rel="noopener">doi:10.1038/s41597-024-03950-5</a>. Dataset: <a href="https://figshare.com/articles/dataset/A_ballistocardiogram_dataset_with_reference_sensor_signals_in_long-term_natural_sleep_environments/26013157" target="_blank" rel="noopener">figshare 26013157</a>.</p>
-        <p class="small"><b>What SleepWell does not do.</b> It does not diagnose, score sleep, identify sleep stages, or read emotions from sensor data. Movement detection is exploratory and not validated for judging sleep. Hana and Mark are fictional; their diaries are invented and are not linked to any research participant.</p>
+        <p class="small">Overnight data comes from your own Apple Watch or Galaxy Watch. You export it from the Health or Samsung Health app, and SleepWell's pipeline converts it on your computer. Nothing is uploaded. Until you load your own file, SleepWell shows synthetic sample nights.</p>
+        <p class="cite">Export parsing uses two open-source libraries (MIT licence): <a href="https://github.com/soomelauri/parse_apple_health_data" target="_blank" rel="noopener">parse-apple-health-data</a> by Lauri Soome and <a href="https://pypi.org/project/samsung-health-sdk/" target="_blank" rel="noopener">samsung-health-sdk</a> (unofficial, not made by Samsung). SleepWell is not affiliated with Apple or Samsung.</p>
+        <p class="small"><b>What SleepWell does not do.</b> It does not diagnose, score sleep, show sleep stages, or read emotions from sensor data. Your watch's stages are combined into "asleep", because wrist devices estimate them much less reliably than a lab sleep study. Hana and Mark are fictional; their diaries are invented.</p>
         <p class="small muted">Illustrations, fish, characters and the water soundscape are original and drawn or synthesised in code.</p>
       </div>
     </section>

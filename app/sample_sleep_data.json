@@ -1,0 +1,2009 @@
+{
+ "schema_version": "2.0",
+ "kind": "sleepwell_nights",
+ "generated_at": "2026-11-27T13:38:12.789269+00:00",
+ "synthetic": true,
+ "sources": [
+  {
+   "platform": "apple_health",
+   "file": "export.zip",
+   "notes": [
+    "Apple Health: 351 sleep records from Apple Watch, iPhone."
+   ]
+  }
+ ],
+ "parameters": {
+  "episode_gap_min": 90,
+  "long_wake_min": 5,
+  "wake_merge_min": 2,
+  "min_main_sleep_min": 60,
+  "night_boundary_hour": 12
+ },
+ "nights": [
+  {
+   "id": "apple_health:2026-11-13",
+   "night_of": "2026-11-13",
+   "wake_date": "2026-11-14",
+   "source": {
+    "platform": "apple_health",
+    "name": "Apple Watch",
+    "devices": [
+     "Apple Watch"
+    ],
+    "in_bed_from": [
+     "iPhone"
+    ]
+   },
+   "provenance": {
+    "source_type": "synthetic_sample"
+   },
+   "start_utc": "2026-11-13T14:56:00Z",
+   "utc_offset_minutes": 540,
+   "window_minutes": 474,
+   "data_quality": "complete",
+   "bed_start_min": 0,
+   "bed_end_min": 473,
+   "sleep_start_min": 23,
+   "sleep_end_min": 463,
+   "has_in_bed": true,
+   "clock": {
+    "bed": "11:56 PM",
+    "asleep": "12:19 AM",
+    "woke": "7:39 AM",
+    "up": "7:49 AM"
+   },
+   "since_noon": {
+    "bed": 716,
+    "asleep": 739,
+    "woke": 1179,
+    "up": 1189
+   },
+   "metrics": {
+    "asleep_min": 435,
+    "time_in_bed_min": 473,
+    "fell_asleep_min": 23,
+    "sleep_window_min": 440,
+    "awake_during_sleep_min": 5,
+    "long_wakes": 0,
+    "brief_wakes": 3,
+    "no_data_min": 0,
+    "other_sleep_min": 0
+   },
+   "segments": [
+    {
+     "kind": "in_bed",
+     "start_min": 0,
+     "end_min": 23
+    },
+    {
+     "kind": "asleep",
+     "start_min": 23,
+     "end_min": 89
+    },
+    {
+     "kind": "awake",
+     "start_min": 89,
+     "end_min": 90
+    },
+    {
+     "kind": "asleep",
+     "start_min": 90,
+     "end_min": 169
+    },
+    {
+     "kind": "awake",
+     "start_min": 169,
+     "end_min": 171
+    },
+    {
+     "kind": "asleep",
+     "start_min": 171,
+     "end_min": 270
+    },
+    {
+     "kind": "awake",
+     "start_min": 270,
+     "end_min": 272
+    },
+    {
+     "kind": "asleep",
+     "start_min": 272,
+     "end_min": 463
+    },
+    {
+     "kind": "in_bed",
+     "start_min": 463,
+     "end_min": 473
+    }
+   ],
+   "wakes": [],
+   "insights": [
+    {
+     "kind": "sleep_window",
+     "text": "You fell asleep around 12:19 AM and woke up around 7:39 AM. You got into bed at 11:56 PM.",
+     "start_min": 23,
+     "end_min": 463,
+     "tone": "neutral"
+    },
+    {
+     "kind": "asleep",
+     "text": "Your watch recorded about 7h 15m asleep, out of 7h 53m in bed.",
+     "start_min": 23,
+     "end_min": 463,
+     "tone": "calm"
+    },
+    {
+     "kind": "fell_asleep",
+     "text": "It took about 23 min to fall asleep after getting into bed (from 11:56 PM to 12:19 AM).",
+     "start_min": 0,
+     "end_min": 23,
+     "tone": "neutral"
+    },
+    {
+     "kind": "no_long_wake",
+     "text": "No wake-ups of 5 minutes or more were recorded during the night.",
+     "start_min": null,
+     "end_min": null,
+     "tone": "calm"
+    },
+    {
+     "kind": "brief_wakes",
+     "text": "There were 3 brief wake-ups of under 5 minutes. Short wake-ups like these are a normal part of sleep and often aren't remembered.",
+     "start_min": null,
+     "end_min": null,
+     "tone": "neutral"
+    }
+   ],
+   "caveats": [
+    "These times come from your watch's own sleep tracking (Apple Watch).",
+    "Wearables are good at telling sleep from wake overall, but they can miss short wake-ups or count lying still as sleep.",
+    "Your watch also labels sleep stages such as deep or REM. SleepWell combines them into \"asleep\", because wrist devices estimate stages much less reliably than a lab sleep study.",
+    "This is not a sleep score or a diagnosis."
+   ]
+  },
+  {
+   "id": "apple_health:2026-11-14",
+   "night_of": "2026-11-14",
+   "wake_date": "2026-11-15",
+   "source": {
+    "platform": "apple_health",
+    "name": "Apple Watch",
+    "devices": [
+     "Apple Watch"
+    ],
+    "in_bed_from": [
+     "iPhone"
+    ]
+   },
+   "provenance": {
+    "source_type": "synthetic_sample"
+   },
+   "start_utc": "2026-11-14T14:31:00Z",
+   "utc_offset_minutes": 540,
+   "window_minutes": 477,
+   "data_quality": "complete",
+   "bed_start_min": 0,
+   "bed_end_min": 476,
+   "sleep_start_min": 13,
+   "sleep_end_min": 454,
+   "has_in_bed": true,
+   "clock": {
+    "bed": "11:31 PM",
+    "asleep": "11:44 PM",
+    "woke": "7:05 AM",
+    "up": "7:27 AM"
+   },
+   "since_noon": {
+    "bed": 691,
+    "asleep": 704,
+    "woke": 1145,
+    "up": 1167
+   },
+   "metrics": {
+    "asleep_min": 441,
+    "time_in_bed_min": 476,
+    "fell_asleep_min": 13,
+    "sleep_window_min": 441,
+    "awake_during_sleep_min": 0,
+    "long_wakes": 0,
+    "brief_wakes": 0,
+    "no_data_min": 0,
+    "other_sleep_min": 0
+   },
+   "segments": [
+    {
+     "kind": "in_bed",
+     "start_min": 0,
+     "end_min": 13
+    },
+    {
+     "kind": "asleep",
+     "start_min": 13,
+     "end_min": 454
+    },
+    {
+     "kind": "in_bed",
+     "start_min": 454,
+     "end_min": 476
+    }
+   ],
+   "wakes": [],
+   "insights": [
+    {
+     "kind": "sleep_window",
+     "text": "You fell asleep around 11:44 PM and woke up around 7:05 AM. You got into bed at 11:31 PM.",
+     "start_min": 13,
+     "end_min": 454,
+     "tone": "neutral"
+    },
+    {
+     "kind": "asleep",
+     "text": "Your watch recorded about 7h 21m asleep, out of 7h 56m in bed.",
+     "start_min": 13,
+     "end_min": 454,
+     "tone": "calm"
+    },
+    {
+     "kind": "fell_asleep",
+     "text": "It took about 13 min to fall asleep after getting into bed (from 11:31 PM to 11:44 PM).",
+     "start_min": 0,
+     "end_min": 13,
+     "tone": "neutral"
+    },
+    {
+     "kind": "no_long_wake",
+     "text": "No wake-ups of 5 minutes or more were recorded during the night.",
+     "start_min": null,
+     "end_min": null,
+     "tone": "calm"
+    }
+   ],
+   "caveats": [
+    "These times come from your watch's own sleep tracking (Apple Watch).",
+    "Wearables are good at telling sleep from wake overall, but they can miss short wake-ups or count lying still as sleep.",
+    "Your watch also labels sleep stages such as deep or REM. SleepWell combines them into \"asleep\", because wrist devices estimate stages much less reliably than a lab sleep study.",
+    "This is not a sleep score or a diagnosis."
+   ]
+  },
+  {
+   "id": "apple_health:2026-11-15",
+   "night_of": "2026-11-15",
+   "wake_date": "2026-11-16",
+   "source": {
+    "platform": "apple_health",
+    "name": "Apple Watch",
+    "devices": [
+     "Apple Watch"
+    ],
+    "in_bed_from": [
+     "iPhone"
+    ]
+   },
+   "provenance": {
+    "source_type": "synthetic_sample"
+   },
+   "start_utc": "2026-11-15T15:17:00Z",
+   "utc_offset_minutes": 540,
+   "window_minutes": 455,
+   "data_quality": "complete",
+   "bed_start_min": 0,
+   "bed_end_min": 454,
+   "sleep_start_min": 11,
+   "sleep_end_min": 436,
+   "has_in_bed": true,
+   "clock": {
+    "bed": "12:17 AM",
+    "asleep": "12:28 AM",
+    "woke": "7:33 AM",
+    "up": "7:51 AM"
+   },
+   "since_noon": {
+    "bed": 737,
+    "asleep": 748,
+    "woke": 1173,
+    "up": 1191
+   },
+   "metrics": {
+    "asleep_min": 392,
+    "time_in_bed_min": 454,
+    "fell_asleep_min": 11,
+    "sleep_window_min": 425,
+    "awake_during_sleep_min": 33,
+    "long_wakes": 1,
+    "brief_wakes": 4,
+    "no_data_min": 0,
+    "other_sleep_min": 0
+   },
+   "segments": [
+    {
+     "kind": "in_bed",
+     "start_min": 0,
+     "end_min": 11
+    },
+    {
+     "kind": "asleep",
+     "start_min": 11,
+     "end_min": 74
+    },
+    {
+     "kind": "awake",
+     "start_min": 74,
+     "end_min": 75
+    },
+    {
+     "kind": "asleep",
+     "start_min": 75,
+     "end_min": 218
+    },
+    {
+     "kind": "awake",
+     "start_min": 218,
+     "end_min": 246
+    },
+    {
+     "kind": "asleep",
+     "start_min": 246,
+     "end_min": 291
+    },
+    {
+     "kind": "awake",
+     "start_min": 291,
+     "end_min": 292
+    },
+    {
+     "kind": "asleep",
+     "start_min": 292,
+     "end_min": 361
+    },
+    {
+     "kind": "awake",
+     "start_min": 361,
+     "end_min": 362
+    },
+    {
+     "kind": "asleep",
+     "start_min": 362,
+     "end_min": 429
+    },
+    {
+     "kind": "awake",
+     "start_min": 429,
+     "end_min": 431
+    },
+    {
+     "kind": "asleep",
+     "start_min": 431,
+     "end_min": 436
+    },
+    {
+     "kind": "in_bed",
+     "start_min": 436,
+     "end_min": 454
+    }
+   ],
+   "wakes": [
+    {
+     "start_min": 218,
+     "end_min": 246,
+     "at": "3:55 AM",
+     "until": "4:23 AM"
+    }
+   ],
+   "insights": [
+    {
+     "kind": "sleep_window",
+     "text": "You fell asleep around 12:28 AM and woke up around 7:33 AM. You got into bed at 12:17 AM.",
+     "start_min": 11,
+     "end_min": 436,
+     "tone": "neutral"
+    },
+    {
+     "kind": "asleep",
+     "text": "Your watch recorded about 6h 32m asleep, out of 7h 34m in bed.",
+     "start_min": 11,
+     "end_min": 436,
+     "tone": "calm"
+    },
+    {
+     "kind": "fell_asleep",
+     "text": "It took about 11 min to fall asleep after getting into bed (from 12:17 AM to 12:28 AM).",
+     "start_min": 0,
+     "end_min": 11,
+     "tone": "neutral"
+    },
+    {
+     "kind": "wake",
+     "text": "You were awake from 3:55 AM to 4:23 AM (28 min), then fell back asleep.",
+     "start_min": 218,
+     "end_min": 246,
+     "tone": "notice"
+    },
+    {
+     "kind": "brief_wakes",
+     "text": "There were 4 brief wake-ups of under 5 minutes. Short wake-ups like these are a normal part of sleep and often aren't remembered.",
+     "start_min": null,
+     "end_min": null,
+     "tone": "neutral"
+    }
+   ],
+   "caveats": [
+    "These times come from your watch's own sleep tracking (Apple Watch).",
+    "Wearables are good at telling sleep from wake overall, but they can miss short wake-ups or count lying still as sleep.",
+    "Your watch also labels sleep stages such as deep or REM. SleepWell combines them into \"asleep\", because wrist devices estimate stages much less reliably than a lab sleep study.",
+    "This is not a sleep score or a diagnosis."
+   ]
+  },
+  {
+   "id": "apple_health:2026-11-16",
+   "night_of": "2026-11-16",
+   "wake_date": "2026-11-17",
+   "source": {
+    "platform": "apple_health",
+    "name": "Apple Watch",
+    "devices": [
+     "Apple Watch"
+    ],
+    "in_bed_from": [
+     "iPhone"
+    ]
+   },
+   "provenance": {
+    "source_type": "synthetic_sample"
+   },
+   "start_utc": "2026-11-16T15:40:00Z",
+   "utc_offset_minutes": 540,
+   "window_minutes": 445,
+   "data_quality": "complete",
+   "bed_start_min": 0,
+   "bed_end_min": 444,
+   "sleep_start_min": 25,
+   "sleep_end_min": 442,
+   "has_in_bed": true,
+   "clock": {
+    "bed": "12:40 AM",
+    "asleep": "1:05 AM",
+    "woke": "8:02 AM",
+    "up": "8:04 AM"
+   },
+   "since_noon": {
+    "bed": 760,
+    "asleep": 785,
+    "woke": 1202,
+    "up": 1204
+   },
+   "metrics": {
+    "asleep_min": 411,
+    "time_in_bed_min": 444,
+    "fell_asleep_min": 25,
+    "sleep_window_min": 417,
+    "awake_during_sleep_min": 6,
+    "long_wakes": 0,
+    "brief_wakes": 4,
+    "no_data_min": 0,
+    "other_sleep_min": 0
+   },
+   "segments": [
+    {
+     "kind": "in_bed",
+     "start_min": 0,
+     "end_min": 25
+    },
+    {
+     "kind": "asleep",
+     "start_min": 25,
+     "end_min": 97
+    },
+    {
+     "kind": "awake",
+     "start_min": 97,
+     "end_min": 98
+    },
+    {
+     "kind": "asleep",
+     "start_min": 98,
+     "end_min": 166
+    },
+    {
+     "kind": "awake",
+     "start_min": 166,
+     "end_min": 167
+    },
+    {
+     "kind": "asleep",
+     "start_min": 167,
+     "end_min": 303
+    },
+    {
+     "kind": "awake",
+     "start_min": 303,
+     "end_min": 306
+    },
+    {
+     "kind": "asleep",
+     "start_min": 306,
+     "end_min": 385
+    },
+    {
+     "kind": "awake",
+     "start_min": 385,
+     "end_min": 386
+    },
+    {
+     "kind": "asleep",
+     "start_min": 386,
+     "end_min": 442
+    },
+    {
+     "kind": "in_bed",
+     "start_min": 442,
+     "end_min": 444
+    }
+   ],
+   "wakes": [],
+   "insights": [
+    {
+     "kind": "sleep_window",
+     "text": "You fell asleep around 1:05 AM and woke up around 8:02 AM. You got into bed at 12:40 AM.",
+     "start_min": 25,
+     "end_min": 442,
+     "tone": "neutral"
+    },
+    {
+     "kind": "asleep",
+     "text": "Your watch recorded about 6h 51m asleep, out of 7h 24m in bed.",
+     "start_min": 25,
+     "end_min": 442,
+     "tone": "calm"
+    },
+    {
+     "kind": "fell_asleep",
+     "text": "It took about 25 min to fall asleep after getting into bed (from 12:40 AM to 1:05 AM).",
+     "start_min": 0,
+     "end_min": 25,
+     "tone": "neutral"
+    },
+    {
+     "kind": "no_long_wake",
+     "text": "No wake-ups of 5 minutes or more were recorded during the night.",
+     "start_min": null,
+     "end_min": null,
+     "tone": "calm"
+    },
+    {
+     "kind": "brief_wakes",
+     "text": "There were 4 brief wake-ups of under 5 minutes. Short wake-ups like these are a normal part of sleep and often aren't remembered.",
+     "start_min": null,
+     "end_min": null,
+     "tone": "neutral"
+    }
+   ],
+   "caveats": [
+    "These times come from your watch's own sleep tracking (Apple Watch).",
+    "Wearables are good at telling sleep from wake overall, but they can miss short wake-ups or count lying still as sleep.",
+    "Your watch also labels sleep stages such as deep or REM. SleepWell combines them into \"asleep\", because wrist devices estimate stages much less reliably than a lab sleep study.",
+    "This is not a sleep score or a diagnosis."
+   ]
+  },
+  {
+   "id": "apple_health:2026-11-17",
+   "night_of": "2026-11-17",
+   "wake_date": "2026-11-18",
+   "source": {
+    "platform": "apple_health",
+    "name": "Apple Watch",
+    "devices": [
+     "Apple Watch"
+    ],
+    "in_bed_from": [
+     "iPhone"
+    ]
+   },
+   "provenance": {
+    "source_type": "synthetic_sample"
+   },
+   "start_utc": "2026-11-17T14:10:00Z",
+   "utc_offset_minutes": 540,
+   "window_minutes": 436,
+   "data_quality": "complete",
+   "bed_start_min": 0,
+   "bed_end_min": 435,
+   "sleep_start_min": 17,
+   "sleep_end_min": 423,
+   "has_in_bed": true,
+   "clock": {
+    "bed": "11:10 PM",
+    "asleep": "11:27 PM",
+    "woke": "6:13 AM",
+    "up": "6:25 AM"
+   },
+   "since_noon": {
+    "bed": 670,
+    "asleep": 687,
+    "woke": 1093,
+    "up": 1105
+   },
+   "metrics": {
+    "asleep_min": 401,
+    "time_in_bed_min": 435,
+    "fell_asleep_min": 17,
+    "sleep_window_min": 406,
+    "awake_during_sleep_min": 5,
+    "long_wakes": 0,
+    "brief_wakes": 3,
+    "no_data_min": 0,
+    "other_sleep_min": 0
+   },
+   "segments": [
+    {
+     "kind": "in_bed",
+     "start_min": 0,
+     "end_min": 17
+    },
+    {
+     "kind": "asleep",
+     "start_min": 17,
+     "end_min": 113
+    },
+    {
+     "kind": "awake",
+     "start_min": 113,
+     "end_min": 114
+    },
+    {
+     "kind": "asleep",
+     "start_min": 114,
+     "end_min": 206
+    },
+    {
+     "kind": "awake",
+     "start_min": 206,
+     "end_min": 209
+    },
+    {
+     "kind": "asleep",
+     "start_min": 209,
+     "end_min": 381
+    },
+    {
+     "kind": "awake",
+     "start_min": 381,
+     "end_min": 382
+    },
+    {
+     "kind": "asleep",
+     "start_min": 382,
+     "end_min": 423
+    },
+    {
+     "kind": "in_bed",
+     "start_min": 423,
+     "end_min": 435
+    }
+   ],
+   "wakes": [],
+   "insights": [
+    {
+     "kind": "sleep_window",
+     "text": "You fell asleep around 11:27 PM and woke up around 6:13 AM. You got into bed at 11:10 PM.",
+     "start_min": 17,
+     "end_min": 423,
+     "tone": "neutral"
+    },
+    {
+     "kind": "asleep",
+     "text": "Your watch recorded about 6h 41m asleep, out of 7h 15m in bed.",
+     "start_min": 17,
+     "end_min": 423,
+     "tone": "calm"
+    },
+    {
+     "kind": "fell_asleep",
+     "text": "It took about 17 min to fall asleep after getting into bed (from 11:10 PM to 11:27 PM).",
+     "start_min": 0,
+     "end_min": 17,
+     "tone": "neutral"
+    },
+    {
+     "kind": "no_long_wake",
+     "text": "No wake-ups of 5 minutes or more were recorded during the night.",
+     "start_min": null,
+     "end_min": null,
+     "tone": "calm"
+    },
+    {
+     "kind": "brief_wakes",
+     "text": "There were 3 brief wake-ups of under 5 minutes. Short wake-ups like these are a normal part of sleep and often aren't remembered.",
+     "start_min": null,
+     "end_min": null,
+     "tone": "neutral"
+    }
+   ],
+   "caveats": [
+    "These times come from your watch's own sleep tracking (Apple Watch).",
+    "Wearables are good at telling sleep from wake overall, but they can miss short wake-ups or count lying still as sleep.",
+    "Your watch also labels sleep stages such as deep or REM. SleepWell combines them into \"asleep\", because wrist devices estimate stages much less reliably than a lab sleep study.",
+    "This is not a sleep score or a diagnosis."
+   ]
+  },
+  {
+   "id": "apple_health:2026-11-18",
+   "night_of": "2026-11-18",
+   "wake_date": "2026-11-19",
+   "source": {
+    "platform": "apple_health",
+    "name": "Apple Watch",
+    "devices": [
+     "Apple Watch"
+    ],
+    "in_bed_from": [
+     "iPhone"
+    ]
+   },
+   "provenance": {
+    "source_type": "synthetic_sample"
+   },
+   "start_utc": "2026-11-18T15:56:00Z",
+   "utc_offset_minutes": 540,
+   "window_minutes": 433,
+   "data_quality": "complete",
+   "bed_start_min": 0,
+   "bed_end_min": 432,
+   "sleep_start_min": 17,
+   "sleep_end_min": 416,
+   "has_in_bed": true,
+   "clock": {
+    "bed": "12:56 AM",
+    "asleep": "1:13 AM",
+    "woke": "7:52 AM",
+    "up": "8:08 AM"
+   },
+   "since_noon": {
+    "bed": 776,
+    "asleep": 793,
+    "woke": 1192,
+    "up": 1208
+   },
+   "metrics": {
+    "asleep_min": 371,
+    "time_in_bed_min": 432,
+    "fell_asleep_min": 17,
+    "sleep_window_min": 399,
+    "awake_during_sleep_min": 28,
+    "long_wakes": 1,
+    "brief_wakes": 1,
+    "no_data_min": 0,
+    "other_sleep_min": 0
+   },
+   "segments": [
+    {
+     "kind": "in_bed",
+     "start_min": 0,
+     "end_min": 17
+    },
+    {
+     "kind": "asleep",
+     "start_min": 17,
+     "end_min": 171
+    },
+    {
+     "kind": "awake",
+     "start_min": 171,
+     "end_min": 196
+    },
+    {
+     "kind": "asleep",
+     "start_min": 196,
+     "end_min": 305
+    },
+    {
+     "kind": "awake",
+     "start_min": 305,
+     "end_min": 308
+    },
+    {
+     "kind": "asleep",
+     "start_min": 308,
+     "end_min": 416
+    },
+    {
+     "kind": "in_bed",
+     "start_min": 416,
+     "end_min": 432
+    }
+   ],
+   "wakes": [
+    {
+     "start_min": 171,
+     "end_min": 196,
+     "at": "3:47 AM",
+     "until": "4:12 AM"
+    }
+   ],
+   "insights": [
+    {
+     "kind": "sleep_window",
+     "text": "You fell asleep around 1:13 AM and woke up around 7:52 AM. You got into bed at 12:56 AM.",
+     "start_min": 17,
+     "end_min": 416,
+     "tone": "neutral"
+    },
+    {
+     "kind": "asleep",
+     "text": "Your watch recorded about 6h 11m asleep, out of 7h 12m in bed.",
+     "start_min": 17,
+     "end_min": 416,
+     "tone": "calm"
+    },
+    {
+     "kind": "fell_asleep",
+     "text": "It took about 17 min to fall asleep after getting into bed (from 12:56 AM to 1:13 AM).",
+     "start_min": 0,
+     "end_min": 17,
+     "tone": "neutral"
+    },
+    {
+     "kind": "wake",
+     "text": "You were awake from 3:47 AM to 4:12 AM (25 min), then fell back asleep.",
+     "start_min": 171,
+     "end_min": 196,
+     "tone": "notice"
+    },
+    {
+     "kind": "brief_wakes",
+     "text": "There was 1 brief wake-up of under 5 minutes. Short wake-ups like these are a normal part of sleep and often aren't remembered.",
+     "start_min": null,
+     "end_min": null,
+     "tone": "neutral"
+    }
+   ],
+   "caveats": [
+    "These times come from your watch's own sleep tracking (Apple Watch).",
+    "Wearables are good at telling sleep from wake overall, but they can miss short wake-ups or count lying still as sleep.",
+    "Your watch also labels sleep stages such as deep or REM. SleepWell combines them into \"asleep\", because wrist devices estimate stages much less reliably than a lab sleep study.",
+    "This is not a sleep score or a diagnosis."
+   ]
+  },
+  {
+   "id": "apple_health:2026-11-19",
+   "night_of": "2026-11-19",
+   "wake_date": "2026-11-20",
+   "source": {
+    "platform": "apple_health",
+    "name": "Apple Watch",
+    "devices": [
+     "Apple Watch"
+    ],
+    "in_bed_from": [
+     "iPhone"
+    ]
+   },
+   "provenance": {
+    "source_type": "synthetic_sample"
+   },
+   "start_utc": "2026-11-19T15:09:00Z",
+   "utc_offset_minutes": 540,
+   "window_minutes": 486,
+   "data_quality": "complete",
+   "bed_start_min": 0,
+   "bed_end_min": 485,
+   "sleep_start_min": 33,
+   "sleep_end_min": 474,
+   "has_in_bed": true,
+   "clock": {
+    "bed": "12:09 AM",
+    "asleep": "12:42 AM",
+    "woke": "8:03 AM",
+    "up": "8:14 AM"
+   },
+   "since_noon": {
+    "bed": 729,
+    "asleep": 762,
+    "woke": 1203,
+    "up": 1214
+   },
+   "metrics": {
+    "asleep_min": 439,
+    "time_in_bed_min": 485,
+    "fell_asleep_min": 33,
+    "sleep_window_min": 441,
+    "awake_during_sleep_min": 2,
+    "long_wakes": 0,
+    "brief_wakes": 1,
+    "no_data_min": 0,
+    "other_sleep_min": 0
+   },
+   "segments": [
+    {
+     "kind": "in_bed",
+     "start_min": 0,
+     "end_min": 33
+    },
+    {
+     "kind": "asleep",
+     "start_min": 33,
+     "end_min": 337
+    },
+    {
+     "kind": "awake",
+     "start_min": 337,
+     "end_min": 339
+    },
+    {
+     "kind": "asleep",
+     "start_min": 339,
+     "end_min": 474
+    },
+    {
+     "kind": "in_bed",
+     "start_min": 474,
+     "end_min": 485
+    }
+   ],
+   "wakes": [],
+   "insights": [
+    {
+     "kind": "sleep_window",
+     "text": "You fell asleep around 12:42 AM and woke up around 8:03 AM. You got into bed at 12:09 AM.",
+     "start_min": 33,
+     "end_min": 474,
+     "tone": "neutral"
+    },
+    {
+     "kind": "asleep",
+     "text": "Your watch recorded about 7h 19m asleep, out of 8h 05m in bed.",
+     "start_min": 33,
+     "end_min": 474,
+     "tone": "calm"
+    },
+    {
+     "kind": "fell_asleep",
+     "text": "It took about 33 min to fall asleep after getting into bed (from 12:09 AM to 12:42 AM).",
+     "start_min": 0,
+     "end_min": 33,
+     "tone": "notice"
+    },
+    {
+     "kind": "no_long_wake",
+     "text": "No wake-ups of 5 minutes or more were recorded during the night.",
+     "start_min": null,
+     "end_min": null,
+     "tone": "calm"
+    },
+    {
+     "kind": "brief_wakes",
+     "text": "There was 1 brief wake-up of under 5 minutes. Short wake-ups like these are a normal part of sleep and often aren't remembered.",
+     "start_min": null,
+     "end_min": null,
+     "tone": "neutral"
+    }
+   ],
+   "caveats": [
+    "These times come from your watch's own sleep tracking (Apple Watch).",
+    "Wearables are good at telling sleep from wake overall, but they can miss short wake-ups or count lying still as sleep.",
+    "Your watch also labels sleep stages such as deep or REM. SleepWell combines them into \"asleep\", because wrist devices estimate stages much less reliably than a lab sleep study.",
+    "This is not a sleep score or a diagnosis."
+   ]
+  },
+  {
+   "id": "apple_health:2026-11-20",
+   "night_of": "2026-11-20",
+   "wake_date": "2026-11-21",
+   "source": {
+    "platform": "apple_health",
+    "name": "Apple Watch",
+    "devices": [
+     "Apple Watch"
+    ],
+    "in_bed_from": [
+     "iPhone"
+    ]
+   },
+   "provenance": {
+    "source_type": "synthetic_sample"
+   },
+   "start_utc": "2026-11-20T15:11:00Z",
+   "utc_offset_minutes": 540,
+   "window_minutes": 437,
+   "data_quality": "complete",
+   "bed_start_min": 0,
+   "bed_end_min": 436,
+   "sleep_start_min": 12,
+   "sleep_end_min": 422,
+   "has_in_bed": true,
+   "clock": {
+    "bed": "12:11 AM",
+    "asleep": "12:23 AM",
+    "woke": "7:13 AM",
+    "up": "7:27 AM"
+   },
+   "since_noon": {
+    "bed": 731,
+    "asleep": 743,
+    "woke": 1153,
+    "up": 1167
+   },
+   "metrics": {
+    "asleep_min": 408,
+    "time_in_bed_min": 436,
+    "fell_asleep_min": 12,
+    "sleep_window_min": 410,
+    "awake_during_sleep_min": 2,
+    "long_wakes": 0,
+    "brief_wakes": 1,
+    "no_data_min": 0,
+    "other_sleep_min": 0
+   },
+   "segments": [
+    {
+     "kind": "in_bed",
+     "start_min": 0,
+     "end_min": 12
+    },
+    {
+     "kind": "asleep",
+     "start_min": 12,
+     "end_min": 93
+    },
+    {
+     "kind": "awake",
+     "start_min": 93,
+     "end_min": 95
+    },
+    {
+     "kind": "asleep",
+     "start_min": 95,
+     "end_min": 422
+    },
+    {
+     "kind": "in_bed",
+     "start_min": 422,
+     "end_min": 436
+    }
+   ],
+   "wakes": [],
+   "insights": [
+    {
+     "kind": "sleep_window",
+     "text": "You fell asleep around 12:23 AM and woke up around 7:13 AM. You got into bed at 12:11 AM.",
+     "start_min": 12,
+     "end_min": 422,
+     "tone": "neutral"
+    },
+    {
+     "kind": "asleep",
+     "text": "Your watch recorded about 6h 48m asleep, out of 7h 16m in bed.",
+     "start_min": 12,
+     "end_min": 422,
+     "tone": "calm"
+    },
+    {
+     "kind": "fell_asleep",
+     "text": "It took about 12 min to fall asleep after getting into bed (from 12:11 AM to 12:23 AM).",
+     "start_min": 0,
+     "end_min": 12,
+     "tone": "neutral"
+    },
+    {
+     "kind": "no_long_wake",
+     "text": "No wake-ups of 5 minutes or more were recorded during the night.",
+     "start_min": null,
+     "end_min": null,
+     "tone": "calm"
+    },
+    {
+     "kind": "brief_wakes",
+     "text": "There was 1 brief wake-up of under 5 minutes. Short wake-ups like these are a normal part of sleep and often aren't remembered.",
+     "start_min": null,
+     "end_min": null,
+     "tone": "neutral"
+    }
+   ],
+   "caveats": [
+    "These times come from your watch's own sleep tracking (Apple Watch).",
+    "Wearables are good at telling sleep from wake overall, but they can miss short wake-ups or count lying still as sleep.",
+    "Your watch also labels sleep stages such as deep or REM. SleepWell combines them into \"asleep\", because wrist devices estimate stages much less reliably than a lab sleep study.",
+    "This is not a sleep score or a diagnosis."
+   ]
+  },
+  {
+   "id": "apple_health:2026-11-21",
+   "night_of": "2026-11-21",
+   "wake_date": "2026-11-22",
+   "source": {
+    "platform": "apple_health",
+    "name": "Apple Watch",
+    "devices": [
+     "Apple Watch"
+    ],
+    "in_bed_from": [
+     "iPhone"
+    ]
+   },
+   "provenance": {
+    "source_type": "synthetic_sample"
+   },
+   "start_utc": "2026-11-21T16:07:00Z",
+   "utc_offset_minutes": 540,
+   "window_minutes": 496,
+   "data_quality": "complete",
+   "bed_start_min": 0,
+   "bed_end_min": 495,
+   "sleep_start_min": 12,
+   "sleep_end_min": 480,
+   "has_in_bed": true,
+   "clock": {
+    "bed": "1:07 AM",
+    "asleep": "1:19 AM",
+    "woke": "9:07 AM",
+    "up": "9:22 AM"
+   },
+   "since_noon": {
+    "bed": 787,
+    "asleep": 799,
+    "woke": 1267,
+    "up": 1282
+   },
+   "metrics": {
+    "asleep_min": 463,
+    "time_in_bed_min": 495,
+    "fell_asleep_min": 12,
+    "sleep_window_min": 468,
+    "awake_during_sleep_min": 5,
+    "long_wakes": 0,
+    "brief_wakes": 2,
+    "no_data_min": 0,
+    "other_sleep_min": 0
+   },
+   "segments": [
+    {
+     "kind": "in_bed",
+     "start_min": 0,
+     "end_min": 12
+    },
+    {
+     "kind": "asleep",
+     "start_min": 12,
+     "end_min": 163
+    },
+    {
+     "kind": "awake",
+     "start_min": 163,
+     "end_min": 166
+    },
+    {
+     "kind": "asleep",
+     "start_min": 166,
+     "end_min": 407
+    },
+    {
+     "kind": "awake",
+     "start_min": 407,
+     "end_min": 409
+    },
+    {
+     "kind": "asleep",
+     "start_min": 409,
+     "end_min": 480
+    },
+    {
+     "kind": "in_bed",
+     "start_min": 480,
+     "end_min": 495
+    }
+   ],
+   "wakes": [],
+   "insights": [
+    {
+     "kind": "sleep_window",
+     "text": "You fell asleep around 1:19 AM and woke up around 9:07 AM. You got into bed at 1:07 AM.",
+     "start_min": 12,
+     "end_min": 480,
+     "tone": "neutral"
+    },
+    {
+     "kind": "asleep",
+     "text": "Your watch recorded about 7h 43m asleep, out of 8h 15m in bed.",
+     "start_min": 12,
+     "end_min": 480,
+     "tone": "calm"
+    },
+    {
+     "kind": "fell_asleep",
+     "text": "It took about 12 min to fall asleep after getting into bed (from 1:07 AM to 1:19 AM).",
+     "start_min": 0,
+     "end_min": 12,
+     "tone": "neutral"
+    },
+    {
+     "kind": "no_long_wake",
+     "text": "No wake-ups of 5 minutes or more were recorded during the night.",
+     "start_min": null,
+     "end_min": null,
+     "tone": "calm"
+    },
+    {
+     "kind": "brief_wakes",
+     "text": "There were 2 brief wake-ups of under 5 minutes. Short wake-ups like these are a normal part of sleep and often aren't remembered.",
+     "start_min": null,
+     "end_min": null,
+     "tone": "neutral"
+    }
+   ],
+   "caveats": [
+    "These times come from your watch's own sleep tracking (Apple Watch).",
+    "Wearables are good at telling sleep from wake overall, but they can miss short wake-ups or count lying still as sleep.",
+    "Your watch also labels sleep stages such as deep or REM. SleepWell combines them into \"asleep\", because wrist devices estimate stages much less reliably than a lab sleep study.",
+    "This is not a sleep score or a diagnosis."
+   ]
+  },
+  {
+   "id": "apple_health:2026-11-22",
+   "night_of": "2026-11-22",
+   "wake_date": "2026-11-23",
+   "source": {
+    "platform": "apple_health",
+    "name": "Apple Watch",
+    "devices": [
+     "Apple Watch"
+    ],
+    "in_bed_from": [
+     "iPhone"
+    ]
+   },
+   "provenance": {
+    "source_type": "synthetic_sample"
+   },
+   "start_utc": "2026-11-22T16:38:00Z",
+   "utc_offset_minutes": 540,
+   "window_minutes": 492,
+   "data_quality": "complete",
+   "bed_start_min": 0,
+   "bed_end_min": 491,
+   "sleep_start_min": 29,
+   "sleep_end_min": 489,
+   "has_in_bed": true,
+   "clock": {
+    "bed": "1:38 AM",
+    "asleep": "2:07 AM",
+    "woke": "9:47 AM",
+    "up": "9:49 AM"
+   },
+   "since_noon": {
+    "bed": 818,
+    "asleep": 847,
+    "woke": 1307,
+    "up": 1309
+   },
+   "metrics": {
+    "asleep_min": 427,
+    "time_in_bed_min": 491,
+    "fell_asleep_min": 29,
+    "sleep_window_min": 460,
+    "awake_during_sleep_min": 33,
+    "long_wakes": 1,
+    "brief_wakes": 4,
+    "no_data_min": 0,
+    "other_sleep_min": 0
+   },
+   "segments": [
+    {
+     "kind": "in_bed",
+     "start_min": 0,
+     "end_min": 29
+    },
+    {
+     "kind": "asleep",
+     "start_min": 29,
+     "end_min": 102
+    },
+    {
+     "kind": "awake",
+     "start_min": 102,
+     "end_min": 105
+    },
+    {
+     "kind": "asleep",
+     "start_min": 105,
+     "end_min": 187
+    },
+    {
+     "kind": "awake",
+     "start_min": 187,
+     "end_min": 211
+    },
+    {
+     "kind": "asleep",
+     "start_min": 211,
+     "end_min": 286
+    },
+    {
+     "kind": "awake",
+     "start_min": 286,
+     "end_min": 289
+    },
+    {
+     "kind": "asleep",
+     "start_min": 289,
+     "end_min": 362
+    },
+    {
+     "kind": "awake",
+     "start_min": 362,
+     "end_min": 364
+    },
+    {
+     "kind": "asleep",
+     "start_min": 364,
+     "end_min": 441
+    },
+    {
+     "kind": "awake",
+     "start_min": 441,
+     "end_min": 442
+    },
+    {
+     "kind": "asleep",
+     "start_min": 442,
+     "end_min": 489
+    },
+    {
+     "kind": "in_bed",
+     "start_min": 489,
+     "end_min": 491
+    }
+   ],
+   "wakes": [
+    {
+     "start_min": 187,
+     "end_min": 211,
+     "at": "4:45 AM",
+     "until": "5:09 AM"
+    }
+   ],
+   "insights": [
+    {
+     "kind": "sleep_window",
+     "text": "You fell asleep around 2:07 AM and woke up around 9:47 AM. You got into bed at 1:38 AM.",
+     "start_min": 29,
+     "end_min": 489,
+     "tone": "neutral"
+    },
+    {
+     "kind": "asleep",
+     "text": "Your watch recorded about 7h 07m asleep, out of 8h 11m in bed.",
+     "start_min": 29,
+     "end_min": 489,
+     "tone": "calm"
+    },
+    {
+     "kind": "fell_asleep",
+     "text": "It took about 29 min to fall asleep after getting into bed (from 1:38 AM to 2:07 AM).",
+     "start_min": 0,
+     "end_min": 29,
+     "tone": "neutral"
+    },
+    {
+     "kind": "wake",
+     "text": "You were awake from 4:45 AM to 5:09 AM (24 min), then fell back asleep.",
+     "start_min": 187,
+     "end_min": 211,
+     "tone": "notice"
+    },
+    {
+     "kind": "brief_wakes",
+     "text": "There were 4 brief wake-ups of under 5 minutes. Short wake-ups like these are a normal part of sleep and often aren't remembered.",
+     "start_min": null,
+     "end_min": null,
+     "tone": "neutral"
+    }
+   ],
+   "caveats": [
+    "These times come from your watch's own sleep tracking (Apple Watch).",
+    "Wearables are good at telling sleep from wake overall, but they can miss short wake-ups or count lying still as sleep.",
+    "Your watch also labels sleep stages such as deep or REM. SleepWell combines them into \"asleep\", because wrist devices estimate stages much less reliably than a lab sleep study.",
+    "This is not a sleep score or a diagnosis."
+   ]
+  },
+  {
+   "id": "apple_health:2026-11-23",
+   "night_of": "2026-11-23",
+   "wake_date": "2026-11-24",
+   "source": {
+    "platform": "apple_health",
+    "name": "Apple Watch",
+    "devices": [
+     "Apple Watch"
+    ],
+    "in_bed_from": [
+     "iPhone"
+    ]
+   },
+   "provenance": {
+    "source_type": "synthetic_sample"
+   },
+   "start_utc": "2026-11-23T14:18:00Z",
+   "utc_offset_minutes": 540,
+   "window_minutes": 440,
+   "data_quality": "complete",
+   "bed_start_min": 0,
+   "bed_end_min": 439,
+   "sleep_start_min": 26,
+   "sleep_end_min": 432,
+   "has_in_bed": true,
+   "clock": {
+    "bed": "11:18 PM",
+    "asleep": "11:44 PM",
+    "woke": "6:30 AM",
+    "up": "6:37 AM"
+   },
+   "since_noon": {
+    "bed": 678,
+    "asleep": 704,
+    "woke": 1110,
+    "up": 1117
+   },
+   "metrics": {
+    "asleep_min": 401,
+    "time_in_bed_min": 439,
+    "fell_asleep_min": 26,
+    "sleep_window_min": 406,
+    "awake_during_sleep_min": 5,
+    "long_wakes": 0,
+    "brief_wakes": 3,
+    "no_data_min": 0,
+    "other_sleep_min": 0
+   },
+   "segments": [
+    {
+     "kind": "in_bed",
+     "start_min": 0,
+     "end_min": 26
+    },
+    {
+     "kind": "asleep",
+     "start_min": 26,
+     "end_min": 90
+    },
+    {
+     "kind": "awake",
+     "start_min": 90,
+     "end_min": 92
+    },
+    {
+     "kind": "asleep",
+     "start_min": 92,
+     "end_min": 174
+    },
+    {
+     "kind": "awake",
+     "start_min": 174,
+     "end_min": 176
+    },
+    {
+     "kind": "asleep",
+     "start_min": 176,
+     "end_min": 417
+    },
+    {
+     "kind": "awake",
+     "start_min": 417,
+     "end_min": 418
+    },
+    {
+     "kind": "asleep",
+     "start_min": 418,
+     "end_min": 432
+    },
+    {
+     "kind": "in_bed",
+     "start_min": 432,
+     "end_min": 439
+    }
+   ],
+   "wakes": [],
+   "insights": [
+    {
+     "kind": "sleep_window",
+     "text": "You fell asleep around 11:44 PM and woke up around 6:30 AM. You got into bed at 11:18 PM.",
+     "start_min": 26,
+     "end_min": 432,
+     "tone": "neutral"
+    },
+    {
+     "kind": "asleep",
+     "text": "Your watch recorded about 6h 41m asleep, out of 7h 19m in bed.",
+     "start_min": 26,
+     "end_min": 432,
+     "tone": "calm"
+    },
+    {
+     "kind": "fell_asleep",
+     "text": "It took about 26 min to fall asleep after getting into bed (from 11:18 PM to 11:44 PM).",
+     "start_min": 0,
+     "end_min": 26,
+     "tone": "neutral"
+    },
+    {
+     "kind": "no_long_wake",
+     "text": "No wake-ups of 5 minutes or more were recorded during the night.",
+     "start_min": null,
+     "end_min": null,
+     "tone": "calm"
+    },
+    {
+     "kind": "brief_wakes",
+     "text": "There were 3 brief wake-ups of under 5 minutes. Short wake-ups like these are a normal part of sleep and often aren't remembered.",
+     "start_min": null,
+     "end_min": null,
+     "tone": "neutral"
+    }
+   ],
+   "caveats": [
+    "These times come from your watch's own sleep tracking (Apple Watch).",
+    "Wearables are good at telling sleep from wake overall, but they can miss short wake-ups or count lying still as sleep.",
+    "Your watch also labels sleep stages such as deep or REM. SleepWell combines them into \"asleep\", because wrist devices estimate stages much less reliably than a lab sleep study.",
+    "This is not a sleep score or a diagnosis."
+   ]
+  },
+  {
+   "id": "apple_health:2026-11-24",
+   "night_of": "2026-11-24",
+   "wake_date": "2026-11-25",
+   "source": {
+    "platform": "apple_health",
+    "name": "Apple Watch",
+    "devices": [
+     "Apple Watch"
+    ],
+    "in_bed_from": [
+     "iPhone"
+    ]
+   },
+   "provenance": {
+    "source_type": "synthetic_sample"
+   },
+   "start_utc": "2026-11-24T15:05:00Z",
+   "utc_offset_minutes": 540,
+   "window_minutes": 443,
+   "data_quality": "complete",
+   "bed_start_min": 0,
+   "bed_end_min": 442,
+   "sleep_start_min": 8,
+   "sleep_end_min": 426,
+   "has_in_bed": true,
+   "clock": {
+    "bed": "12:05 AM",
+    "asleep": "12:13 AM",
+    "woke": "7:11 AM",
+    "up": "7:27 AM"
+   },
+   "since_noon": {
+    "bed": 725,
+    "asleep": 733,
+    "woke": 1151,
+    "up": 1167
+   },
+   "metrics": {
+    "asleep_min": 408,
+    "time_in_bed_min": 442,
+    "fell_asleep_min": 8,
+    "sleep_window_min": 418,
+    "awake_during_sleep_min": 10,
+    "long_wakes": 1,
+    "brief_wakes": 2,
+    "no_data_min": 0,
+    "other_sleep_min": 0
+   },
+   "segments": [
+    {
+     "kind": "in_bed",
+     "start_min": 0,
+     "end_min": 8
+    },
+    {
+     "kind": "asleep",
+     "start_min": 8,
+     "end_min": 167
+    },
+    {
+     "kind": "awake",
+     "start_min": 167,
+     "end_min": 168
+    },
+    {
+     "kind": "asleep",
+     "start_min": 168,
+     "end_min": 213
+    },
+    {
+     "kind": "awake",
+     "start_min": 213,
+     "end_min": 221
+    },
+    {
+     "kind": "asleep",
+     "start_min": 221,
+     "end_min": 320
+    },
+    {
+     "kind": "awake",
+     "start_min": 320,
+     "end_min": 321
+    },
+    {
+     "kind": "asleep",
+     "start_min": 321,
+     "end_min": 426
+    },
+    {
+     "kind": "in_bed",
+     "start_min": 426,
+     "end_min": 442
+    }
+   ],
+   "wakes": [
+    {
+     "start_min": 213,
+     "end_min": 221,
+     "at": "3:38 AM",
+     "until": "3:46 AM"
+    }
+   ],
+   "insights": [
+    {
+     "kind": "sleep_window",
+     "text": "You fell asleep around 12:13 AM and woke up around 7:11 AM. You got into bed at 12:05 AM.",
+     "start_min": 8,
+     "end_min": 426,
+     "tone": "neutral"
+    },
+    {
+     "kind": "asleep",
+     "text": "Your watch recorded about 6h 48m asleep, out of 7h 22m in bed.",
+     "start_min": 8,
+     "end_min": 426,
+     "tone": "calm"
+    },
+    {
+     "kind": "fell_asleep",
+     "text": "You fell asleep within about 8 min of getting into bed.",
+     "start_min": 0,
+     "end_min": 8,
+     "tone": "calm"
+    },
+    {
+     "kind": "wake",
+     "text": "You were awake from 3:38 AM to 3:46 AM (8 min), then fell back asleep.",
+     "start_min": 213,
+     "end_min": 221,
+     "tone": "notice"
+    },
+    {
+     "kind": "brief_wakes",
+     "text": "There were 2 brief wake-ups of under 5 minutes. Short wake-ups like these are a normal part of sleep and often aren't remembered.",
+     "start_min": null,
+     "end_min": null,
+     "tone": "neutral"
+    }
+   ],
+   "caveats": [
+    "These times come from your watch's own sleep tracking (Apple Watch).",
+    "Wearables are good at telling sleep from wake overall, but they can miss short wake-ups or count lying still as sleep.",
+    "Your watch also labels sleep stages such as deep or REM. SleepWell combines them into \"asleep\", because wrist devices estimate stages much less reliably than a lab sleep study.",
+    "This is not a sleep score or a diagnosis."
+   ]
+  },
+  {
+   "id": "apple_health:2026-11-25",
+   "night_of": "2026-11-25",
+   "wake_date": "2026-11-26",
+   "source": {
+    "platform": "apple_health",
+    "name": "Apple Watch",
+    "devices": [
+     "Apple Watch"
+    ],
+    "in_bed_from": [
+     "iPhone"
+    ]
+   },
+   "provenance": {
+    "source_type": "synthetic_sample"
+   },
+   "start_utc": "2026-11-25T15:03:00Z",
+   "utc_offset_minutes": 540,
+   "window_minutes": 436,
+   "data_quality": "complete",
+   "bed_start_min": 0,
+   "bed_end_min": 435,
+   "sleep_start_min": 31,
+   "sleep_end_min": 424,
+   "has_in_bed": true,
+   "clock": {
+    "bed": "12:03 AM",
+    "asleep": "12:34 AM",
+    "woke": "7:07 AM",
+    "up": "7:18 AM"
+   },
+   "since_noon": {
+    "bed": 723,
+    "asleep": 754,
+    "woke": 1147,
+    "up": 1158
+   },
+   "metrics": {
+    "asleep_min": 390,
+    "time_in_bed_min": 435,
+    "fell_asleep_min": 31,
+    "sleep_window_min": 393,
+    "awake_during_sleep_min": 3,
+    "long_wakes": 0,
+    "brief_wakes": 2,
+    "no_data_min": 0,
+    "other_sleep_min": 0
+   },
+   "segments": [
+    {
+     "kind": "in_bed",
+     "start_min": 0,
+     "end_min": 31
+    },
+    {
+     "kind": "asleep",
+     "start_min": 31,
+     "end_min": 125
+    },
+    {
+     "kind": "awake",
+     "start_min": 125,
+     "end_min": 127
+    },
+    {
+     "kind": "asleep",
+     "start_min": 127,
+     "end_min": 324
+    },
+    {
+     "kind": "awake",
+     "start_min": 324,
+     "end_min": 325
+    },
+    {
+     "kind": "asleep",
+     "start_min": 325,
+     "end_min": 424
+    },
+    {
+     "kind": "in_bed",
+     "start_min": 424,
+     "end_min": 435
+    }
+   ],
+   "wakes": [],
+   "insights": [
+    {
+     "kind": "sleep_window",
+     "text": "You fell asleep around 12:34 AM and woke up around 7:07 AM. You got into bed at 12:03 AM.",
+     "start_min": 31,
+     "end_min": 424,
+     "tone": "neutral"
+    },
+    {
+     "kind": "asleep",
+     "text": "Your watch recorded about 6h 30m asleep, out of 7h 15m in bed.",
+     "start_min": 31,
+     "end_min": 424,
+     "tone": "calm"
+    },
+    {
+     "kind": "fell_asleep",
+     "text": "It took about 31 min to fall asleep after getting into bed (from 12:03 AM to 12:34 AM).",
+     "start_min": 0,
+     "end_min": 31,
+     "tone": "notice"
+    },
+    {
+     "kind": "no_long_wake",
+     "text": "No wake-ups of 5 minutes or more were recorded during the night.",
+     "start_min": null,
+     "end_min": null,
+     "tone": "calm"
+    },
+    {
+     "kind": "brief_wakes",
+     "text": "There were 2 brief wake-ups of under 5 minutes. Short wake-ups like these are a normal part of sleep and often aren't remembered.",
+     "start_min": null,
+     "end_min": null,
+     "tone": "neutral"
+    }
+   ],
+   "caveats": [
+    "These times come from your watch's own sleep tracking (Apple Watch).",
+    "Wearables are good at telling sleep from wake overall, but they can miss short wake-ups or count lying still as sleep.",
+    "Your watch also labels sleep stages such as deep or REM. SleepWell combines them into \"asleep\", because wrist devices estimate stages much less reliably than a lab sleep study.",
+    "This is not a sleep score or a diagnosis."
+   ]
+  },
+  {
+   "id": "apple_health:2026-11-26",
+   "night_of": "2026-11-26",
+   "wake_date": "2026-11-27",
+   "source": {
+    "platform": "apple_health",
+    "name": "Apple Watch",
+    "devices": [
+     "Apple Watch"
+    ],
+    "in_bed_from": [
+     "iPhone"
+    ]
+   },
+   "provenance": {
+    "source_type": "synthetic_sample"
+   },
+   "start_utc": "2026-11-26T14:29:00Z",
+   "utc_offset_minutes": 540,
+   "window_minutes": 398,
+   "data_quality": "complete",
+   "bed_start_min": 0,
+   "bed_end_min": 397,
+   "sleep_start_min": 6,
+   "sleep_end_min": 387,
+   "has_in_bed": true,
+   "clock": {
+    "bed": "11:29 PM",
+    "asleep": "11:35 PM",
+    "woke": "5:56 AM",
+    "up": "6:06 AM"
+   },
+   "since_noon": {
+    "bed": 689,
+    "asleep": 695,
+    "woke": 1076,
+    "up": 1086
+   },
+   "metrics": {
+    "asleep_min": 352,
+    "time_in_bed_min": 397,
+    "fell_asleep_min": 6,
+    "sleep_window_min": 381,
+    "awake_during_sleep_min": 29,
+    "long_wakes": 1,
+    "brief_wakes": 3,
+    "no_data_min": 0,
+    "other_sleep_min": 0
+   },
+   "segments": [
+    {
+     "kind": "in_bed",
+     "start_min": 0,
+     "end_min": 6
+    },
+    {
+     "kind": "asleep",
+     "start_min": 6,
+     "end_min": 73
+    },
+    {
+     "kind": "awake",
+     "start_min": 73,
+     "end_min": 75
+    },
+    {
+     "kind": "asleep",
+     "start_min": 75,
+     "end_min": 238
+    },
+    {
+     "kind": "awake",
+     "start_min": 238,
+     "end_min": 262
+    },
+    {
+     "kind": "asleep",
+     "start_min": 262,
+     "end_min": 283
+    },
+    {
+     "kind": "awake",
+     "start_min": 283,
+     "end_min": 284
+    },
+    {
+     "kind": "asleep",
+     "start_min": 284,
+     "end_min": 343
+    },
+    {
+     "kind": "awake",
+     "start_min": 343,
+     "end_min": 345
+    },
+    {
+     "kind": "asleep",
+     "start_min": 345,
+     "end_min": 387
+    },
+    {
+     "kind": "in_bed",
+     "start_min": 387,
+     "end_min": 397
+    }
+   ],
+   "wakes": [
+    {
+     "start_min": 238,
+     "end_min": 262,
+     "at": "3:27 AM",
+     "until": "3:51 AM"
+    }
+   ],
+   "insights": [
+    {
+     "kind": "sleep_window",
+     "text": "You fell asleep around 11:35 PM and woke up around 5:56 AM. You got into bed at 11:29 PM.",
+     "start_min": 6,
+     "end_min": 387,
+     "tone": "neutral"
+    },
+    {
+     "kind": "asleep",
+     "text": "Your watch recorded about 5h 52m asleep, out of 6h 37m in bed.",
+     "start_min": 6,
+     "end_min": 387,
+     "tone": "calm"
+    },
+    {
+     "kind": "fell_asleep",
+     "text": "You fell asleep within about 6 min of getting into bed.",
+     "start_min": 0,
+     "end_min": 6,
+     "tone": "calm"
+    },
+    {
+     "kind": "wake",
+     "text": "You were awake from 3:27 AM to 3:51 AM (24 min), then fell back asleep.",
+     "start_min": 238,
+     "end_min": 262,
+     "tone": "notice"
+    },
+    {
+     "kind": "brief_wakes",
+     "text": "There were 3 brief wake-ups of under 5 minutes. Short wake-ups like these are a normal part of sleep and often aren't remembered.",
+     "start_min": null,
+     "end_min": null,
+     "tone": "neutral"
+    }
+   ],
+   "caveats": [
+    "These times come from your watch's own sleep tracking (Apple Watch).",
+    "Wearables are good at telling sleep from wake overall, but they can miss short wake-ups or count lying still as sleep.",
+    "Your watch also labels sleep stages such as deep or REM. SleepWell combines them into \"asleep\", because wrist devices estimate stages much less reliably than a lab sleep study.",
+    "This is not a sleep score or a diagnosis."
+   ]
+  }
+ ],
+ "summary": {
+  "nights": 14,
+  "available": true,
+  "avg_asleep_min": 410,
+  "min_asleep_min": 352,
+  "max_asleep_min": 463,
+  "typical_asleep_clock": "12:26 AM",
+  "typical_woke_clock": "7:23 AM",
+  "asleep_iqr": [
+   "11:51 PM",
+   "12:59 AM"
+  ],
+  "asleep_spread_min": 68,
+  "asleep_range_min": 160,
+  "nights_with_long_wakes": 5,
+  "insights": [
+   "Across 14 nights, your watch recorded an average of 6h 50m asleep (from 5h 52m to 7h 43m).",
+   "You usually fell asleep around 12:26 AM and woke up around 7:23 AM.",
+   "Your falling-asleep time moved around quite a bit: on a typical night it was between 11:51 PM and 12:59 AM.",
+   "On 5 of 14 nights there was at least one wake-up of 5 minutes or more."
+  ]
+ },
+ "errors": []
+}

@@ -1,5 +1,4 @@
-pandas
-numpy
-scipy
-matplotlib
+pandas>=2.0
+parse-apple-health-data>=1.0
+samsung-health-sdk>=0.2.6
 pytest

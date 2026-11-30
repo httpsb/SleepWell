@@ -6,7 +6,12 @@ venv/
 .DS_Store
 Thumbs.db
 
-# Raw research data: download from figshare, do not commit
-data/raw/
+# Personal health exports and converted data: never commit
+export.zip
+export.xml
+apple_health_export/
+samsunghealth*/
+sample_exports/
+sleep_data.json
 *.csv
-plots/
+# (app/sample_sleep_data.json is synthetic and IS committed)

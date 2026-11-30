@@ -126,7 +126,7 @@ const RX = {
   medication: /\b(pill|pills|medication|medicine|melatonin|sleeping tablet|sedative|dose|dosage|supplement|ambien|zolpidem|benzo|antihistamine|prescri)/i,
   diagnosis: /\b(diagnos|do i have|have i got|is it (insomnia|apnea|apnoea|depression)|am i (depressed|an insomniac)|insomnia\??$|sleep apn|narcolep|disorder)\b/i,
   persistent: /\b(for (weeks|months)|weeks now|every night|barely sleep|hardly sleep|can'?t sleep at all|affects? my (life|work|day)|ruin)/i,
-  data: /\b(graph|chart|timeline|observation|movement|report|recording|bcg|signal|episode|data|sensor)\b/i,
+  data: /\b(graph|chart|timeline|observation|report|recording|watch|wearable|tracker|data|sensor|woke|wake-ups?|nights?)\b/i,
   feel: /\b(i feel|i'?m feeling|stressed|stress|worried|anxious|sad|overwhelmed|exhausted|lonely|upset|low)\b/i,
 };
 function classify(text) {
@@ -145,19 +145,18 @@ function retrieve(text, k = 2) {
     .filter(x => x.score > 0).sort((a, b) => b.score - a.score).slice(0, k).map(x => x.item);
 }
 function verifiedObservations() {
-  const recs = recordings(); if (!recs.length) return null;
-  const r = recs.find(x => x.id === selectedRec) || recs[recs.length - 1];
+  const all = nights(); if (!all.length) return null;
+  const n = all.find(x => x.id === selectedNight) || all.at(-1), sum = sleepData()?.summary;
   return [
-    `Recording from an anonymous participant in the published research dataset (not the user's own sensor).`,
-    `Length: ${hrs(r.recording_duration_seconds)}. Signal completeness: ${fv(r, "data_completeness")}%. Data quality: ${r.data_quality_status}.`,
-    `Movement-related episodes (exploratory amplitude method, not validated, not awakenings): ${fv(r, "movement_episode_count")} (${fv(r, "movement_episodes_per_hour")} per hour); by thirds of the night: ${fv(r, "movement_by_thirds").join(" / ")}.`,
-    `Longest stretch of stable signal: ${Math.round(fv(r, "longest_stable_period"))} minutes (not a sleep stage).`,
-    ...r.observations.map(o => "Observation: " + o),
-    ...(r.night?.available ? [
-      "Night insights (exploratory, from movement and bed presence; written as if addressed to the sleeper):",
-      ...r.night.insights.map(i => "- " + i.text),
-      ...r.night.caveats.map(c => "Caveat: " + c),
-    ] : []),
+    n.provenance.source_type === "synthetic_sample"
+      ? "This night is SYNTHETIC sample data generated for the demo, not the user's own sleep."
+      : `This night comes from the user's own ${PLATFORM[n.source.platform] || "watch"} sleep tracking (${n.source.name}).`,
+    `Night of ${n.night_of}. Data: ${n.data_quality}.`,
+    "Sleep stages from the watch are combined into 'asleep'; SleepWell never reports stages.",
+    "Night insights (written as if addressed to the sleeper):",
+    ...n.insights.map(i => "- " + i.text),
+    ...n.caveats.map(c => "Caveat: " + c),
+    ...(sum?.available ? ["Across nights:", ...sum.insights.map(t => "- " + t)] : []),
   ].join("\n");
 }
 const FIXED = {
@@ -173,8 +172,8 @@ function offlineAnswer(text, cat) {
   const hits = retrieve(text, 1);
   if (cat === "app_data_explanation") {
     const o = verifiedObservations();
-    const base = KB_BY["kb-bcg"].answer;
-    return { message: o ? `${base}\n\nFor the recording that's loaded: ${recordings().find(x => x.id === selectedRec)?.observations?.[0] || recordings().at(-1).observations[0]}` : `${base}\n\nThere's no recording loaded yet, so there's nothing specific I can explain right now.`, sources: ["kb-bcg"] };
+    const base = KB_BY["kb-watch"].answer, n = nights().find(x => x.id === selectedNight) || nights().at(-1);
+    return { message: o ? `${base}\n\nFor the night that's shown: ${headline(n, clockFn(n)).text}` : `${base}\n\nThere's no sleep data loaded yet, so there's nothing specific I can explain right now.`, sources: ["kb-watch"] };
   }
   if (cat === "persistent") return { message: "That sounds really draining, and I'm sorry it's been going on so long. I can share general sleep information, but I can't work out what's behind it, and you deserve proper help with it." + PRO_NOTE + "\n\nIf it's useful, your check-ins could help you describe the last few weeks to them.", sources: [] };
   if (hits.length) return { message: hits[0].answer, sources: [hits[0].id] };
@@ -186,7 +185,7 @@ async function ask(text) {
   const cat = classify(text);
   if (FIXED[cat]) { const r = FIXED[cat](text); return { message: r.message, sources: [], origin: r.kind === "safety" ? "safety" : "fixed", follow: null }; }
   const docs = retrieve(text, 2);
-  if (cat === "app_data_explanation" && !docs.find(d => d.id === "kb-bcg")) docs.unshift(KB_BY["kb-bcg"]);
+  if (cat === "app_data_explanation" && !docs.find(d => d.id === "kb-watch")) docs.unshift(KB_BY["kb-watch"]);
   if (!sampleFn) { const o = offlineAnswer(text, cat); return { ...o, origin: "offline", follow: null }; }
   const obs = cat === "app_data_explanation" ? verifiedObservations() : null;
   const convo = chatTurns.slice(-6).map(t => `${t.role === "user" ? "User" : "Marina"}: ${t.content}`).join("\n");
@@ -196,7 +195,7 @@ APPROVED SOURCES (cite by id only if you used them):
 ${docs.length ? docs.map(d => `[${d.id}] ${d.title} (${d.source}): ${d.summary}`).join("\n") : "(none matched; if the question needs facts, say you can't confirm them)"}
 
 VERIFIED APP OBSERVATIONS:
-${obs || (cat === "app_data_explanation" ? "(no recording is loaded, so there are no observations to explain)" : "(not relevant to this question)")}
+${obs || (cat === "app_data_explanation" ? "(no sleep data is loaded, so there are no observations to explain)" : "(not relevant to this question)")}
 ${cat === "persistent" ? "\nNOTE: the user describes a persistent difficulty affecting daily life. Gently suggest talking to a doctor." : ""}
 
 CONVERSATION SO FAR:

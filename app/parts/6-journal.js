@@ -1,138 +1,130 @@
 /* =====================================================================
-   Research recordings, nightly report, diary and patterns
+   Sleep data from a watch (Apple Watch / Galaxy Watch), nightly report,
+   across-nights dashboard, diary and patterns
    ===================================================================== */
-let bundled = null;          // features.json published with the app, if present
-let selectedRec = null;
+let bundled = null;          // sample data built into the page, or sleep_data.json next to it
+let selectedNight = null;
 let diary = "me";
-function research() { return S.research || bundled; }
-function recordings() { return research()?.recordings || []; }
-const feat = (r, name) => r.features.find(f => f.feature_name === name);
-const fv = (r, name) => feat(r, name)?.feature_value;
-const hrs = s => { const h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60); return `${h}h ${pad(m)}m`; };
-const recLabel = (r, i) => r.start_timestamp ? new Date(r.start_timestamp).toLocaleDateString(undefined, { month: "short", day: "numeric" }) + ` · ${r.participant_id}` : `Night ${i + 1} · ${r.source_file}`;
+function sleepData() { return S.sleep || bundled; }
+function nights() { return sleepData()?.nights || []; }
+const isSampleData = () => !S.sleep && !!bundled?.synthetic;
+const PLATFORM = { apple_health: "Apple Watch", samsung_health: "Galaxy Watch", synthetic: "Sample data" };
+const watchName = n => n.provenance?.source_type === "synthetic_sample" ? "sample watch data" : `your ${PLATFORM[n.source?.platform] || "watch"}`;
+const nightLabel = n => new Date(n.night_of + "T12:00:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+const mins = m => m == null ? "–" : m < 60 ? `${m} min` : `${Math.floor(m / 60)}h ${pad(m % 60)}m`;
 
-function validateResearch(d) {
-  if (!d || typeof d !== "object" || !Array.isArray(d.recordings)) throw new Error("This doesn't look like a SleepWell features file (no recordings list).");
-  if (!d.recordings.length) throw new Error("The file has no processed recordings.");
-  d.recordings.forEach((r, i) => {
-    if (!Array.isArray(r.features) || !r.timeline || typeof r.recording_duration_seconds !== "number") throw new Error(`Recording ${i + 1} is missing features or its timeline.`);
-    if (r.provenance?.source_type !== "research_dataset") throw new Error(`Recording ${i + 1} isn't marked as research data.`);
+function validateSleep(d) {
+  if (!d || typeof d !== "object" || d.kind !== "sleepwell_nights" || !Array.isArray(d.nights))
+    throw new Error("This doesn't look like a SleepWell sleep file. Make one from your watch export with scripts/wearable_pipeline.py.");
+  if (!d.nights.length) throw new Error("The file has no nights in it.");
+  d.nights.forEach((n, i) => {
+    if (!Array.isArray(n.segments) || !n.metrics || typeof n.window_minutes !== "number" || !n.start_utc)
+      throw new Error(`Night ${i + 1} is missing its timeline.`);
+    if (!["wearable_export", "synthetic_sample"].includes(n.provenance?.source_type))
+      throw new Error(`Night ${i + 1} isn't marked as watch or sample data.`);
   });
   return d;
 }
+function sourcePill() {
+  if (!nights().length) return `<span class="pill watch">Your watch</span>`;
+  if (isSampleData() || sleepData()?.synthetic) return `<span class="pill sim">Sample data</span>`;
+  const p = nights().at(-1).source?.platform;
+  return `<span class="pill watch">${esc(PLATFORM[p] || "Your watch")}</span>`;
+}
+function clockFn(n) {
+  const base = Date.parse(n.start_utc) + n.utc_offset_minutes * 60000;
+  return (m, hourOnly) => { const d = new Date(base + m * 60000), h = d.getUTCHours(), mm = d.getUTCMinutes();
+    return hourOnly ? `${h % 12 || 12} ${h < 12 ? "AM" : "PM"}` : `${h % 12 || 12}:${pad(mm)} ${h < 12 ? "AM" : "PM"}`; };
+}
+const SEG = {
+  in_bed: { c: "#FFE9A3", l: "In bed, awake" }, asleep: { c: "#8DE4F5", l: "Asleep" },
+  awake: { c: "#FF9F8A", l: "Awake" }, no_data: { c: "url(#nhatch)", l: "No data" },
+};
+const INS_ICON = { sleep_window: "🌙", asleep: "🫧", fell_asleep: "🛏️", wake: "👀", no_long_wake: "🌊", brief_wakes: "〰️", no_data: "❔", other_sleep: "☀️" };
 
-function renderHomeReport() {
-  const box = $("#home-report"), recs = recordings();
-  if (!recs.length) {
-    box.innerHTML = `<p class="small">No overnight recording is loaded yet. SleepWell only shows overnight numbers that were computed from real sensor files, so this stays empty until one is processed.</p>
-      <button class="btn small soft" data-nav="journal" style="margin-top:10px">How to add one</button>`;
-    return;
-  }
-  const r = recs[recs.length - 1], N = r.night;
-  if (N?.available) {
-    const m = N.metrics, clk = clockFn(N);
-    const est = m.estimated_sleep_min ?? (m.settling_time_min == null ? null : m.time_in_bed_min - m.settling_time_min - m.possibly_awake_min);
-    const breaks = N.segments.filter(g => g.kind === "possibly_awake" || g.kind === "out_of_bed");
-    const woke = N.last_settled_end_min ?? N.bed_end_min;
-    const moves = N.heavy_movements.slice(0, 4).map(h => clk(h.start_min));
-    box.innerHTML = `
-      <div class="timeline-wrap">${nightSVG(r, true)}</div>
-      <div class="ln-grid">
-        <div class="stat"><b>${clk(N.bed_start_min)}</b><span>went to bed</span></div>
-        <div class="stat"><b>${clk(woke)}</b><span>woke up (est.)</span></div>
-        <div class="stat"><b>${mins(est)}</b><span>estimated sleep</span></div>
-        <div class="stat"><b>${breaks.length ? `${breaks.length}×` : "None"}</b><span>interrupted sleep</span></div>
-      </div>
-      <div class="stack" style="margin-top:10px;gap:8px">
-        ${breaks.length
-          ? breaks.map(g => `<p class="ln-note notice"><span aria-hidden="true">${g.kind === "out_of_bed" ? "🚶" : "👀"}</span><span>${g.kind === "out_of_bed" ? "You may have got up" : "You may have been awake"} from ${clk(g.start_min)} to ${clk(g.end_min)} (${mins(g.end_min - g.start_min)}), then settled again.</span></p>`).join("")
-          : `<p class="ln-note"><span aria-hidden="true">🌊</span><span>No long wake-ups were detected in the middle of the night.</span></p>`}
-        ${moves.length ? `<p class="ln-note"><span aria-hidden="true">〰️</span><span>Heavier movement detected around ${moves.length > 1 ? moves.slice(0, -1).join(", ") + " and " + moves.at(-1) : moves[0]}.</span></p>` : ""}
-      </div>
-      <p class="small muted" style="margin-top:8px">Example night from research data, estimated from movement. Not a sleep score.</p>
-      <button class="btn small soft" data-nav="journal" style="margin-top:10px">See the full night</button>`;
-    return;
-  }
-  box.innerHTML = `<div class="stats">
-      <div class="stat"><b>${hrs(r.recording_duration_seconds)}</b><span>recording length</span></div>
-      <div class="stat"><b>${fv(r, "movement_episode_count")}</b><span>movement episodes (exploratory)</span></div>
-    </div>
-    <p class="small" style="margin-top:10px">${esc(r.observations[0] || "")}</p>
-    <button class="btn small soft" data-nav="journal" style="margin-top:10px">Open the full report</button>`;
+function emptyState(where) {
+  return `<p class="small">${where === "home" ? "No sleep data yet." : "<b>No sleep data loaded yet.</b>"} SleepWell shows nights from your own Apple Watch or Galaxy Watch, and never invents overnight numbers.</p>`;
 }
 
-function renderResearchPanel(viewing) {
-  const box = $("#research-panel"), recs = recordings();
-  if (!recs.length) {
-    box.innerHTML = `<div class="card"><div class="empty">
-      <p><b>No recording loaded yet.</b> To keep the report honest, SleepWell never invents overnight numbers. Once a real BCG file has been processed, last night's graph and insights appear here.</p>
-      <ol class="small" style="margin:0;padding-left:20px;display:grid;gap:4px">
-        <li>Download one or more nights from the <a href="https://figshare.com/articles/dataset/A_ballistocardiogram_dataset_with_reference_sensor_signals_in_long-term_natural_sleep_environments/26013157" target="_blank" rel="noopener">Beijing Sport University BCG dataset</a>.</li>
-        <li>Run <code>python scripts/bcg_pipeline.py process &lt;files&gt; -o features.json</code>.</li>
-        <li>Load the resulting <code>features.json</code> here.</li>
-      </ol>
-      <label class="btn file-btn small"><input type="file" id="research-file" accept=".json,application/json">Load features.json</label>
-      <p class="small" id="research-err" role="alert"></p>
-    </div></div>`;
-    $("#research-file").onchange = onResearchFile;
+/* ---------- home: last night ---------- */
+function renderHomeReport() {
+  const box = $("#home-report"), all = nights();
+  $("#home-sleep-pill") && ($("#home-sleep-pill").innerHTML = sourcePill());
+  if (!all.length) {
+    box.innerHTML = emptyState("home") + `<button class="btn small soft" data-nav="journal" style="margin-top:10px">How to add yours</button>`;
     return;
   }
-  if (!selectedRec || !recs.find(r => r.id === selectedRec)) selectedRec = recs[recs.length - 1].id;
-  const idx = recs.findIndex(r => r.id === selectedRec), r = recs[idx];
-  if (viewing) {
-    const key = `report:${r.id}:${dayKey()}`;
-    if (award(key, "report")) toast("+1 fish food for reviewing this report");
-  }
-  const origin = S.research ? "Loaded from your file" : "Bundled with the app";
-  const N = r.night?.available ? r.night : null;
-  const picker = recs.length > 1 ? `<div class="row" style="justify-content:space-between">
-      <label class="sr" for="rec-select">Recording</label>
-      <select id="rec-select" style="width:auto;max-width:100%">${recs.map((x, i) => `<option value="${esc(x.id)}" ${x.id === r.id ? "selected" : ""}>${esc(recLabel(x, i))}</option>`).join("")}</select>
-      <span class="small muted">${esc(origin)} · ${recs.length} nights</span></div>` : "";
-  const quality = { good: ["✓ Good", "q-good"], partial: ["Partial", "q-part"], poor: ["Low", "q-poor"] }[r.data_quality_status] || ["–", "q-part"];
-  const method = `<details class="method"><summary>How these numbers were calculated</summary><ul>
-      <li>Source file: ${esc(r.source_file)} (column "${esc(r.signal_column)}"), sampled at ${r.sampling_frequency_hz} Hz. Signal completeness ${fv(r, "data_completeness")}% (${esc(r.data_quality_status)}).</li>
-      ${N ? `<li>Night insights: ${esc(N.method)}. Times shown in ${esc(N.timezone || "recording time")}. Settled = at least ${N.parameters.settle_quiet_min} min of low movement; possibly awake = sustained movement for ${N.parameters.awake_min}+ min; out of bed = the mattress sensor reads empty for ${N.parameters.out_of_bed_min}+ min. Estimated sleep = first settling to the end of the last quiet stretch, minus possibly-awake and out-of-bed time.</li>` : ""}
-      ${r.observations.map(o => `<li>${esc(o)}</li>`).join("")}
-      ${r.features.map(f => `<li><b>${esc(f.feature_name.replace(/_/g, " "))}</b>: ${esc(Array.isArray(f.feature_value) ? f.feature_value.join(" / ") : f.feature_value)} ${esc(f.unit)}. <span class="muted">${esc(f.method)} [${esc(f.quality_status)}]</span></li>`).join("")}
-      ${(r.loading_notes || []).map(n => `<li class="muted">${esc(n)}</li>`).join("")}
-    </ul></details>`;
+  const n = all.at(-1), m = n.metrics, clk = clockFn(n);
+  box.innerHTML = `
+    <div class="timeline-wrap">${glimpseSVG(n, clk)}</div>
+    <div class="ln-grid">
+      <div class="stat"><b>${clk(n.sleep_start_min)}</b><span>fell asleep</span></div>
+      <div class="stat"><b>${clk(n.sleep_end_min)}</b><span>woke up</span></div>
+      <div class="stat"><b>${mins(m.asleep_min)}</b><span>asleep</span></div>
+      <div class="stat"><b>${m.long_wakes ? `${m.long_wakes}×` : "None"}</b><span>wake-ups (5+ min)</span></div>
+    </div>
+    <div class="stack" style="margin-top:10px;gap:8px">
+      ${n.wakes.length
+        ? n.wakes.map(w => `<p class="ln-note notice"><span aria-hidden="true">👀</span><span>You were awake from ${esc(w.at)} to ${esc(w.until)} (${mins(w.end_min - w.start_min)}), then fell back asleep.</span></p>`).join("")
+        : `<p class="ln-note"><span aria-hidden="true">🌊</span><span>No long wake-ups were recorded in the night.</span></p>`}
+    </div>
+    <p class="small muted" style="margin-top:8px">${isSampleData() ? "Sample night (synthetic data) until you load your own." : `${esc(nightLabel(n))}, from ${esc(watchName(n))}.`} Not a sleep score.</p>
+    <button class="btn small soft" data-nav="journal" style="margin-top:10px">See your nights</button>`;
+}
 
-  if (!N) {
-    box.innerHTML = picker + `<div class="card">${legacyBlock(r)}${method}</div>`;
-    $("#rec-select") && ($("#rec-select").onchange = e => { selectedRec = e.target.value; renderResearchPanel(true); });
+/* ---------- journal: one night ---------- */
+function loaderBlock() {
+  return `<details class="card flat more" ${nights().length ? "" : "open"}><summary>${nights().length ? "Load your own sleep data" : "How to add your sleep data"}</summary>
+    <ol class="small" style="margin:0;padding-left:20px;display:grid;gap:6px">
+      <li><b>Export from your phone.</b> Apple Watch: iPhone Health app → your profile picture → <i>Export All Health Data</i> (gives <code>export.zip</code>). Galaxy Watch: Samsung Health → Settings → <i>Download personal data</i> (gives a folder of CSV files).</li>
+      <li><b>Convert it on your computer.</b> <code>python scripts/wearable_pipeline.py process --apple export.zip -o sleep_data.json</code> (or <code>--samsung &lt;folder&gt;</code>). Nothing is uploaded anywhere.</li>
+      <li><b>Load the result here.</b></li>
+    </ol>
+    <label class="btn file-btn small" style="margin-top:10px"><input type="file" id="sleep-file" accept=".json,application/json">Load sleep_data.json</label>
+    <p class="small" id="sleep-err" role="alert"></p>
+  </details>`;
+}
+function renderSleepPanel(viewing) {
+  const box = $("#sleep-panel"), all = nights();
+  $("#journal-sleep-pill") && ($("#journal-sleep-pill").innerHTML = sourcePill());
+  if (!all.length) {
+    box.innerHTML = `<div class="card"><div class="empty">${emptyState("journal")}</div></div>` + loaderBlock();
+    $("#sleep-file").onchange = onSleepFile;
     return;
   }
-  const m = N.metrics, clk = clockFn(N);
-  const est = m.estimated_sleep_min ?? (m.settling_time_min == null ? null : m.time_in_bed_min - m.settling_time_min - m.possibly_awake_min);
-  const moves = N.heavy_movements.map(h => clk(h.start_min));
-  const head = headline(N, clk);
-  const rep = reportedFor(r, idx);
+  if (!selectedNight || !all.find(n => n.id === selectedNight)) selectedNight = all.at(-1).id;
+  const idx = all.findIndex(n => n.id === selectedNight), n = all[idx], m = n.metrics, clk = clockFn(n);
+  if (viewing && award(`report:${n.id}:${dayKey()}`, "report")) toast("+1 fish food for reviewing this night");
+  const picker = all.length > 1 ? `<div class="row" style="justify-content:space-between">
+      <label class="sr" for="night-select">Night</label>
+      <select id="night-select" style="width:auto;max-width:100%">${all.map(x => `<option value="${esc(x.id)}" ${x.id === n.id ? "selected" : ""}>${esc(nightLabel(x))}</option>`).join("")}</select>
+      <span class="small muted">${S.sleep ? "Loaded from your file" : isSampleData() ? "Sample data" : "Bundled with the app"} · ${all.length} nights</span></div>` : "";
+  const quality = { complete: ["✓ Complete", "q-good"], partial: ["Partial", "q-part"], short: ["Short", "q-poor"] }[n.data_quality] || ["–", "q-part"];
+  const head = headline(n, clk), rep = reportedFor(n, idx);
   box.innerHTML = picker + `
     <div class="card split2">
-      <div><p class="lbl">Time in bed</p><p class="big">${mins(m.time_in_bed_min)}</p></div>
-      <div style="text-align:right"><p class="lbl">Signal quality</p><span class="qpill ${quality[1]}">${quality[0]}</span></div>
+      <div><p class="lbl">Asleep</p><p class="big">${mins(m.asleep_min)}</p></div>
+      <div style="text-align:right"><p class="lbl">Watch data</p><span class="qpill ${quality[1]}">${quality[0]}</span></div>
     </div>
     <div class="card glimpse">
       <h3>A glimpse of your night</h3>
-      ${glimpseSVG(N, clk)}
-      <div class="legend" style="margin-top:6px">
-        <span><i style="background:#8DE4F5"></i>Settled</span><span><i style="background:#FF9F8A"></i>Possibly awake</span>${m.out_of_bed_min ? `<span><i style="background:#D9C7FF"></i>Out of bed</span>` : ""}<span><i style="background:#E8734F;width:4px;border-radius:2px"></i>Movement</span>
-      </div>
+      ${glimpseSVG(n, clk)}
+      <div class="legend" style="margin-top:6px">${(n.has_in_bed ? ["in_bed", "asleep", "awake"] : ["asleep", "awake"]).map(k => `<span><i style="background:${SEG[k].c}"></i>${SEG[k].l}</span>`).join("")}${m.no_data_min ? `<span><i style="background:#D5DEE1"></i>No data</span>` : ""}</div>
       <div class="ln-grid" style="margin-top:12px">
-        <div class="stat"><b>${mins(est)}</b><span>estimated sleep</span></div>
-        <div class="stat"><b>${mins(m.settling_time_min)}</b><span>to fall asleep</span></div>
+        <div class="stat"><b>${n.has_in_bed ? mins(m.time_in_bed_min) : mins(m.sleep_window_min)}</b><span>${n.has_in_bed ? "in bed" : "from falling asleep to waking"}</span></div>
+        <div class="stat"><b>${n.has_in_bed ? mins(m.fell_asleep_min) : mins(m.awake_during_sleep_min)}</b><span>${n.has_in_bed ? "to fall asleep" : "awake during the night"}</span></div>
       </div>
-      <p class="small" style="margin-top:10px"><b>Movement detected</b> ${moves.length ? `around ${moves.length > 1 ? moves.slice(0, -1).join(", ") + " and " + moves.at(-1) : moves[0]}` : "only in small amounts"}.</p>
     </div>
     <div class="card headline ${head.tone}"><p>${esc(head.text)}</p>${head.sub ? `<p class="small" style="margin-top:8px;font-weight:600">${esc(head.sub)}</p>` : ""}</div>
     <div class="pair">
-      <div class="card"><span class="ptag sensor">From the sensor</span><p class="small">${esc(head.short)}</p></div>
+      <div class="card"><span class="ptag sensor">From the watch</span><p class="small">${esc(head.short)}</p></div>
       <div class="card"><span class="ptag you">${rep.sim ? "Reported (demo)" : "You reported"}</span>${rep.html}</div>
     </div>
-    <p class="small muted">Example night from research data, written as if it were your night. The person who slept is an anonymous study participant${rep.sim ? `, not ${esc(rep.name)}` : ""}.</p>
-    <details class="card flat more"><summary>See the detailed graph and every observation</summary>${insightsBlock(r)}${method}${recs.length >= 2 ? nightsTable(recs) : ""}</details>`;
-  $("#rec-select") && ($("#rec-select").onchange = e => { selectedRec = e.target.value; renderResearchPanel(true); });
+    ${isSampleData() ? `<p class="small muted">Sample night: synthetic data generated for the demo${rep.sim ? `, not ${esc(rep.name)}'s real sleep` : ""}. Load your own file below.</p>` : ""}
+    <details class="card flat more"><summary>See the full night and every observation</summary>${insightsBlock(n, clk)}${methodBlock(n)}</details>
+    ${loaderBlock()}`;
+  $("#night-select") && ($("#night-select").onchange = e => { selectedNight = e.target.value; renderSleepPanel(true); });
+  $("#sleep-file").onchange = onSleepFile;
   $$("[data-ins]", box).forEach(el => {
     const on = () => highlight(el.dataset.s, el.dataset.e, true), off = () => highlight(0, 0, false);
     el.addEventListener("mouseenter", on); el.addEventListener("mouseleave", off);
@@ -140,204 +132,171 @@ function renderResearchPanel(viewing) {
   });
 }
 
-/* The one sentence that sums the night up. Descriptive only: "may have", never a diagnosis. */
-function headline(N, clk) {
-  const awake = N.segments.filter(g => g.kind === "possibly_awake");
-  const oob = N.segments.filter(g => g.kind === "out_of_bed");
-  const m = N.metrics, morning = N.heavy_movements.some(h => h.phase === "near_morning");
-  const span = g => `${clk(g.start_min)} to ${clk(g.end_min)}`;
-  if (awake.length || oob.length) {
-    const all = [...awake, ...oob].sort((a, b) => (b.end_min - b.start_min) - (a.end_min - a.start_min));
-    const g = all[0], len = g.end_min - g.start_min;
-    const text = all.length === 1
-      ? `You seem to have ${g.kind === "out_of_bed" ? "got up" : "woken up"} in the middle of the night, from ${span(g)}, and it took about ${mins(len)} before you settled back to sleep.`
-      : `Your sleep looks interrupted: you seem to have been awake ${all.length} times in the middle of the night. The longest was from ${span(g)} (${mins(len)}) before you settled again.`;
+/* The one sentence that sums the night up. Descriptive only, never a verdict. */
+function headline(n, clk) {
+  const m = n.metrics, w = n.wakes;
+  if (w.length) {
+    const g = [...w].sort((a, b) => (b.end_min - b.start_min) - (a.end_min - a.start_min))[0], len = g.end_min - g.start_min;
+    const text = w.length === 1
+      ? `You woke up in the middle of the night, from ${g.at} to ${g.until}, and it was about ${mins(len)} before you fell back asleep.`
+      : `Your sleep was interrupted ${w.length} times in the night. The longest wake-up was from ${g.at} to ${g.until} (${mins(len)}).`;
     return { tone: "warn", text, sub: "Waking in the night now and then is common. If it keeps happening and leaves you tired, it's worth talking to a doctor.",
-             short: `Awake around ${clk(g.start_min)}${morning ? ", more movement near the end" : ""}` };
+             short: `Awake around ${g.at}${w.length > 1 ? `, ${w.length} wake-ups in all` : ""}` };
   }
-  if ((m.settling_time_min ?? 0) >= 30)
-    return { tone: "", text: `It took about ${mins(m.settling_time_min)} to settle after getting into bed, but once you did, the night stayed fairly calm.`, short: "Slow to settle, then calm" };
-  if (morning)
-    return { tone: "", text: "Movement-related activity was more concentrated toward the end of the night, before you got up.", short: "More movement near the end" };
-  return { tone: "", text: "A calm night: after you settled, no long wake-ups were detected.", short: "Calm, no long wake-ups" };
+  if ((m.fell_asleep_min ?? 0) >= 30)
+    return { tone: "", text: `It took about ${mins(m.fell_asleep_min)} to fall asleep after getting into bed, but once you did, the night stayed fairly calm.`, short: "Slow to fall asleep, then calm" };
+  if (n.data_quality !== "complete")
+    return { tone: "", text: "The watch only recorded part of this night, so there's less to go on than usual.", short: "Partly recorded" };
+  return { tone: "", text: `A calm night: you fell asleep around ${clk(n.sleep_start_min)} and no long wake-ups were recorded.`, short: "Calm, no long wake-ups" };
 }
 
-/* What the person reported for the morning after this night. */
-function reportedFor(r, idx) {
+/* What the person reported the morning after this night. */
+function reportedFor(n, idx) {
   const persona = S.prefs.persona !== "none" ? PERSONAS[S.prefs.persona] : null;
   if (persona) {
     const e = persona.entries[idx % persona.entries.length], mo = moodOf(e);
     return { sim: true, name: persona.name, html: `<p class="small">${mo.emo} ${esc(mo.label)}${e.tags.length ? " · " + e.tags.slice(0, 2).map(t => esc(TAG[t].label)).join(" · ") : ""}</p>` };
   }
-  const e = todayEntry() || [...S.checkins].sort((a, b) => a.date < b.date ? 1 : -1)[0];
-  if (!e) return { sim: false, html: `<p class="small muted">No check-in yet.</p><button class="btn small soft" data-nav="home" style="margin-top:6px">Check in</button>` };
+  const e = S.checkins.find(c => c.date === n.wake_date);
+  if (!e) return { sim: false, html: `<p class="small muted">No check-in for ${esc(fmtDay(n.wake_date))}.</p>${n.wake_date === dayKey() ? `<button class="btn small soft" data-nav="home" style="margin-top:6px">Check in</button>` : ""}` };
   const mo = moodOf(e);
-  return { sim: false, html: `<p class="small">${mo.emo} ${esc(mo.label)}${e.context_tags.length ? " · " + e.context_tags.slice(0, 2).map(t => esc(TAG[t].label)).join(" · ") : ""}</p>${e.date !== dayKey() ? `<p class="small muted">${esc(fmtDay(e.date))}</p>` : ""}` };
+  return { sim: false, html: `<p class="small">${mo.emo} ${esc(mo.label)}${e.context_tags.length ? " · " + e.context_tags.slice(0, 2).map(t => esc(TAG[t].label)).join(" · ") : ""}</p>` };
 }
 
-/* Simple rounded bar of the night, like a progress track, with movement ticks. */
-function glimpseSVG(N, clk) {
-  const n = N.movement_smoothed.length, W = 360, x0 = 8, x1 = W - 8, y = 22, h = 22, x = m => x0 + (m / n) * (x1 - x0);
-  const col = { settling: "#FFE9A3", settled: "#8DE4F5", restless: "#B5ECF7", possibly_awake: "#FF9F8A", out_of_bed: "#D9C7FF", missing: "#E3ECEE" };
-  let s = `<svg viewBox="0 0 ${W} 74" role="img" aria-label="Bar showing the night from going to bed at ${clk(N.bed_start_min)} to getting up at ${clk(N.bed_end_min)}, with possibly-awake periods and movement">
-    <defs><clipPath id="gclip"><rect x="${x(N.bed_start_min)}" y="${y}" width="${x(N.bed_end_min) - x(N.bed_start_min)}" height="${h}" rx="${h / 2}"/></clipPath></defs>
+/* Rounded bar of the night with wake-ups marked. */
+function glimpseSVG(n, clk) {
+  const W = 360, x0 = 8, x1 = W - 8, y = 22, h = 22, N = n.window_minutes, x = m => x0 + (m / N) * (x1 - x0);
+  const col = { in_bed: "#FFE9A3", asleep: "#8DE4F5", awake: "#FF9F8A", no_data: "#D5DEE1" };
+  let s = `<svg viewBox="0 0 ${W} 74" role="img" aria-label="Bar showing the night from ${clk(n.bed_start_min)} to ${clk(n.bed_end_min)}, with time asleep and awake">
+    <defs><clipPath id="gclip-${esc(n.id).replace(/\W/g, "")}"><rect x="${x(n.bed_start_min)}" y="${y}" width="${x(n.bed_end_min) - x(n.bed_start_min)}" height="${h}" rx="${h / 2}"/></clipPath></defs>
     <rect x="${x0}" y="${y}" width="${x1 - x0}" height="${h}" rx="${h / 2}" fill="#EEF6F7"/>
-    <g clip-path="url(#gclip)">`;
-  N.segments.forEach(g => { if (col[g.kind]) s += `<rect x="${x(g.start_min)}" y="${y}" width="${x(g.end_min) - x(g.start_min) + .5}" height="${h}" fill="${col[g.kind]}"/>`; });
-  N.heavy_movements.forEach(hm => { const cx = x((hm.start_min + hm.end_min) / 2); s += `<rect x="${cx - 2.5}" y="${y + 3}" width="5" height="${h - 6}" rx="2.5" fill="#E8734F"/>`; });
+    <g clip-path="url(#gclip-${esc(n.id).replace(/\W/g, "")})">`;
+  n.segments.forEach(g => { if (col[g.kind]) s += `<rect x="${x(g.start_min)}" y="${y}" width="${x(g.end_min) - x(g.start_min) + .5}" height="${h}" fill="${col[g.kind]}"/>`; });
   s += `</g>`;
-  // label the longest breaks first, skipping any that would overlap a label already placed
   const placed = [];
-  N.segments.filter(g => (g.kind === "possibly_awake" || g.kind === "out_of_bed") && g.end_min - g.start_min >= 8)
-    .sort((a, b) => (b.end_min - b.start_min) - (a.end_min - a.start_min)).forEach(g => {
-      const cx = Math.min(W - 44, Math.max(44, (x(g.start_min) + x(g.end_min)) / 2));
-      if (placed.some(px => Math.abs(px - cx) < 84)) return;
-      placed.push(cx);
-      s += `<text x="${cx}" y="${y - 7}" font-size="10" font-weight="800" text-anchor="middle" fill="${g.kind === "out_of_bed" ? "#6B4FB8" : "#B4462F"}">${g.kind === "out_of_bed" ? "Up" : "Awake"} ${clk(g.start_min)}</text>`;
-    });
-  s += `<text x="${x(N.bed_start_min)}" y="${y + h + 18}" font-size="11.5" font-weight="800" fill="#244653">${clk(N.bed_start_min)}</text>
-        <text x="${x(N.bed_end_min)}" y="${y + h + 18}" font-size="11.5" font-weight="800" text-anchor="end" fill="#244653">${clk(N.bed_end_min)}</text>`;
+  [...n.wakes].sort((a, b) => (b.end_min - b.start_min) - (a.end_min - a.start_min)).forEach(w => {
+    const cx = Math.min(W - 44, Math.max(44, (x(w.start_min) + x(w.end_min)) / 2));
+    if (placed.some(px => Math.abs(px - cx) < 84)) return;
+    placed.push(cx);
+    s += `<text x="${cx}" y="${y - 7}" font-size="10" font-weight="800" text-anchor="middle" fill="#B4462F">Awake ${esc(w.at)}</text>`;
+  });
+  s += `<text x="${x(n.bed_start_min)}" y="${y + h + 18}" font-size="11.5" font-weight="800" fill="#244653">${clk(n.bed_start_min)}</text>
+        <text x="${x(n.bed_end_min)}" y="${y + h + 18}" font-size="11.5" font-weight="800" text-anchor="end" fill="#244653">${clk(n.bed_end_min)}</text>`;
   return s + `</svg>`;
 }
 
-/* ---------- sleep insights (night structure) ---------- */
-const mins = m => m == null ? "–" : m < 60 ? `${m} min` : `${Math.floor(m / 60)}h ${pad(m % 60)}m`;
-const INS_ICON = { time_in_bed: "🛏️", settling: "🌙", heavy_settling: "〰️", settled: "🫧", possibly_awake: "👀", out_of_bed: "🚶", no_disruption: "🌊", heavy_night: "〰️", heavy_morning: "🌅" };
-const SEG = {
-  not_in_bed: { c: "#EEF3F4", l: "Not in bed" }, settling: { c: "#FFE16A", l: "Settling in" },
-  settled: { c: "#42DCC3", l: "Settled (low movement)" }, restless: { c: "#BDF5DF", l: "Some movement" },
-  possibly_awake: { c: "#FF9F8A", l: "Possibly awake" }, out_of_bed: { c: "#D9C7FF", l: "Out of bed" },
-  missing: { c: "url(#nhatch)", l: "Missing data" },
-};
-function clockFn(N) {
-  if (!N.start_local) return m => `${Math.floor(m / 60)}h${m % 60 ? pad(m % 60) : ""}`;
-  const base = new Date(N.start_local).getTime() + N.utc_offset_minutes * 60000;
-  return (m, hourOnly) => { const d = new Date(base + m * 60000), h = d.getUTCHours(), mm = d.getUTCMinutes();
-    return hourOnly ? `${h % 12 || 12} ${h < 12 ? "AM" : "PM"}` : `${h % 12 || 12}:${pad(mm)} ${h < 12 ? "AM" : "PM"}`; };
-}
-function insightsBlock(r) {
-  const N = r.night, m = N.metrics;
-  const notice = N.insights.filter(i => i.tone === "notice").length;
-  return `
-    <div class="stats">
-      <div class="stat"><b>${mins(m.time_in_bed_min)}</b><span>time in bed</span></div>
-      <div class="stat"><b>${mins(m.settling_time_min)}</b><span>to settle</span></div>
-      <div class="stat"><b>${mins(m.settled_time_min)}</b><span>settled, low movement</span></div>
-      <div class="stat"><b>${m.possibly_awake_periods + (m.out_of_bed_min ? 1 : 0) ? mins(m.possibly_awake_min + m.out_of_bed_min) : "None"}</b><span>possibly awake or up</span></div>
-    </div>
-    <h3 style="margin:18px 0 4px">Your night</h3>
-    <div class="timeline-wrap">${nightSVG(r)}</div>
-    <div class="legend" style="margin-top:8px">${["settling", "settled", "restless", "possibly_awake", "out_of_bed"].map(k => `<span><i style="background:${SEG[k].c}"></i>${SEG[k].l}</span>`).join("")}<span><i style="background:#E0533D;border-radius:50%"></i>Heavier movement</span></div>
-    <h3 style="margin:18px 0 8px">What we noticed <span class="pill computed">Computed</span></h3>
-    <ul class="ins-list">${N.insights.map(i => `<li class="ins ${i.tone}" tabindex="${i.start_min != null ? 0 : -1}" ${i.start_min != null ? `data-ins data-s="${i.start_min}" data-e="${i.end_min}"` : ""}><span class="ins-ic" aria-hidden="true">${INS_ICON[i.kind] || "•"}</span><span>${esc(i.text)}</span></li>`).join("")}</ul>
-    <p class="small muted" style="margin-top:6px">${N.insights.some(i => i.start_min != null) ? "Hover or tap an insight to see it on the graph. " : ""}${notice ? "Restless stretches happen to everyone now and then. If disrupted nights keep happening and affect your days, it's worth talking to a doctor." : ""}</p>
-    <div class="notice" style="margin-top:14px;border-color:var(--line-strong)"><span aria-hidden="true">🌊</span><p class="small"><b>How to read this.</b> ${N.caveats.map(esc).join(" ")}</p></div>`;
-}
-function legacyBlock(r) {
-  return `<div class="stats">
-      <div class="stat"><b>${hrs(r.recording_duration_seconds)}</b><span>recording length</span></div>
-      <div class="stat"><b>${fv(r, "data_completeness")}%</b><span>signal completeness · ${esc(r.data_quality_status)}</span></div>
-      <div class="stat"><b>${fv(r, "movement_episode_count")}</b><span>movement episodes · ${fv(r, "movement_episodes_per_hour")}/h</span></div>
-      <div class="stat"><b>${Math.round(fv(r, "longest_stable_period"))} min</b><span>longest stable stretch</span></div>
-    </div>
-    <h3 style="margin:18px 0 8px">Overnight timeline</h3>
-    <div class="timeline-wrap">${timelineSVG(r)}</div>
-    <p class="small muted" style="margin-top:6px">This file was processed before sleep insights existed. Re-run the pipeline to see them.</p>
-    <h3 style="margin:18px 0 8px">What we observed <span class="pill computed">Computed</span></h3>
-    <div class="stack">${r.observations.map(o => `<div class="obs"><span aria-hidden="true">🔎</span><p>${esc(o)}</p></div>`).join("")}</div>
-    <div class="notice" style="margin-top:14px;border-color:var(--line-strong)"><span aria-hidden="true">🌊</span><p><b>Keep in mind.</b> ${r.limitations.map(esc).join(" ")}</p></div>`;
-}
+/* Detailed timeline: a strip per state, so asleep and awake read at a glance. */
 let nightGeom = null;
-function nightSVG(r, compact = false) {
-  const N = r.night, sm = N.movement_smoothed, n = sm.length, clk = clockFn(N);
-  const W = 400, L = compact ? 8 : 36, R = 8, plotW = W - L - R, x = m => L + (m / n) * plotW;
-  const top = compact ? 26 : 30, stripH = compact ? 12 : 16, cTop = top + stripH + (compact ? 8 : 12), cH = compact ? 64 : 110, cBot = cTop + cH;
-  const sfx = compact ? "c" : "";
-  const vmax = Math.max(0.3, Math.ceil(Math.max(...sm) * 10) / 10), y = v => cBot - (v / vmax) * cH;
-  if (!compact) nightGeom = { x, top, bot: cBot };
-  let s = `<svg viewBox="0 0 ${W} ${cBot + 26}" role="img" aria-label="Graph of the night: time in bed, settled periods, possibly-awake periods and movement intensity over time">
-    <defs><pattern id="nhatch${sfx}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#EEF3F4"/><rect width="3" height="6" fill="#B9C9CE"/></pattern>
-    <linearGradient id="mvfill${sfx}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#FF9F8A" stop-opacity=".75"/><stop offset="1" stop-color="#FF9F8A" stop-opacity=".12"/></linearGradient></defs>
-    <rect x="${L}" y="${cTop}" width="${plotW}" height="${cH}" fill="#F4FCFD" rx="6"/>`;
-  // shaded possibly-awake / out-of-bed bands across the chart
-  N.segments.filter(g => g.kind === "possibly_awake" || g.kind === "out_of_bed").forEach(g => {
-    s += `<rect x="${x(g.start_min)}" y="${top - 4}" width="${Math.max(2, x(g.end_min) - x(g.start_min))}" height="${cBot - top + 4}" fill="${g.kind === "out_of_bed" ? "#D9C7FF" : "#FF9F8A"}" opacity=".22" rx="4"/>`;
+function nightSVG(n, clk) {
+  const W = 400, L = 70, R = 8, N = n.window_minutes, x = m => L + (m / N) * (W - L - R);
+  const rows = (n.has_in_bed ? ["in_bed"] : []).concat(["asleep", "awake"], n.metrics.no_data_min ? ["no_data"] : []);
+  const top = 26, rowH = 20, gap = 6, bot = top + rows.length * (rowH + gap) - gap;
+  nightGeom = { x, top, bot };
+  let s = `<svg viewBox="0 0 ${W} ${bot + 26}" role="img" aria-label="Timeline of the night showing when you were in bed, asleep and awake">
+    <defs><pattern id="nhatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#EEF3F4"/><rect width="3" height="6" fill="#B9C9CE"/></pattern></defs>`;
+  rows.forEach((k, i) => {
+    const ry = top + i * (rowH + gap);
+    s += `<text x="${L - 6}" y="${ry + 14}" font-size="10" text-anchor="end" fill="#557682">${k === "in_bed" ? "In bed" : k === "no_data" ? "No data" : SEG[k].l}</text>
+      <rect x="${L}" y="${ry}" width="${W - L - R}" height="${rowH}" fill="#F4FCFD" rx="5"/>`;
+    n.segments.filter(g => g.kind === k).forEach(g => {
+      s += `<rect x="${x(g.start_min)}" y="${ry}" width="${Math.max(1.5, x(g.end_min) - x(g.start_min))}" height="${rowH}" rx="3" fill="${SEG[k].c}"><title>${esc(SEG[k].l)}: ${clk(g.start_min)}–${clk(g.end_min)}</title></rect>`;
+    });
   });
-  if (!compact) s += `<rect id="ins-hl" x="0" y="${top - 6}" width="0" height="${cBot - top + 10}" fill="none" stroke="#1C7895" stroke-width="2.5" stroke-dasharray="5 3" rx="5" opacity="0"/>`;
-  // phase strip
-  N.segments.forEach(g => { s += `<rect x="${x(g.start_min)}" y="${top}" width="${Math.max(1, x(g.end_min) - x(g.start_min)) + .4}" height="${stripH}" fill="${SEG[g.kind].c.replace("nhatch", "nhatch" + sfx)}"><title>${esc(SEG[g.kind].l)}: ${clk(g.start_min)}–${clk(g.end_min)}</title></rect>`; });
-  if (!compact) s += `<text x="${L - 5}" y="${top + 12}" font-size="9" text-anchor="end" fill="#557682">phase</text>`;
-  // grid + y labels
-  [0, vmax / 2, vmax].forEach((v, i) => { s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#DCEFF2"/>`; });
-  if (!compact) s += `<text x="${L - 5}" y="${cTop + 10}" font-size="9" text-anchor="end" fill="#557682">more</text><text x="${L - 5}" y="${cBot - 2}" font-size="9" text-anchor="end" fill="#557682">calm</text>`;
-  // movement area
-  let d = `M${x(0)},${cBot}`; sm.forEach((v, i) => { d += ` L${x(i + .5).toFixed(1)},${y(v).toFixed(1)}`; }); d += ` L${x(n)},${cBot} Z`;
-  s += `<path d="${d}" fill="url(#mvfill${sfx})"/>`;
-  let ln = ""; sm.forEach((v, i) => { ln += `${i ? "L" : "M"}${x(i + .5).toFixed(1)},${y(v).toFixed(1)} `; });
-  s += `<path d="${ln}" fill="none" stroke="#E0533D" stroke-width="1.6" stroke-linejoin="round"/>`;
-  // heavy movement markers
-  N.heavy_movements.forEach(h => { const cx = x((h.start_min + h.end_min) / 2); s += `<circle cx="${cx}" cy="${cTop - 5}" r="3.5" fill="#E0533D" stroke="#FFFFFF" stroke-width="1.5"><title>Heavier movement around ${clk(h.start_min)}</title></circle>`; });
-  // labels for awake / out of bed
-  N.segments.filter(g => (g.kind === "possibly_awake" || g.kind === "out_of_bed") && g.end_min - g.start_min >= 8).forEach(g => {
-    s += `<text x="${(x(g.start_min) + x(g.end_min)) / 2}" y="${top - 10}" font-size="10" font-weight="700" text-anchor="middle" fill="${g.kind === "out_of_bed" ? "#6B4FB8" : "#B4462F"}">${g.kind === "out_of_bed" ? "Out" : "Awake?"}</text>`;
+  s += `<rect id="ins-hl" x="0" y="${top - 6}" width="0" height="${bot - top + 12}" fill="none" stroke="#1C7895" stroke-width="2.5" stroke-dasharray="5 3" rx="5" opacity="0"/>`;
+  [[n.sleep_start_min, "Asleep"], [n.sleep_end_min, "Woke"]].forEach(([m, lab], i) => {
+    s += `<line x1="${x(m)}" x2="${x(m)}" y1="${top - 4}" y2="${bot}" stroke="#244653" stroke-width="1.2" stroke-dasharray="3 3"/>
+      <text x="${x(m) + (i ? -4 : 4)}" y="${top - 10}" font-size="10" font-weight="700" text-anchor="${i ? "end" : "start"}" fill="#244653">${lab} ${clk(m)}</text>`;
   });
-  // bed start / end
-  [[N.bed_start_min, "In bed"], [N.bed_end_min, "Up"]].forEach(([m, lab], i) => {
-    s += `<line x1="${x(m)}" x2="${x(m)}" y1="${top}" y2="${cBot}" stroke="#244653" stroke-width="1.2" stroke-dasharray="3 3"/>`;
-    s += `<text x="${x(m) + (i ? -4 : 4)}" y="${top - 10}" font-size="10" font-weight="700" text-anchor="${i ? "end" : "start"}" fill="#244653">${lab} ${clk(m)}</text>`;
+  const first = (60 - new Date(Date.parse(n.start_utc) + n.utc_offset_minutes * 60000).getUTCMinutes()) % 60;
+  const ticks = []; for (let m = first; m <= N; m += 60) ticks.push(m);
+  const step = ticks.length > 8 ? 2 : 1;
+  ticks.forEach((m, i) => {
+    s += `<line x1="${x(m)}" x2="${x(m)}" y1="${bot}" y2="${bot + (i % step ? 3 : 4)}" stroke="#557682"/>`;
+    if (!(i % step)) s += `<text x="${x(m)}" y="${bot + 16}" font-size="10" text-anchor="middle" fill="#557682">${clk(m, true)}</text>`;
   });
-  // x axis: hourly ticks
-  const hourly = []; if (N.start_local) { const off = (60 - clockOffsetMin(N)) % 60; for (let m = off; m <= n; m += 60) hourly.push(m); } else for (let m = 0; m <= n; m += 60) hourly.push(m);
-  const stepH = hourly.length > 8 ? 2 : 1;
-  hourly.forEach((m, hi) => { if (hi % stepH) { s += `<line x1="${x(m)}" x2="${x(m)}" y1="${cBot}" y2="${cBot + 3}" stroke="#557682"/>`; return; } s += `<line x1="${x(m)}" x2="${x(m)}" y1="${cBot}" y2="${cBot + 4}" stroke="#557682"/><text x="${x(m)}" y="${cBot + 16}" font-size="10" text-anchor="${x(m) < L + 16 ? "start" : x(m) > W - R - 16 ? "end" : "middle"}" fill="#557682">${clk(m, true)}</text>`; });
   return s + `</svg>`;
 }
-function clockOffsetMin(N) { const d = new Date(new Date(N.start_local).getTime() + N.utc_offset_minutes * 60000); return d.getUTCMinutes(); }
 function highlight(a, b, on) {
   const r = $("#ins-hl"); if (!r || !nightGeom) return;
   if (!on) { r.setAttribute("opacity", 0); return; }
   const x1 = nightGeom.x(+a), x2 = nightGeom.x(+b);
   r.setAttribute("x", x1 - 3); r.setAttribute("width", Math.max(6, x2 - x1 + 6)); r.setAttribute("opacity", 1);
 }
+function insightsBlock(n, clk) {
+  const m = n.metrics;
+  return `
+    <div class="stats">
+      <div class="stat"><b>${mins(m.asleep_min)}</b><span>asleep</span></div>
+      <div class="stat"><b>${n.has_in_bed ? mins(m.time_in_bed_min) : "–"}</b><span>in bed${n.has_in_bed ? "" : " (not recorded)"}</span></div>
+      <div class="stat"><b>${mins(m.awake_during_sleep_min)}</b><span>awake during the night</span></div>
+      <div class="stat"><b>${m.long_wakes}</b><span>wake-ups of 5+ min · ${m.brief_wakes} brief</span></div>
+    </div>
+    <h3 style="margin:18px 0 4px">Your night</h3>
+    <div class="timeline-wrap">${nightSVG(n, clk)}</div>
+    <h3 style="margin:18px 0 8px">What we noticed <span class="pill computed">Computed</span></h3>
+    <ul class="ins-list">${n.insights.map(i => `<li class="ins ${i.tone}" tabindex="${i.start_min != null ? 0 : -1}" ${i.start_min != null ? `data-ins data-s="${i.start_min}" data-e="${i.end_min}"` : ""}><span class="ins-ic" aria-hidden="true">${INS_ICON[i.kind] || "•"}</span><span>${esc(i.text)}</span></li>`).join("")}</ul>
+    <p class="small muted" style="margin-top:6px">Hover or tap an insight to see it on the timeline.${m.long_wakes ? " Waking up now and then is normal. If disrupted nights keep happening and affect your days, it's worth talking to a doctor." : ""}</p>
+    <div class="notice" style="margin-top:14px;border-color:var(--line-strong)"><span aria-hidden="true">🌊</span><p class="small"><b>How to read this.</b> ${n.caveats.map(esc).join(" ")}</p></div>`;
+}
+function methodBlock(n) {
+  const d = sleepData(), p = d.parameters || {};
+  return `<details class="method" style="margin-top:12px"><summary>Where these numbers come from</summary><ul>
+    <li>Source: ${esc(n.source?.name || "watch")}${n.source?.devices?.length ? ` (${esc(n.source.devices.join(", "))})` : ""}${n.source?.in_bed_from?.length ? `; time in bed from ${esc(n.source.in_bed_from.join(", "))}` : ""}.</li>
+    <li>Your watch's sleep stages (light/core, deep, REM) are combined into "asleep". Wake-ups of ${p.long_wake_min ?? 5}+ minutes are listed; shorter ones are counted as brief.</li>
+    <li>Gaps inside the night with no watch data are shown as "No data" and not counted as sleep.</li>
+    ${(d.sources || []).flatMap(s => s.notes).map(x => `<li class="muted">${esc(x)}</li>`).join("")}
+    <li class="muted">Converted with scripts/wearable_pipeline.py (schema ${esc(d.schema_version)}) using the open-source parse-apple-health-data and samsung-health-sdk libraries.</li>
+  </ul></details>`;
+}
 
-function timelineSVG(r) {
-  const tl = r.timeline, n = tl.movement_fraction.length, W = 1000, top = 14, H = 92, x0 = 40;
-  const sx = (W - x0 - 10) / n, maxv = Math.max(.1, Math.ceil(Math.max(...tl.movement_fraction) * 10) / 10);
-  const y = v => top + H - (v / maxv) * H;
-  let s = `<svg class="legacy" viewBox="0 0 ${W} 170" role="img" aria-label="Overnight timeline of movement-related activity, stable signal, low signal and missing data">
-    <defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#EEF3F4"/><rect width="3" height="6" fill="#B9C9CE"/></pattern></defs>
-    <rect x="${x0}" y="${top}" width="${W - x0 - 10}" height="${H}" fill="#F4FCFD" rx="6"/>`;
-  [0, maxv / 2, maxv].forEach(v => { s += `<line x1="${x0}" x2="${W - 10}" y1="${y(v)}" y2="${y(v)}" stroke="#DCEFF2"/><text x="${x0 - 6}" y="${y(v) + 4}" font-size="11" text-anchor="end" fill="#557682">${Math.round(v * 100)}%</text>`; });
-  tl.gap_fraction.forEach((g, i) => { if (g > .5) s += `<rect x="${x0 + i * sx}" y="${top}" width="${sx + .5}" height="${H}" fill="url(#hatch)"/>`; });
-  tl.movement_fraction.forEach((v, i) => { if (v > 0) s += `<rect x="${x0 + i * sx}" y="${y(v)}" width="${Math.max(1, sx - .4)}" height="${top + H - y(v)}" fill="#FF9F8A"/>`; });
-  const binSec = tl.bin_seconds, rowY = top + H + 8;
-  s += `<rect x="${x0}" y="${rowY}" width="${W - x0 - 10}" height="10" fill="#F4FCFD" rx="3"/>`;
-  (r.stable_periods || []).forEach(p => { s += `<rect x="${x0 + p.start_s / binSec * sx}" y="${rowY}" width="${Math.max(2, (p.end_s - p.start_s) / binSec * sx)}" height="10" rx="3" fill="#42DCC3"/>`; });
-  tl.low_signal_fraction.forEach((v, i) => { if (v > .5) s += `<rect x="${x0 + i * sx}" y="${rowY + 13}" width="${sx + .5}" height="6" fill="#D9C7FF"/>`; });
-  const totalH = n * binSec / 3600;
-  for (let h = 0; h <= Math.floor(totalH); h++) {
-    const x = x0 + h * 3600 / binSec * sx;
-    let lab = `${h}h`;
-    if (r.start_timestamp) { const d = new Date(new Date(r.start_timestamp).getTime() + h * 3600e3); lab = d.toLocaleTimeString(undefined, { hour: "numeric" }); }
-    s += `<line x1="${x}" x2="${x}" y1="${top + H}" y2="${top + H + 4}" stroke="#557682"/><text x="${x}" y="160" font-size="11" text-anchor="middle" fill="#557682">${esc(lab)}</text>`;
+/* ---------- journal: across nights ---------- */
+function renderTrends() {
+  const box = $("#trend-card"); if (!box) return;
+  const all = nights(), sum = sleepData()?.summary;
+  if (all.length < 2) { box.hidden = true; return; }
+  box.hidden = false;
+  const recent = all.slice(-14);
+  box.innerHTML = `<div class="card-head"><h2>Across nights</h2>${sourcePill()}</div>
+    <p class="small muted" style="margin-bottom:8px">When you were asleep each night. Taller isn't better; this is just a picture of your rhythm.</p>
+    <div class="timeline-wrap">${windowsSVG(recent)}</div>
+    <div class="legend" style="margin-top:6px"><span><i style="background:#8DE4F5"></i>Asleep</span><span><i style="background:#FFE9A3"></i>In bed</span><span><i style="background:#E0533D;border-radius:50%"></i>Wake-up (5+ min)</span></div>
+    ${sum?.available ? `<h3 style="margin:16px 0 8px">What stands out <span class="pill computed">Computed</span></h3><ul class="ins-list">${sum.insights.map(t => `<li class="ins"><span class="ins-ic" aria-hidden="true">🔎</span><span>${esc(t)}</span></li>`).join("")}</ul>` : `<p class="small muted" style="margin-top:10px">A few more nights are needed before SleepWell describes patterns.</p>`}
+    <details class="method" style="margin-top:12px"><summary>See the numbers</summary>${nightsTable(recent)}</details>
+    <p class="small muted" style="margin-top:8px">These describe what the watch recorded. They don't explain why a night looked different.</p>`;
+}
+function windowsSVG(list) {
+  const lo = Math.floor((Math.min(...list.map(n => n.since_noon.bed)) - 30) / 60) * 60;
+  const hi = Math.ceil((Math.max(...list.map(n => n.since_noon.up)) + 30) / 60) * 60;
+  const W = 400, L = 44, R = 6, top = 18, H = 190, colW = (W - L - R) / list.length, bw = Math.min(18, colW * .55);
+  const y = v => top + ((v - lo) / (hi - lo)) * H, hourLab = v => { const h = (12 + v / 60) % 24; return `${h % 12 || 12} ${h < 12 ? "AM" : "PM"}`; };
+  let s = `<svg viewBox="0 0 ${W} ${top + H + 30}" role="img" aria-label="Chart of when you fell asleep and woke up on each of the last ${list.length} nights">`;
+  for (let v = lo; v <= hi; v += 60) {
+    s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#DCEFF2"/>`;
+    if (((v - lo) / 60) % 2 === 0) s += `<text x="${L - 6}" y="${y(v) + 3.5}" font-size="9.5" text-anchor="end" fill="#557682">${hourLab(v)}</text>`;
   }
+  list.forEach((n, i) => {
+    const cx = L + colW * (i + .5), sn = n.since_noon, clk = clockFn(n);
+    if (n.has_in_bed) s += `<rect x="${cx - bw / 2 - 2}" y="${y(sn.bed)}" width="${bw + 4}" height="${Math.max(2, y(sn.up) - y(sn.bed))}" rx="${(bw + 4) / 2}" fill="#FFE9A3"/>`;
+    s += `<rect x="${cx - bw / 2}" y="${y(sn.asleep)}" width="${bw}" height="${Math.max(2, y(sn.woke) - y(sn.asleep))}" rx="${bw / 2}" fill="#8DE4F5"><title>${esc(nightLabel(n))}: asleep ${clk(n.sleep_start_min)} to ${clk(n.sleep_end_min)} (${mins(n.metrics.asleep_min)})</title></rect>`;
+    n.wakes.forEach(w => { const v = sn.asleep + (w.start_min - n.sleep_start_min); s += `<circle cx="${cx}" cy="${y(v)}" r="3.2" fill="#E0533D" stroke="#FFFFFF" stroke-width="1.2"><title>Awake ${esc(w.at)}–${esc(w.until)}</title></circle>`; });
+    const d = new Date(n.night_of + "T12:00:00");
+    if (list.length <= 8 || i % 2 === (list.length - 1) % 2)
+      s += `<text x="${cx}" y="${top + H + 14}" font-size="9" text-anchor="middle" fill="#557682">${d.toLocaleDateString(undefined, { weekday: "short" }).slice(0, 2)}</text><text x="${cx}" y="${top + H + 25}" font-size="9" text-anchor="middle" fill="#557682">${d.getDate()}</text>`;
+  });
   return s + `</svg>`;
 }
-
-function nightsTable(recs) {
-  return `<h3 style="margin:22px 0 8px">Across nights</h3>
-    <div class="timeline-wrap"><table class="nights"><thead><tr><th>Night</th><th>Length</th><th>Episodes / hour</th><th>Movement time</th><th>Completeness</th></tr></thead><tbody>
-    ${recs.map((r, i) => `<tr><td>${esc(recLabel(r, i))}</td><td>${hrs(r.recording_duration_seconds)}</td><td>${fv(r, "movement_episodes_per_hour")}</td><td>${fv(r, "movement_time")}%</td><td>${fv(r, "data_completeness")}%</td></tr>`).join("")}
-    </tbody></table></div>
-    <p class="small muted" style="margin-top:6px">${recs.length} nights. These are descriptive differences between nights${recs.length < 5 ? ", too few to describe a trend" : ""}. They don't explain why a night looked different.</p>`;
+function nightsTable(list) {
+  return `<div class="timeline-wrap"><table class="nights"><thead><tr><th>Night</th><th>Fell asleep</th><th>Woke</th><th>Asleep</th><th>Wake-ups</th></tr></thead><tbody>
+    ${list.map(n => `<tr><td>${esc(nightLabel(n))}</td><td>${esc(n.clock.asleep)}</td><td>${esc(n.clock.woke)}</td><td>${mins(n.metrics.asleep_min)}</td><td>${n.metrics.long_wakes}</td></tr>`).join("")}
+    </tbody></table></div>`;
 }
 
-function onResearchFile(e) {
+function onSleepFile(e) {
   const f = e.target.files[0]; if (!f) return;
   const rd = new FileReader();
   rd.onload = () => {
-    try { S.research = validateResearch(JSON.parse(rd.result)); save(); selectedRec = null; renderJournal(true); renderHomeReport(); toast("Research recording loaded"); }
-    catch (err) { $("#research-err").textContent = "Couldn't load that file: " + err.message; }
+    try { S.sleep = validateSleep(JSON.parse(rd.result)); save(); selectedNight = null; renderJournal(true); renderHomeReport(); toast(`Loaded ${S.sleep.nights.length} nights`); }
+    catch (err) { const el = $("#sleep-err"); el.textContent = "Couldn't load that file: " + err.message; el.closest("details")?.setAttribute("open", ""); }
   };
   rd.readAsText(f);
 }
@@ -353,7 +312,7 @@ function renderDiary() {
   $$("#diary-switch button").forEach(b => b.setAttribute("aria-pressed", b.dataset.diary === diary));
   $("#diary-pill").innerHTML = sim ? `<span class="pill sim">Simulated</span>` : `<span class="pill user">Your entries</span>`;
   const pn = $("#persona-notice"); pn.hidden = !sim;
-  if (sim) pn.innerHTML = `<span aria-hidden="true">🫧</span><p><b>${esc(PERSONAS[diary].name)} is a fictional persona.</b> ${esc(PERSONAS[diary].blurb)} These diary entries are invented for the demo. They aren't research-participant data and aren't linked to any recording.</p>`;
+  if (sim) pn.innerHTML = `<span aria-hidden="true">🫧</span><p><b>${esc(PERSONAS[diary].name)} is a fictional persona.</b> ${esc(PERSONAS[diary].blurb)} These diary entries are invented for the demo and aren't linked to any real night of sleep.</p>`;
   $("#mood-strip").innerHTML = list.slice(0, 14).reverse().map(e => `<div class="strip-day" title="${esc(moodOf(e).label)}"><span class="emo" aria-hidden="true">${moodOf(e).emo}</span><span>${esc(e.mood ? moodOf(e).label : "Note")}</span><span class="muted">${esc(fmtDay(e.date).replace(/^\w+,?\s*/, ""))}</span></div>`).join("") || `<p class="small muted">No check-ins yet.</p>`;
   const box = $("#entries");
   if (!list.length) { box.innerHTML = `<div class="empty"><p>Your morning check-ins will gather here. Each one takes a few seconds and earns a little fish food.</p><button class="btn small" data-nav="home">Check in now</button></div>`; return; }
@@ -457,4 +416,4 @@ function renderPatterns() {
   $("#cal-next").onclick = () => { calMonth = new Date(y, mo + 1, 1); renderPatterns(); };
   $("#weekly-btn") && ($("#weekly-btn").onclick = () => { toast(award("weekly:" + isoWeek(), "weekly") ? "+2 fish food for reflecting on your week" : "You've already reviewed this week. Thanks for coming back."); renderPatterns(); });
 }
-function renderJournal(viewing) { renderResearchPanel(viewing); renderDiary(); renderPatterns(); }
+function renderJournal(viewing) { renderSleepPanel(viewing); renderTrends(); renderDiary(); renderPatterns(); }

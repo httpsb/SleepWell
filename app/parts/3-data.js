@@ -127,21 +127,21 @@ const KB = [
     source: "Palmer & Alfano, Sleep Medicine Reviews (2017)", url: "https://doi.org/10.1016/j.smrv.2016.04.007", date: "2017",
     summary: "Sleep and emotion regulation are closely linked in both directions: poor sleep can make emotions harder to manage, and stress or strong emotions can disrupt sleep.",
     answer: "Sleep and mood tend to affect each other in both directions. A stressful day can make sleep harder, and a short night can make the next day's feelings harder to handle. That's common, not a personal failing. If stress or low mood has been heavy for a while, talking to someone you trust or a professional can really help." },
-  { id: "kb-trackers", title: "What sleep sensors can and can't tell you", tags: ["tracker", "sensor", "accurate", "score", "stage", "deep", "rem", "measure", "device", "wearable", "bcg"],
+  { id: "kb-trackers", title: "What sleep sensors can and can't tell you", tags: ["tracker", "sensor", "accurate", "score", "stage", "stages", "deep", "rem", "measure", "device", "wearable", "reliable"],
     source: "de Zambotti et al., Medicine & Science in Sports & Exercise (2019)", url: "https://doi.org/10.1249/MSS.0000000000001947", date: "2019",
     summary: "Consumer sleep devices are fairly good at telling sleep from wake in general but less accurate at detecting wakefulness and sleep stages than lab polysomnography, and they vary a lot between devices.",
-    answer: "Sleep sensors can pick up useful signals like movement, heart rate and breathing, but they aren't the same as a lab sleep study. They're often less accurate at spotting short wake-ups or sleep stages. That's why SleepWell shows what was observed, like movement and signal quality, and doesn't give you a score or label your sleep stages." },
-  { id: "kb-bcg", title: "What a BCG recording is", tags: ["bcg", "ballistocardiogram", "movement", "signal", "graph", "chart", "timeline", "observation", "mattress", "report", "episode", "data", "slept", "badly"],
-    source: "Beijing Sport University BCG dataset, Scientific Data (2024)", url: "https://doi.org/10.1038/s41597-024-03950-5", date: "2024",
-    summary: "A ballistocardiogram (BCG) is recorded by a thin pressure-sensitive sensor under the mattress. It picks up tiny body vibrations from the heartbeat and breathing, and larger signals when the body moves.",
-    answer: "The overnight signal comes from a thin sensor under the mattress that feels tiny vibrations from heartbeat and breathing, plus bigger ones when someone moves. SleepWell flags the bigger bursts as 'movement-related activity'. Moving during the night is normal, and a movement episode doesn't mean someone woke up or slept badly. It's an observation, not a verdict." },
+    answer: "Sleep sensors can pick up useful signals like movement, heart rate and breathing, but they aren't the same as a lab sleep study. They're often less accurate at spotting short wake-ups or sleep stages. That's why SleepWell shows when your watch says you were asleep or awake, and doesn't give you a score or show your sleep stages." },
+  { id: "kb-watch", title: "How SleepWell reads your watch data", tags: ["watch", "wearable", "apple", "galaxy", "samsung", "graph", "chart", "timeline", "observation", "report", "data", "woke", "wake", "awake", "asleep", "slept", "badly", "night"],
+    source: "Apple: Estimating Sleep Stages from Apple Watch (October 2025)", url: "https://www.apple.com/kr/health/pdf/Estimating_Sleep_Stages_from_Apple_Watch_Oct_2025.pdf", date: "2025",
+    summary: "Apple Watch estimates sleep from wrist sensors and labels short windows of the night as awake or as core, deep or REM sleep. Galaxy Watch does something similar. These are estimates, not a lab sleep study.",
+    answer: "Your watch estimates, minute by minute, whether you were asleep or awake, using sensors on your wrist. SleepWell uses those times to show when you fell asleep, when you woke up and any longer wake-ups in the night. The watch also guesses sleep stages, but SleepWell combines them into 'asleep', since stages are the least reliable part. Waking up during the night is normal, and one wake-up doesn't mean you slept badly." },
 ];
 const KB_BY = Object.fromEntries(KB.map(k => [k.id, k]));
 
 const SUGGESTED = [
   "Why might I feel tired after a long night?",
   "What can I try to wind down?",
-  "Does movement mean I slept badly?",
+  "Does waking up in the night mean I slept badly?",
   "Why do people need sleep?",
   "Explain this observation using only the data available.",
 ];
@@ -156,7 +156,7 @@ const CRISIS = `If you might act on these thoughts, or you're in danger right no
 const SYSTEM_RULES = `You are the SleepWell Mermaid ("Marina"), a warm, calm, non-judgmental sleep education and reflection companion.
 Your purpose is to help users understand general sleep concepts, reflect on their experiences, and explore optional, evidence-informed habits.
 You are not a doctor, therapist, or diagnostic system.
-Never diagnose sleep disorders or mental health conditions. Never infer a user's definite emotion, subjective sleep quality, or mental state from BCG signals. Never claim that an observed pattern caused a particular feeling. Never invent measurements, user history, or scientific facts.
+Never diagnose sleep disorders or mental health conditions. Never infer a user's definite emotion, subjective sleep quality, or mental state from watch data. Never claim that an observed pattern caused a particular feeling. Never invent measurements, user history, or scientific facts.
 Explain verified app observations using clear and cautious language. Distinguish between sensor-derived observations and user-reported experiences. When evidence is insufficient, say so.
 Offer suggestions as options rather than instructions. Encourage users to reflect without pressuring them to disclose personal information. Never shame users for difficult nights, missed check-ins, or negative emotions.
 Answer factual sleep questions using the approved sources below. If the available sources do not support an answer, acknowledge the limitation.

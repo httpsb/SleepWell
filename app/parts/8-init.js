@@ -2,12 +2,12 @@
    Settings and start-up
    ===================================================================== */
 function renderPrefs() {
-  $("#pref-mode").value = S.prefs.mode; $("#pref-motion").value = S.prefs.motion; $("#pref-persona").value = S.prefs.persona;
+  $("#pref-mode").value = S.prefs.mode; $("#pref-motion").value = S.prefs.motion; $("#pref-theme").value = S.prefs.theme; $("#pref-persona").value = S.prefs.persona;
 }
 const CONFIRMS = {
   "reset-aquarium": ["Reset the aquarium? Fish food, fish and reward history go back to the start.", () => { S.aquarium = freshAquarium(); award("welcome", "welcome"); updateProgress(false); Tanks.list.forEach(t => t.fish = []); Tanks.syncAll(); toast("Aquarium reset"); }],
   "delete-entries": ["Delete all your check-ins and bedtime notes? This can't be undone.", () => { S.checkins = []; S.bedNotes = []; toast("Your entries were deleted"); }],
-  "remove-research": ["Remove the research file you loaded?", () => { S.research = null; selectedRec = null; toast("Research file removed"); }],
+  "remove-sleep": ["Remove the sleep file you loaded?", () => { S.sleep = null; selectedNight = null; toast("Sleep file removed"); }],
 };
 function wire() {
   document.addEventListener("click", e => {
@@ -28,6 +28,8 @@ function wire() {
   $("#gn-fade").onclick = async () => { S.prefs.fadeMin = 15; save(); if (!Amb.playing) await Amb.play(); else Amb.startFade(15); renderAmb(); toast("Water sounds will fade out in 15 minutes"); };
   $$("#diary-switch button").forEach(b => b.onclick = () => { diary = b.dataset.diary; editingId = deletingId = null; calFor = null; renderDiary(); renderPatterns(); });
   $("#pref-mode").onchange = e => { S.prefs.mode = e.target.value; save(); renderHome(); };
+  $("#pref-theme").onchange = e => { S.prefs.theme = e.target.value; save(); applyTheme(); };
+  $("#hdr-theme").onclick = () => { S.prefs.theme = isDark() ? "light" : "dark"; save(); renderPrefs(); applyTheme(); toast(isDark() ? "Dark mode on" : "Light mode on"); };
   $("#pref-motion").onchange = e => { S.prefs.motion = e.target.value; save(); applyMotion(); Tanks.visibilityChanged(); };
   $("#pref-persona").onchange = e => { S.prefs.persona = e.target.value; diary = e.target.value === "none" ? "me" : e.target.value; save(); renderDemoNotice(); };
   mq.addEventListener?.("change", () => { applyMotion(); Tanks.visibilityChanged(); });
@@ -55,15 +57,18 @@ async function connectClaude() {
 }
 async function loadBundled() {
   try {
-    const r = await fetch("features.json", { cache: "no-store" });
-    if (!r.ok) return;
-    bundled = validateResearch(await r.json());
+    if (typeof SAMPLE_SLEEP !== "undefined") bundled = validateSleep(SAMPLE_SLEEP);  // built into the page
     renderHomeReport(); if (!$("#v-journal").hidden) renderJournal();
-  } catch (e) { /* no bundled research file: the honest empty state stays */ }
+    if (!location.protocol.startsWith("http")) return;                                 // opened from disk: no fetch
+    const r = await fetch("sleep_data.json", { cache: "no-store" });                   // optional file next to the page
+    if (!r.ok) return;
+    bundled = validateSleep(await r.json());
+    renderHomeReport(); if (!$("#v-journal").hidden) renderJournal();
+  } catch (e) { /* no sleep_data.json beside the page (or opened from disk): sample data stays */ }
 }
 
 function init() {
-  load(); applyMotion();
+  load(); applyMotion(); applyTheme();
   if (!S.aquarium.reward_history.welcome) award("welcome", "welcome");
   updateProgress(false);
   mountOtter($("#hero-otter")); mountOtter($("#gn-otter")); $("#gn-otter").classList.add("is-night");
@@ -82,3 +87,4 @@ function init() {
   if (diary === "me" && S.prefs.persona !== "none") diary = S.prefs.persona;
 }
 init();
+setInterval(() => { if (S.prefs.theme === "auto") applyTheme(); }, 5 * 60 * 1000);
