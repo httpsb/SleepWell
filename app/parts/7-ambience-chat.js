@@ -320,7 +320,7 @@ ${convo || "(start)"}
 User: ${text}
 
 Respond with JSON only, exactly this shape:
-{"message": "<reply to the user>", "response_type": "<one of ${CATS.join(", ")}>", "source_ids": ["<ids of sources used>"], "suggested_follow_up": "<optional short question the user might ask next, or empty>"}`;
+{"message": "<reply to the user>", "response_type": "<one of ${CATS.join(", ")}>", "source_ids": ["<ids of sources used>"], "suggested_follow_up": "<optional short next question written in the USER's own first-person voice, as they would type it to you, e.g. 'How can I make my bedroom more restful?'. Never phrase it as your own question to the user. Or empty>"}`;
   chatAbort = new AbortController();
   const out = await sampleFn.json(prompt, { modelTier: "quick", cache: false, signal: chatAbort.signal });
   const v = validateReply(out, docs);
@@ -341,30 +341,49 @@ function validateReply(o, docs) {
   };
 }
 const ORIGIN = {
-  live: `<span class="pill ai">AI-written · Claude</span>`, offline: `<span class="pill illus">Pre-written answer</span>`,
+  live: `<span class="pill ai">AI-written</span>`, offline: `<span class="pill illus">Pre-written answer</span>`,
   fixed: `<span class="pill illus">Pre-written answer</span>`, safety: `<span class="pill sim" style="background:#FFF1EC;border-color:#FF9F8A;color:#B4462F">Support information</span>`, app: "",
 };
-function showCloud(r, thinking) {
-  const b = $("#cloud-body"); b.classList.remove("fresh"); void b.offsetWidth; b.classList.add("fresh");
-  const fig = $("#mermaid-fig");
-  if (thinking) { b.innerHTML = `<div class="typing" aria-label="Marina is thinking"><i></i><i></i><i></i></div><button class="btn ghost small" id="chat-stop" style="justify-self:start">Stop</button>`; $("#chat-stop").onclick = () => chatAbort?.abort(); return; }
-  fig.classList.remove("talking"); void fig.offsetWidth; fig.classList.add("talking");
-  const src = (r.sources || []).map(id => KB_BY[id]).filter(Boolean);
-  b.innerHTML = `<p class="cloud-msg">${esc(r.message)}</p>
-    ${src.length ? `<p class="small src">Sources: ${src.map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.source)}</a>`).join(" · ")}</p>` : ""}
-    ${r.note ? `<p class="small muted">${esc(r.note)}</p>` : ""}
-    <div class="row">${ORIGIN[r.origin] || ""}${r.follow ? `<button class="btn soft small" data-follow>${esc(r.follow)}</button>` : ""}</div>`;
-  $("[data-follow]", b) && ($("[data-follow]", b).onclick = () => { $("#chat-input").value = r.follow; $("#chat-input").focus(); });
+/* One chat thread: Marina's replies (with sources and where the answer came from)
+   and the user's messages, all in the same card. */
+const MARINA_HELLO = "Hi, I'm Marina! Ask me anything about sleep, or about what your overnight report shows. I can't diagnose anything, but I'm happy to explain, and to listen.";
+let chatThinking = false;
+/* Follow-ups are offered as something the user would say. If the model phrases one
+   as Marina's own question ("Would you like…?"), turn it into the user's reply. */
+function asUserVoice(q) {
+  q = (q || "").trim(); if (!q) return "";
+  const swap = t => t.replace(/\byour\b/gi, "my").replace(/\byou're\b/gi, "I'm").replace(/\byours\b/gi, "mine").replace(/\byou\b/gi, "me");
+  let m = q.match(/^would you like (?:to )?(.+?)\??$/i);
+  if (m) return `Yes, I'd like ${swap(m[1])}`;
+  m = q.match(/^(?:shall|should) I (.+?)\??$/i);
+  if (m) return `Yes, please ${swap(m[1])}`;
+  if (/^(do|are|have|did|is|was) you\b/i.test(q)) return "";  // a question to the user: let them answer in their own words
+  return q;
+}
+function marinaBubble(t, last) {
+  const src = (t.sources || []).map(id => KB_BY[id]).filter(Boolean), follow = last ? asUserVoice(t.follow) : "";
+  return `<div class="msg-row marina"><span class="msg-ava mermaid-mini" aria-hidden="true"></span>
+    <div class="msg mermaid${last ? " fresh" : ""}"><p>${esc(t.content)}</p>
+      ${src.length ? `<p class="small src">Sources: ${src.map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.source)}</a>`).join(" · ")}</p>` : ""}
+      ${t.note ? `<p class="small muted">${esc(t.note)}</p>` : ""}
+      ${ORIGIN[t.origin] ? `<div class="msg-meta">${ORIGIN[t.origin]}</div>` : ""}
+    </div></div>${follow ? `<button class="chip follow-chip" data-follow="${esc(follow)}">${esc(follow)}</button>` : ""}`;
 }
 function renderHistory() {
-  const h = $("#history");
-  h.innerHTML = chatTurns.map(t => `<div class="msg ${t.role === "user" ? "user" : "mermaid"}">${esc(t.content)}</div>`).join("") || `<p class="small muted">Your conversation will appear here.</p>`;
+  const h = $("#history"), lastA = chatTurns.map(t => t.role).lastIndexOf("assistant");
+  h.innerHTML = marinaBubble({ content: MARINA_HELLO, origin: "app" }, false)
+    + chatTurns.map((t, i) => t.role === "user" ? `<div class="msg user">${esc(t.content)}</div>` : marinaBubble(t, i === lastA && !chatThinking)).join("")
+    + (chatThinking ? `<div class="msg-row marina"><span class="msg-ava mermaid-mini" aria-hidden="true"></span><div class="msg mermaid"><div class="typing" aria-label="Marina is thinking"><i></i><i></i><i></i></div><button class="btn ghost small" id="chat-stop">Stop</button></div></div>` : "");
+  $$(".msg-ava", h).forEach(el => mountMermaid(el));
+  $$("[data-follow]", h).forEach(b => b.onclick = () => sendChat(b.dataset.follow));
+  $("#chat-stop") && ($("#chat-stop").onclick = () => chatAbort?.abort());
+  $("#suggestions").hidden = chatTurns.length > 0;
   h.scrollTop = h.scrollHeight;
 }
 async function sendChat(text) {
-  text = text.trim().slice(0, 600); if (!text) return;
-  chatTurns.push({ role: "user", content: text }); renderHistory();
-  $("#chat-input").value = ""; $("#chat-send").disabled = true; showCloud(null, true);
+  text = text.trim().slice(0, 600); if (!text || chatThinking) return;
+  chatTurns.push({ role: "user", content: text });
+  $("#chat-input").value = ""; $("#chat-send").disabled = true; chatThinking = true; renderHistory();
   let r;
   try { r = await ask(text); }
   catch (e) {
@@ -373,7 +392,10 @@ async function sendChat(text) {
     const o = offlineAnswer(text, classify(text));
     r = { ...o, origin: "offline", follow: null, note: code === "cancelled" ? "Stopped. Here's a pre-written answer instead." : code === "rate_limited" ? "The live guide is busy for a moment, so here's a pre-written answer." : code === "not_granted" ? "" : "The live guide is temporarily unavailable, so here's a pre-written answer." };
   }
-  chatTurns.push({ role: "assistant", content: r.message }); renderHistory(); showCloud(r);
+  chatThinking = false;
+  chatTurns.push({ role: "assistant", content: r.message, sources: r.sources, origin: r.origin, note: r.note, follow: r.follow });
+  renderHistory();
+  const fig = $("#mermaid-fig"); fig.classList.remove("talking"); void fig.offsetWidth; fig.classList.add("talking");
   $("#chat-send").disabled = false;
 }
 function setGuideMode(mode, note) {
@@ -421,12 +443,22 @@ const LESSON_ART = {
   "kb-watch": { pal: "mermaid", svg: `<rect x="40" y="52" width="46" height="56" rx="16" fill="#244653"/><rect x="47" y="59" width="32" height="42" rx="10" fill="#102F40"/><circle cx="63" cy="80" r="8" fill="#FFE9A3"/><circle cx="67" cy="77" r="7" fill="#102F40"/>
       <path class="ls-flow" d="M96 80 h56" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 10"/><path d="M148 72 l10 8 l-10 8" stroke="#FFFFFF" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
       <rect x="166" y="46" width="46" height="70" rx="10" fill="#FFFFFF"/><rect x="172" y="66" width="34" height="8" rx="4" fill="#8DE4F5"/><rect x="172" y="66" width="12" height="8" rx="4" fill="#FF9F8A"/><rect x="172" y="82" width="22" height="5" rx="2.5" fill="#DCEFF2"/><rect x="172" y="92" width="28" height="5" rx="2.5" fill="#DCEFF2"/>` },
+  "kb-habits": { pal: "otter", svg: `<rect x="76" y="22" width="96" height="116" rx="12" fill="#FFFFFF"/><rect x="104" y="14" width="40" height="16" rx="6" fill="#42C6E8"/>
+      ${[0, 1, 2, 3].map(i => `<g transform="translate(90 ${48 + i * 22})"><rect width="14" height="14" rx="4" fill="${i < 3 ? "#42C6E8" : "#DCEFF2"}"/>${i < 3 ? '<path d="M3 7l3 3 5-6" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' : ""}<rect x="22" y="4" width="${46 - i * 6}" height="6" rx="3" fill="#DCEFF2"/></g>`).join("")}` },
+  "kb-daylight": { pal: "tang", svg: `<g class="ls-glow"><path d="M98 30v-12M68 42l-8-8M128 42l8-8M60 72H48M136 72h12" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/></g><circle cx="98" cy="72" r="26" fill="#FFE9A3"/>
+      <circle cx="178" cy="92" r="30" fill="#FFFFFF"/><path d="M178 72v20l14 8" stroke="#1C7895" stroke-width="4" stroke-linecap="round" fill="none"/><circle cx="178" cy="92" r="3" fill="#1C7895"/>` },
+  "kb-focus": { pal: "butterfly", svg: `<path d="M64 108l60-16 60 16v14l-60-16-60 16z" fill="#FFFFFF"/><path d="M124 92v-48" stroke="#FFFFFF" stroke-width="3"/>
+      <path d="M68 104V56c20-8 38-6 56 4 18-10 36-12 56-4v48c-20-8-38-6-56 4-18-10-36-12-56-4z" fill="#FFFFFF"/><path d="M124 60v48" stroke="#DCEFF2" stroke-width="3"/>
+      <path d="M80 70h30M80 80h26M138 70h30M138 80h22" stroke="#8DE4F5" stroke-width="3" stroke-linecap="round"/>
+      <g class="ls-twinkle" fill="#FFE9A3"><path d="M124 18l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/><path d="M94 30l2 4.5 4.5 2-4.5 2-2 4.5-2-4.5-4.5-2 4.5-2z"/><path d="M156 30l2 4.5 4.5 2-4.5 2-2 4.5-2-4.5-4.5-2 4.5-2z"/></g>` },
+  "kb-evidence": { pal: "seahorse", svg: `<rect x="56" y="36" width="104" height="88" rx="10" fill="#FFFFFF"/><rect x="70" y="92" width="14" height="20" rx="3" fill="#8DE4F5"/><rect x="92" y="76" width="14" height="36" rx="3" fill="#42C6E8"/><rect x="114" y="60" width="14" height="52" rx="3" fill="#1C7895"/><rect x="136" y="84" width="14" height="28" rx="3" fill="#8DE4F5"/>
+      <circle cx="172" cy="74" r="24" fill="none" stroke="#FFE9A3" stroke-width="7"/><path d="M190 92l20 20" stroke="#FFE9A3" stroke-width="9" stroke-linecap="round"/>` },
   "kb-wakeups": { pal: "gold", svg: `<path d="M30 70 q30 0 40 30 q10 30 30 30 q16 0 24 -60 q8 -40 24 -40 q20 0 26 40 q8 50 26 50 q16 0 30 -40" stroke="#FFFFFF" stroke-width="4" fill="none" stroke-linecap="round" opacity=".9"/>
       <circle cx="144" cy="30" r="9" fill="#FF9F8A"/><circle cx="206" cy="40" r="16" fill="#FFE9A3"/><circle cx="213" cy="35" r="13" fill="url(#lw)"/>` },
 };
 let lessonIdx = null;
 function lessonScene(k) {
-  const a = LESSON_ART[k.id] || LESSON_ART["kb-duration"], pal = artSrc(a.pal);
+  const a = LESSON_ART[k.id] || LESSON_ART[k.site === "PubMed" ? "kb-evidence" : k.site === "MedlinePlus" ? "kb-habits" : "kb-duration"], pal = artSrc(a.pal);
   return `<svg class="lesson-art" viewBox="0 0 300 150" role="img" aria-label="Illustration for ${esc(k.title)}">
     <defs><linearGradient id="lw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9BE3F2"/><stop offset="1" stop-color="#6FCFE6"/></linearGradient>
       <linearGradient id="lb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7FD6EA"/><stop offset="1" stop-color="#5BC3DE"/></linearGradient></defs>
@@ -443,14 +475,14 @@ function renderKB() {
       <div class="lesson-pic">${lessonScene(k)}</div>
       <div class="lesson-body stack" style="gap:8px">
         <div class="row" style="justify-content:space-between;gap:8px"><span class="small muted">Card ${lessonIdx + 1} of ${KB.length}</span>${read ? `<span class="pill user">Read ✓</span>` : `<span class="pill food">+1 food</span>`}</div>
-        <h3>${esc(k.title)}</h3>
-        <div data-body ${read ? "" : "hidden"} class="small stack"><p>${esc(k.summary)}</p><p class="meta">${esc(k.source)} · <a href="${esc(k.url)}" target="_blank" rel="noopener">Read the source</a> <span class="muted">· review pending</span></p></div>
+        <h3>${esc(k.title)}</h3>${k.site ? `<span class="src-tag">📚 From ${esc(k.site)}</span>` : ""}
+        <div data-body ${read ? "" : "hidden"} class="small stack"><p>${esc(k.summary)}</p><p class="meta">${esc(k.source)} · <a href="${esc(k.url)}" target="_blank" rel="noopener">Read the source</a></p></div>
         ${read ? "" : `<button class="btn soft" data-read="${k.id}">Open card</button>`}
       </div>
     </article>
     <div class="lesson-nav">
       <button class="btn ghost small" data-l="-1" aria-label="Previous card" ${lessonIdx === 0 ? "disabled" : ""}>‹</button>
-      <div class="lesson-dots" role="group" aria-label="Choose a card">${KB.map((x, i) => `<button type="button" class="${i === lessonIdx ? "on" : ""} ${S.readCards.includes(x.id) ? "seen" : ""}" data-li="${i}" aria-label="Card ${i + 1}: ${esc(x.title)}" ${i === lessonIdx ? 'aria-current="true"' : ""}></button>`).join("")}</div>
+      <div class="lesson-dots ${KB.length > 14 ? "many" : ""}" role="group" aria-label="Choose a card">${KB.map((x, i) => `<button type="button" class="${i === lessonIdx ? "on" : ""} ${S.readCards.includes(x.id) ? "seen" : ""}" data-li="${i}" aria-label="Card ${i + 1}: ${esc(x.title)}" ${i === lessonIdx ? 'aria-current="true"' : ""}></button>`).join("")}</div>
       <button class="btn ghost small" data-l="1" aria-label="Next card" ${lessonIdx === KB.length - 1 ? "disabled" : ""}>›</button>
     </div>
     <p class="small muted" style="text-align:center">${done} of ${KB.length} cards read</p>`;
@@ -459,7 +491,7 @@ function renderKB() {
   $$("[data-li]", box).forEach(b => b.onclick = () => show(+b.dataset.li));
   $("[data-read]", box) && ($("[data-read]", box).onclick = () => {
     if (!S.readCards.includes(k.id)) { S.readCards.push(k.id); save(); }
-    if (award("card:" + k.id, "card")) toast("+1 fish food for learning something new");
+    award("card:" + k.id, "card");
     renderKB();
   });
   // swipe between cards

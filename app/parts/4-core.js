@@ -87,6 +87,7 @@ function award(key, action) {
   const amt = REWARDS[action].amount;
   A.reward_history[key] = { action, amount: amt, at: new Date().toISOString() };
   A.fish_food_balance += amt;
+  RewardFx.add(amt, REWARD_LABEL[action] || REWARDS[action].label);
   A.progression_state.total_earned += amt;
   updateProgress(true);
   save(); refreshFood();
@@ -112,7 +113,7 @@ const Unlocks = {
   queue: [], open: false,
   next() {
     if (this.open || !this.queue.length) return;
-    const { type, item } = this.queue.shift(), box = $("#unlock-pop"); this.open = true;
+    const { type, item } = this.queue.shift(), box = $("#unlock-pop"); this.open = true; if (typeof closeJar === "function") closeJar();
     const fish = type === "fish", art = artSrc(fish ? item.id : DECO_ART[item.id]);
     $("#unlock-art").innerHTML = art ? `<img src="${art}" alt="" class="${fish && ART[item.id]?.flip ? "flip" : ""}">` : `<canvas width="160" height="110" aria-hidden="true"></canvas>`;
     if (!art) drawDecoThumb($("#unlock-art canvas"), item.id);
@@ -124,7 +125,55 @@ const Unlocks = {
   },
   close() { $("#unlock-pop").hidden = true; this.open = false; setTimeout(() => this.next(), 350); },
 };
-function refreshFood() { $$("[data-food]").forEach(el => el.textContent = S.aquarium.fish_food_balance); }
+function refreshFood() { $$("[data-food]").forEach(el => el.textContent = S.aquarium.fish_food_balance - RewardFx.pending); if (typeof renderJar === "function") renderJar(); }
+
+/* Reward moment: a little pop-up names what was earned, then the food pellets fly
+   up to the food counter and it counts up. With reduced motion it just fades in and out. */
+const REWARD_LABEL = { checkin: "Morning check-in", reflection: "Written reflection", report: "Reviewed last night", weekly: "Weekly review", card: "Read a lesson card", welcome: "Welcome gift 🎁" };
+const RewardFx = {
+  q: [], busy: false, pending: 0,
+  add(amount, label) { this.pending += amount; this.q.push({ amount, label }); if (!this.busy) setTimeout(() => this.next(), 250); },
+  next() {
+    const r = this.q.shift(); if (!r) { this.busy = false; return; }
+    this.busy = true;
+    const pop = $("#reward-pop"); if (!pop) { this.pending -= r.amount; refreshFood(); return this.next(); }
+    $("#rp-amount").textContent = `+${r.amount} fish food`; $("#rp-label").textContent = r.label;
+    pop.hidden = false; pop.classList.remove("out"); void pop.offsetWidth; pop.classList.add("in");
+    const calm = reducedMotion();
+    setTimeout(() => this.fly(r.amount, calm, () => {
+      this.pending -= r.amount; this.countUp();
+      setTimeout(() => { pop.classList.remove("in"); pop.classList.add("out"); setTimeout(() => { pop.hidden = true; this.next(); }, 350); }, calm ? 900 : 650);
+    }), calm ? 600 : 700);
+  },
+  fly(amount, calm, done) {
+    const chip = $("#hdr-food"), from = $("#reward-pop .rp-icon")?.getBoundingClientRect(), to = chip?.getBoundingClientRect();
+    if (calm || !from || !to || !to.width || !Element.prototype.animate) return done();
+    const n = Math.min(8, amount * 3); let left = n;
+    for (let i = 0; i < n; i++) {
+      const p = document.createElement("div"); p.className = "rp-pellet";
+      p.innerHTML = `<svg viewBox="0 0 24 24"><use href="#i-food"/></svg>`;
+      const x0 = from.left + from.width / 2 - 9, y0 = from.top + from.height / 2 - 9, x1 = to.left + 18, y1 = to.top + to.height / 2 - 9;
+      const mx = (x0 + x1) / 2 + (Math.random() - .5) * 120, my = Math.min(y0, y1) - 40 - Math.random() * 60;
+      p.style.left = x0 + "px"; p.style.top = y0 + "px"; document.body.appendChild(p);
+      p.animate([
+        { transform: "translate(0,0) scale(.6)", opacity: 0 },
+        { transform: `translate(${mx - x0}px,${my - y0}px) scale(1.15)`, opacity: 1, offset: .45 },
+        { transform: `translate(${x1 - x0}px,${y1 - y0}px) scale(.7)`, opacity: .9 },
+      ], { duration: 750 + i * 40, delay: i * 70, easing: "cubic-bezier(.45,0,.3,1)", fill: "forwards" }).onfinish = () => {
+        p.remove(); chip.classList.remove("bump"); void chip.offsetWidth; chip.classList.add("bump");
+        if (--left === 0) done();
+      };
+    }
+  },
+  countUp() {
+    const target = S.aquarium.fish_food_balance - this.pending;
+    $$("[data-food]").forEach(el => {
+      const from = +el.textContent || 0; if (from >= target || reducedMotion()) { el.textContent = target; return; }
+      let v = from; const step = () => { v++; el.textContent = v; if (v < target) setTimeout(step, 120); };
+      step();
+    });
+  },
+};
 
 /* =====================================================================
    Navigation and morning / evening mode
@@ -144,6 +193,8 @@ function go(view, push = true) {
     if (line) { $(".fab-bubble", fab).textContent = line; go.fabT = setTimeout(() => fab.classList.add("quiet"), 6000); }
   }
   if (view === "journal") renderJournal(true);
+  if (view === "preferences") renderDataSettings();
+  if (view !== "aquarium" && typeof endPreview === "function") endPreview();
   if (view === "aquarium") renderAquariumView();
   Tanks.visibilityChanged();
 }

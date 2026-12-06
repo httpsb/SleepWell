@@ -79,28 +79,35 @@ function renderHomeReport() {
 }
 
 /* ---------- journal: one night ---------- */
+/* Loading your own data lives in Settings, to keep the Journal short. */
 function loaderBlock() {
-  return `<details class="card flat more" ${nights().length ? "" : "open"}><summary>${nights().length ? "Load your own sleep data" : "How to add your sleep data"}</summary>
+  return `<h2>Your sleep data</h2><p class="small muted">${S.sleep ? `Using your file (${S.sleep.nights.length} nights).` : "Until you load your own file, SleepWell shows synthetic sample nights."}</p>
+    <details class="more"><summary>How to load your own Apple Watch or Galaxy Watch data</summary>
     <ol class="small" style="margin:0;padding-left:20px;display:grid;gap:6px">
       <li><b>Export from your phone.</b> Apple Watch: iPhone Health app → your profile picture → <i>Export All Health Data</i> (gives <code>export.zip</code>). Galaxy Watch: Samsung Health → Settings → <i>Download personal data</i> (gives a folder of CSV files).</li>
       <li><b>Convert it on your computer.</b> <code>python scripts/wearable_pipeline.py process --apple export.zip -o sleep_data.json</code> (or <code>--samsung &lt;folder&gt;</code>). Nothing is uploaded anywhere.</li>
       <li><b>Load the result here.</b></li>
     </ol>
     <label class="btn file-btn small" style="margin-top:10px"><input type="file" id="sleep-file" accept=".json,application/json">Load sleep_data.json</label>
-    <p class="small" id="sleep-err" role="alert"></p>
-  </details>`;
+    </details>
+    <p class="small" id="sleep-err" role="alert"></p>`;
+}
+function renderDataSettings() {
+  const box = $("#data-card"); if (!box) return;
+  box.innerHTML = loaderBlock(); $("#sleep-file").onchange = onSleepFile;
+  const n = nights().at(-1), mb = $("#method-box");
+  if (mb) mb.innerHTML = n ? methodBlock(n) : `<p class="small muted">No sleep data loaded.</p>`;
 }
 function renderSleepPanel(viewing) {
   const box = $("#sleep-panel"), all = nights();
   $("#journal-sleep-pill") && ($("#journal-sleep-pill").innerHTML = sourcePill());
   if (!all.length) {
-    box.innerHTML = `<div class="card"><div class="empty">${emptyState("journal")}</div></div>` + loaderBlock();
-    $("#sleep-file").onchange = onSleepFile;
+    box.innerHTML = `<div class="card"><div class="empty">${emptyState("journal")}<button class="btn small soft" data-nav="preferences" style="margin-top:10px">Add your sleep data</button></div></div>`;
     return;
   }
   if (!selectedNight || !all.find(n => n.id === selectedNight)) selectedNight = all.at(-1).id;
   const idx = all.findIndex(n => n.id === selectedNight), n = all[idx], m = n.metrics, clk = clockFn(n);
-  if (viewing && award(`report:${n.id}:${dayKey()}`, "report")) toast("+1 fish food for reviewing this night");
+  if (viewing) award(`report:${n.id}:${dayKey()}`, "report");
   const picker = all.length > 1 ? `<div class="row" style="justify-content:space-between">
       <div class="night-pick">
         <button type="button" class="night-btn" id="night-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="night-cal">
@@ -129,15 +136,16 @@ function renderSleepPanel(viewing) {
       <div class="card"><span class="ptag sensor">From the watch</span><p class="small">${esc(head.short)}</p></div>
       <div class="card"><span class="ptag you">You reported</span>${rep.html}</div>
     </div>
-    ${isSampleData() ? `<p class="small muted">Sample night: synthetic data generated for the demo. Load your own file below.</p>` : ""}
-    <details class="card flat more"><summary>See the full night and every observation</summary>${insightsBlock(n, clk)}${methodBlock(n)}</details>
-    ${loaderBlock()}`;
+    ${isSampleData() ? `<p class="small muted">Sample night: synthetic data generated for the demo.</p>` : ""}
+    <details class="card flat more"><summary>See the full night and every observation</summary>${insightsBlock(n, clk)}</details>`;
   $("#night-btn") && wireNightPicker(all, n);
-  $("#sleep-file").onchange = onSleepFile;
   $$("[data-ins]", box).forEach(el => {
     const on = () => highlight(el.dataset.s, el.dataset.e, true), off = () => highlight(0, 0, false);
     el.addEventListener("mouseenter", on); el.addEventListener("mouseleave", off);
     el.addEventListener("focus", on); el.addEventListener("blur", off);
+    const go = () => { $$(".ins.picked", box).forEach(x => x.classList.remove("picked")); el.classList.add("picked"); spotlight(el.dataset.s, el.dataset.e); };
+    el.addEventListener("click", e => { if (!e.target.closest("a")) go(); });
+    el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
   });
 }
 
@@ -221,7 +229,7 @@ function glimpseSVG(n, clk) {
   });
   s += `<text x="${x(n.bed_start_min)}" y="${y + h + 18}" font-size="11.5" font-weight="800" fill="#244653">${clk(n.bed_start_min)}</text>
         <text x="${x(n.bed_end_min)}" y="${y + h + 18}" font-size="11.5" font-weight="800" text-anchor="end" fill="#244653">${clk(n.bed_end_min)}</text>`;
-  return s + `</svg>`;
+  return s + spotLayer() + `</svg>`;
 }
 
 /* Sleep stages, drawn like the Apple Health / Samsung Health stage charts:
@@ -273,7 +281,7 @@ function stageSVG(n, clk) {
   });
   s += `<text x="${L}" y="${bot + 16}" font-size="10" font-weight="800" fill="#244653">${clk(a)}</text>
         <text x="${W - R}" y="${bot + 16}" font-size="10" font-weight="800" text-anchor="end" fill="#244653">${clk(b)}</text>`;
-  return s + `</svg>`;
+  return s + spotLayer() + `</svg>`;
 }
 
 /* Detailed timeline: a strip per state, so asleep and awake read at a glance. */
@@ -283,7 +291,7 @@ function nightSVG(n, clk) {
   const rows = (n.has_in_bed ? ["in_bed"] : []).concat(["asleep", "awake"], n.metrics.no_data_min ? ["no_data"] : []);
   const top = 26, rowH = 20, gap = 6, bot = top + rows.length * (rowH + gap) - gap;
   nightGeom = { x, top, bot };
-  let s = `<svg viewBox="0 0 ${W} ${bot + 26}" role="img" aria-label="Timeline of the night showing when you were in bed, asleep and awake">
+  let s = `<svg viewBox="0 0 ${W} ${bot + 26}" ${spotAttrs(0, N, L, W - R, top - 4, bot + 4)} role="img" aria-label="Timeline of the night showing when you were in bed, asleep and awake">
     <defs><pattern id="nhatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#EEF3F4"/><rect width="3" height="6" fill="#B9C9CE"/></pattern></defs>`;
   rows.forEach((k, i) => {
     const ry = top + i * (rowH + gap);
@@ -298,6 +306,7 @@ function nightSVG(n, clk) {
     s += `<line x1="${x(m)}" x2="${x(m)}" y1="${top - 4}" y2="${bot}" stroke="#244653" stroke-width="1.2" stroke-dasharray="3 3"/>
       <text x="${x(m) + (i ? -4 : 4)}" y="${top - 10}" font-size="10" font-weight="700" text-anchor="${i ? "end" : "start"}" fill="#244653">${lab} ${clk(m)}</text>`;
   });
+  s += spotLayer();
   const first = (60 - new Date(Date.parse(n.start_utc) + n.utc_offset_minutes * 60000).getUTCMinutes()) % 60;
   const ticks = []; for (let m = first; m <= N; m += 60) ticks.push(m);
   const step = ticks.length > 8 ? 2 : 1;
@@ -306,6 +315,25 @@ function nightSVG(n, clk) {
     if (!(i % step)) s += `<text x="${x(m)}" y="${bot + 16}" font-size="10" text-anchor="middle" fill="#557682">${clk(m, true)}</text>`;
   });
   return s + `</svg>`;
+}
+/* Spotlight on the "Your night" timeline: tapping a "What we noticed" item scrolls up
+   to it and lights up that stretch of the night, dimming the rest. */
+const spotAttrs = (a, b, x0, x1, y0, y1) => `data-spot="${a},${b},${x0},${x1},${y0},${y1}"`;
+const spotLayer = () => `<g class="spot" aria-hidden="true"><rect class="spot-dim l"/><rect class="spot-dim r"/><rect class="spot-box" rx="6"/></g>`;
+let spotTimer = 0;
+function spotlight(s, e) {
+  const svg = $("#sleep-panel .timeline-wrap svg[data-spot]"); if (!svg) return;
+  const [a, b, x0, x1, y0, y1] = svg.dataset.spot.split(",").map(Number);
+  const x = m => x0 + (Math.max(a, Math.min(b, m)) - a) / Math.max(1, b - a) * (x1 - x0);
+  let p = x(+s), q = x(+e); if (q - p < 8) { const c = (p + q) / 2; p = Math.max(x0, c - 4); q = Math.min(x1, c + 4); }
+  const set = (el, o) => Object.entries(o).forEach(([k, v]) => el.setAttribute(k, v)), g = $(".spot", svg);
+  set($(".spot-dim.l", g), { x: x0 - 2, y: y0, width: Math.max(0, p - x0 + 2), height: y1 - y0 });
+  set($(".spot-dim.r", g), { x: q, y: y0, width: Math.max(0, x1 - q + 2), height: y1 - y0 });
+  set($(".spot-box", g), { x: p - 2, y: y0 - 2, width: q - p + 4, height: y1 - y0 + 4 });
+  const card = svg.closest(".timeline-wrap");
+  card.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+  g.classList.remove("on"); void g.getBBox(); g.classList.add("on");
+  clearTimeout(spotTimer); spotTimer = setTimeout(() => g.classList.remove("on"), 5000);
 }
 function highlight(a, b, on) {
   const r = $("#ins-hl"); if (!r || !nightGeom) return;
@@ -326,12 +354,12 @@ function insightsBlock(n, clk) {
     <div class="timeline-wrap">${nightSVG(n, clk)}</div>
     <h3 style="margin:18px 0 8px">What we noticed <span class="pill computed">Computed</span></h3>
     <ul class="ins-list">${n.insights.map(i => `<li class="ins ${i.tone}" tabindex="${i.start_min != null ? 0 : -1}" ${i.start_min != null ? `data-ins data-s="${i.start_min}" data-e="${i.end_min}"` : ""}><span class="ins-ic" aria-hidden="true">${INS_ICON[i.kind] || "•"}</span><span>${esc(i.text)}${KB_BY[i.basis] ? ` <a class="small" href="${esc(KB_BY[i.basis].url)}" target="_blank" rel="noopener">Source</a>` : ""}</span></li>`).join("")}</ul>
-    <p class="small muted" style="margin-top:6px">Hover or tap an insight to see it on the timeline.${m.long_wakes ? " Brief awakenings are a normal part of sleep. If long wake-ups keep happening and affect your days, it's worth talking to a doctor." : ""}</p>
+    <p class="small muted" style="margin-top:6px">Tap an insight to see it on the timeline.${m.long_wakes ? " Brief awakenings are a normal part of sleep. If long wake-ups keep happening and affect your days, it's worth talking to a doctor." : ""}</p>
     <div class="notice" style="margin-top:14px;border-color:var(--line-strong)"><span aria-hidden="true">🌊</span><p class="small"><b>How to read this.</b> ${n.caveats.map(esc).join(" ")}</p></div>`;
 }
 function methodBlock(n) {
   const d = sleepData(), p = d.parameters || {};
-  return `<details class="method" style="margin-top:12px"><summary>Where these numbers come from</summary><ul>
+  return `<details class="method"><summary>Where the sleep numbers come from</summary><ul>
     <li>Source: ${esc(n.source?.name || "watch")}${n.source?.devices?.length ? ` (${esc(n.source.devices.join(", "))})` : ""}${n.source?.in_bed_from?.length ? `; time in bed from ${esc(n.source.in_bed_from.join(", "))}` : ""}.</li>
     <li><b>SleepWell never analyses raw sensor signals.</b> Whether you were asleep or awake comes only from your watch's own labels (Apple HealthKit sleep analysis; Samsung Health sleep stages).</li>
     ${(d.rules || []).map(r => `<li>${esc(r.rule)} <span class="muted">${r.official ? "Basis: " : ""}${esc(r.basis)}</span></li>`).join("")}
@@ -348,7 +376,7 @@ function renderTrends() {
   box.hidden = false;
   const recent = all.slice(-14);
   box.innerHTML = `<div class="card-head"><h2>Across nights</h2>${sourcePill()}</div>
-    <p class="small muted" style="margin-bottom:8px">When you were asleep each night. Taller isn't better; this is just a picture of your rhythm.</p>
+    <p class="small muted" style="margin-bottom:8px">this is just a picture of your rhythm across different nights.</p>
     <div class="timeline-wrap">${windowsSVG(recent)}</div>
     <div class="legend" style="margin-top:6px"><span><i style="background:#8DE4F5"></i>Asleep</span><span><i style="background:#FFE9A3"></i>In bed</span><span><i style="background:#E0533D;border-radius:50%"></i>Wake-up (5+ min)</span></div>
     ${sum?.available ? `<h3 style="margin:16px 0 8px">What stands out <span class="pill computed">Computed</span></h3><ul class="ins-list">${sum.insights.map(t => `<li class="ins"><span class="ins-ic" aria-hidden="true">🔎</span><span>${esc(t)}</span></li>`).join("")}</ul>` : `<p class="small muted" style="margin-top:10px">A few more nights are needed before SleepWell describes patterns.</p>`}
@@ -386,7 +414,7 @@ function onSleepFile(e) {
   const f = e.target.files[0]; if (!f) return;
   const rd = new FileReader();
   rd.onload = () => {
-    try { S.sleep = validateSleep(JSON.parse(rd.result)); save(); selectedNight = null; renderJournal(true); renderHomeReport(); toast(`Loaded ${S.sleep.nights.length} nights`); }
+    try { S.sleep = validateSleep(JSON.parse(rd.result)); save(); selectedNight = null; renderJournal(true); renderHomeReport(); renderDataSettings(); toast(`Loaded ${S.sleep.nights.length} nights`); }
     catch (err) { const el = $("#sleep-err"); el.textContent = "Couldn't load that file: " + err.message; el.closest("details")?.setAttribute("open", ""); }
   };
   rd.readAsText(f);
@@ -491,10 +519,12 @@ function renderPatterns() {
     <div class="legend" style="margin-top:8px"><span><i class="d-bed" style="border-radius:50%"></i>Bedtime note</span><span><i class="d-ctx" style="border-radius:50%"></i>Context added</span></div>
     ${detail}
     <div class="stack" style="margin-top:12px">${summary}</div>
-    ${recent.length ? `<div class="row" style="margin-top:12px"><button class="btn small soft" id="weekly-btn">I've reviewed this week</button><span class="small muted">${S.aquarium.reward_history["weekly:" + isoWeek()] ? "Reviewed this week" : "+2 fish food, once a week"}</span></div>` : ""}`;
+    ${recent.length ? (S.aquarium.reward_history["weekly:" + isoWeek()]
+      ? `<p class="small muted" style="margin-top:12px">✓ You've looked back on this week. Come back next week for another +2 fish food.</p>`
+      : `<div class="weekly-row"><p class="small">Take a moment to look back on your week above, then tap to earn <b>+2 fish food</b>.</p><button class="btn small soft" id="weekly-btn">I've reviewed this week</button></div>`) : ""}`;
   $$(".cal-day", box).forEach(b => b.onclick = () => { calSel = b.dataset.day; renderPatterns(); $(`.cal-day[data-day="${calSel}"]`)?.focus(); });
   $("#cal-prev").onclick = () => { calMonth = new Date(y, mo - 1, 1); renderPatterns(); };
   $("#cal-next").onclick = () => { calMonth = new Date(y, mo + 1, 1); renderPatterns(); };
-  $("#weekly-btn") && ($("#weekly-btn").onclick = () => { toast(award("weekly:" + isoWeek(), "weekly") ? "+2 fish food for reflecting on your week" : "You've already reviewed this week. Thanks for coming back."); renderPatterns(); });
+  $("#weekly-btn") && ($("#weekly-btn").onclick = () => { if (!award("weekly:" + isoWeek(), "weekly")) toast("You've already reviewed this week. Thanks for coming back."); renderPatterns(); });
 }
 function renderJournal(viewing) { renderSleepPanel(viewing); renderTrends(); renderDiary(); renderPatterns(); }

@@ -275,13 +275,14 @@ class Tank {
   }
   /* Drop food pellets; every fish chases the nearest one and whoever reaches it first eats it.
      `done` runs once the whole batch has been eaten. */
-  drop(count, atX, done) {
+  drop(count, atX, done, atY) {
     if (!this.fish.length) { done?.(); return; }
     if (reducedMotion() || !this.visible) { this.fish.forEach(f => f.happy = 1); this.draw(); done?.(); return; }
     const batch = { left: count, done };
     for (let i = 0; i < count; i++) {
       const x = atX != null ? atX + (i - (count - 1) / 2) * 14 : this.W * (.2 + .6 * (i + Math.random() * .6) / count);
-      this.pellets.push({ x: Math.max(24, Math.min(this.W - 24, x)), y: 10 - i * 8, vy: 24 + Math.random() * 10, ph: Math.random() * TAU, batch });
+      const y = atY != null ? Math.max(10, Math.min(this.sand - 30, atY + (Math.random() - .5) * 12)) : 10 - i * 8;
+      this.pellets.push({ x: Math.max(24, Math.min(this.W - 24, x + (atY != null ? (Math.random() - .5) * 10 : 0))), y, vy: 24 + Math.random() * 10, ph: Math.random() * TAU, batch });
     }
   }
   step(dt) {
@@ -554,11 +555,43 @@ function renderDecorGrid() {
       <canvas data-deco="${d.id}" aria-hidden="true"></canvas>
       <span class="name">${own ? esc(d.name) : "Not yet"}</span>
       ${own ? tankToggle("decor", d.id, inTank) : `<span class="desc">🔒 at ${d.earn} food earned</span>`}
+      ${inTank ? "" : `<button type="button" class="btn ghost small preview-btn" data-preview="${d.id}" aria-label="Preview ${esc(d.name)} in your aquarium">👀 Preview</button>`}
     </div>`;
   }).join("");
   $$("#decor-grid canvas").forEach(cv => drawDecoThumb(cv, cv.dataset.deco));
+  $$("[data-preview]", $("#decor-grid")).forEach(b => b.onclick = () => previewDecor(b.dataset.preview));
   wireToggles($("#decor-grid"));
 }
+/* Try a decoration before adding it: a small pop-up shows your own tank (your fish and
+   decorations) with the new piece in it. Locked pieces can be previewed too. */
+let previewTank = null;
+function previewDecor(id) {
+  const d = DECOR_BY[id], A = S.aquarium, own = A.unlocked_decoration_ids.includes(id), pop = $("#deco-preview");
+  closeJar(); $("#dp-title").textContent = d.name;
+  const note = $("#dp-note"); note.hidden = own; note.textContent = own ? "" : `Unlocks at ${d.earn} fish food earned. Here's a sneak peek.`;
+  const add = $("#dp-add"); add.hidden = !own;
+  add.onclick = () => { closePreview(); setInTank("decor", id, true); toast(`${d.name} added to your aquarium`); };
+  $("#dp-close").onclick = closePreview;
+  pop.onclick = e => { if (e.target === pop) closePreview(); };
+  pop.hidden = false;
+  const base = [...A.tank_decor_ids], fish = [...A.tank_fish_ids];
+  const show = withIt => {
+    $$("[data-dp]", pop).forEach(b => b.setAttribute("aria-pressed", String((b.dataset.dp === "with") === withIt)));
+    previewTank.opts = { decor: withIt ? [...base, id] : base, only: fish };
+    previewTank.decor = new Set(previewTank.opts.decor); previewTank.layout(); previewTank.draw();
+  };
+  if (!previewTank) previewTank = Tanks.add(new Tank($("#dp-tank"), { decor: [...base, id], only: fish }));
+  else { previewTank.opts = { decor: [...base, id], only: fish }; previewTank.fish = []; }
+  $$("[data-dp]", pop).forEach(b => b.onclick = () => show(b.dataset.dp === "with"));
+  requestAnimationFrame(() => { previewTank.resize(); previewTank.sync(); show(true); Tanks.visibilityChanged(); });
+  (own ? add : $("#dp-close")).focus();
+}
+function closePreview() {
+  const pop = $("#deco-preview"); if (!pop || pop.hidden) return;
+  pop.hidden = true; Tanks.visibilityChanged();
+}
+const endPreview = () => { closePreview(); closeJar(); };
+document.addEventListener("keydown", e => { if (e.key === "Escape") closePreview(); });
 function renderAquariumView() {
   const P = S.aquarium.progression_state;
   const nextFish = FISH.find(f => !S.aquarium.owned_fish_ids.includes(f.id)), nextDeco = DECOR.find(d => !S.aquarium.unlocked_decoration_ids.includes(d.id));
@@ -566,20 +599,124 @@ function renderAquariumView() {
     nextDeco ? `Next decoration after ${nextDeco.earn - P.total_earned} more fish food earned.` : "Every decoration is found."].join(" ");
   $("#reward-rules").innerHTML = Object.entries(REWARDS).filter(([k]) => k !== "welcome").map(([, r]) => `<li>${esc(r.label)}: <b>+${r.amount}</b> <span class="muted">(${esc(r.per)})</span></li>`).join("");
   renderFishGrid(); renderDecorGrid();
-  $("#feed-btn").disabled = feeding;
+  renderJar();
 }
 let feeding = false;
-function feedFish(atX) {
+/* Feeding: drag a pinch of food from the jar and let go over the water (or tap the jar
+   or the water). Each pinch uses 1 fish food and drops 3 pellets where you let go. */
+function feedFish(atX, atY) {
   const A = S.aquarium;
-  if (feeding) return;
-  if (A.fish_food_balance <= 0) { $("#feed-status").innerHTML = "You're out of fish food. Check in, read a lesson card or review a report to earn more. Your fish are perfectly fine in the meantime."; return; }
+  closeJar();  // any way of feeding (incl. tapping the water) puts the jar away
+  if (feeding) return false;
+  if (A.fish_food_balance <= 0) { $("#feed-status").innerHTML = "You're out of fish food. Check in, read a lesson card or review a report to earn more. Your fish are perfectly fine in the meantime."; return false; }
   A.fish_food_balance -= 1; A.progression_state.feedings += 1; save(); refreshFood();
-  feeding = true; $("#feed-btn").disabled = true;
+  feeding = true; renderJar();
   $("#feed-status").textContent = "Food's in! Watch them race for it…";
-  mainTank.drop(atX != null ? 1 : 3, atX, () => {
-    feeding = false; $("#feed-btn").disabled = false;
-    $("#feed-status").innerHTML = "All gone. Your fish enjoyed that. 🫧";
+  mainTank.drop(3, atX, () => {
+    feeding = false; renderJar();
+    $("#feed-status").innerHTML = "All gone. Your fish enjoyed that. 🫧 Grab another pinch any time.";
     updateProgress(true); save(); renderAquariumView();
+  }, atY);
+  return true;
+}
+function renderJar() {
+  const jar = $("#food-jar"); if (!jar) return;
+  const n = S.aquarium.fish_food_balance;
+  jar.classList.toggle("empty", n <= 0); jar.classList.toggle("busy", feeding);
+  jar.setAttribute("aria-label", n > 0 ? `Food jar, ${n} left. Drag a pinch into the water, or press to drop one.` : "Food jar is empty");
+  $(".jar-fill", jar).style.height = `${Math.min(100, 18 + n * 9)}%`;
+}
+/* Tap the jar: it pops up big, the lid comes off and a hint says "grab a pinch".
+   Press on the open jar, drag your finger over the water and let go. On a computer you can
+   also drag straight from the small jar. Enter/Space on the open jar drops a pinch for you. */
+let jarOpen = false;
+function openJar(byKey) {
+  if (jarOpen || feeding || $$(".overlay:not([hidden])").length) return;
+  if (S.aquarium.fish_food_balance <= 0) { feedFish(); return; }
+  const stage = $("#jar-stage"), small = $("#food-jar"), big = $("#jar-big"), tankEl = $("#tank-main");
+  jarOpen = true; document.body.classList.add("jar-open");
+  // bring the tank into view first (instantly, so the jar can fly from the right spot)
+  const vis = visibleBox(tankEl), tr = tankEl.getBoundingClientRect();
+  if (vis.h < Math.min(tr.height, vis.room) * .75) tankEl.scrollIntoView({ behavior: "auto", block: "start" });
+  stage.hidden = false; placeJar();
+  const sb = small.getBoundingClientRect(), bb = big.getBoundingClientRect();
+  big.style.setProperty("--from-x", `${sb.left + sb.width / 2 - (bb.left + bb.width / 2)}px`);
+  big.style.setProperty("--from-y", `${sb.top + sb.height / 2 - (bb.top + bb.height / 2)}px`);
+  stage.classList.remove("show"); void stage.offsetWidth; stage.classList.add("show");
+  $("#jar-hint").textContent = "Grab a pinch 🤏";
+  $("#jar-big-count").textContent = S.aquarium.fish_food_balance;
+  tankEl.classList.add("drop-target");
+  const scrim = $("#jar-scrim"); scrim.hidden = false; requestAnimationFrame(() => scrim.classList.add("show"));
+  if (byKey) big.focus({ preventScroll: true });
+}
+/* Where the open jar goes: in the gap under the tank if there's room, otherwise
+   floating over the tank's bottom-right corner (above the water, fully on screen). */
+function visibleBox(el) {
+  const r = el.getBoundingClientRect(), top = $(".mobile-brand")?.getBoundingClientRect().bottom || 0;
+  const tab = $(".tabbar"), bottom = tab && tab.offsetParent ? tab.getBoundingClientRect().top : innerHeight;
+  return { h: Math.max(0, Math.min(r.bottom, bottom) - Math.max(r.top, top)), room: bottom - top, top, bottom };
+}
+function placeJar() {
+  const stage = $("#jar-stage"), tr = $("#tank-main").getBoundingClientRect(), v = visibleBox($("#tank-main"));
+  const w = stage.offsetWidth, h = stage.offsetHeight, gap = v.bottom - tr.bottom;
+  let x, y, over = false;
+  if (gap >= h + 16) { x = tr.left + tr.width / 2 - w / 2; y = tr.bottom + (gap - h) / 2; }
+  else { over = true; x = tr.right - w - 14; y = Math.min(tr.bottom, v.bottom) - h - 10; }
+  y = Math.max(v.top + 8, Math.min(y, v.bottom - h - 8)); x = Math.max(8, Math.min(x, innerWidth - w - 8));
+  stage.style.left = `${x}px`; stage.style.top = `${y}px`; stage.classList.toggle("over-tank", over);
+}
+addEventListener("resize", () => { if (jarOpen) placeJar(); });
+function closeJar() {
+  if (!jarOpen) return;
+  jarOpen = false; document.body.classList.remove("jar-open");
+  const stage = $("#jar-stage"), scrim = $("#jar-scrim"); stage.classList.remove("show"); stage.classList.add("closing"); scrim.classList.remove("show");
+  $("#tank-main").classList.remove("drop-target", "drop-ready");
+  setTimeout(() => { stage.classList.remove("closing"); if (!jarOpen) { stage.hidden = true; scrim.hidden = true; } }, 260);
+}
+function attachPinchDrag(src, { onTap, onDrop, onMiss }) {
+  const tankEl = $("#tank-main"); let drag = null;
+  const overTank = (x, y) => { const b = tankEl.getBoundingClientRect(); return x > b.left && x < b.right && y > b.top && y < b.bottom ? b : null; };
+  const place = (p, x, y) => p.style.transform = `translate(${x - 16}px, ${y - 40}px)`;  // sits just above the fingertip
+  src.addEventListener("pointerdown", e => {
+    if (feeding || S.aquarium.fish_food_balance <= 0) return;
+    e.preventDefault();
+    const p = document.createElement("div"); p.className = "drag-pinch"; p.innerHTML = `<i></i><i></i><i></i>`;
+    document.body.appendChild(p); place(p, e.clientX, e.clientY);
+    drag = { p, x0: e.clientX, y0: e.clientY, moved: false };
+    src.setPointerCapture(e.pointerId); src.classList.add("lifting");
   });
+  src.addEventListener("pointermove", e => {
+    if (!drag) return;
+    if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 6) drag.moved = true;
+    place(drag.p, e.clientX, e.clientY);
+    tankEl.classList.toggle("drop-ready", !!overTank(e.clientX, e.clientY - 24));
+  });
+  const end = (e, cancelled) => {
+    if (!drag) return;
+    const d = drag; drag = null; src.classList.remove("lifting"); tankEl.classList.remove("drop-ready");
+    const b = !cancelled && overTank(e.clientX, e.clientY - 24);
+    if (b && d.moved) { d.p.remove(); onDrop(e.clientX - b.left, e.clientY - 24 - b.top); return; }
+    if (!d.moved && !cancelled) { d.p.remove(); onTap(); return; }
+    const sb = src.getBoundingClientRect();
+    d.p.style.transition = "transform .35s ease-in, opacity .35s";
+    d.p.style.transform = `translate(${sb.left + sb.width / 2 - 16}px, ${sb.top + 10}px) scale(.5)`; d.p.style.opacity = "0";
+    setTimeout(() => d.p.remove(), 380);
+    if (!cancelled) onMiss();
+  };
+  src.addEventListener("pointerup", e => end(e, false));
+  src.addEventListener("pointercancel", e => end(e, true));
+}
+function wireFoodJar() {
+  const small = $("#food-jar"), big = $("#jar-big"); if (!small) return;
+  const miss = () => { $("#jar-hint").textContent = "Let go over the water 🫧"; $("#feed-status").textContent = "Let go over the water to feed your fish."; };
+  const drop = (x, y) => feedFish(x, y);
+  attachPinchDrag(small, { onTap: openJar, onDrop: drop, onMiss: miss });
+  attachPinchDrag(big, { onTap: () => { $("#jar-hint").textContent = "Hold, then drag into the water 👆"; }, onDrop: drop, onMiss: miss });
+  small.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openJar(true); } });
+  big.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); feedFish(); } });
+  $("#jar-close").onclick = closeJar; $("#jar-scrim").onclick = closeJar;
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeJar(); });
+  document.addEventListener("pointerdown", e => { if (jarOpen && !e.target.closest("#jar-stage, #tank-main, #food-jar")) closeJar(); });
+  renderJar();
 }
 let mainTank;

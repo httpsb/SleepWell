@@ -13,6 +13,8 @@ A mindful sleep awareness and reflection prototype: an aquarium that grows with 
 | `scripts/adapters/` | One adapter per export format; each wraps an open-source parser. |
 | `scripts/sleep_model.py` | Groups sleep into nights and writes the plain-language insights. |
 | `scripts/make_sample_exports.py` | Makes synthetic Apple and Samsung exports for demos and tests. |
+| `scripts/fetch_knowledge.py` | Fetches draft sleep-education cards from MedlinePlus and PubMed for review. |
+| `app/knowledge_cards.json` | Fetched cards and their review status (created by the script). Only approved cards are built into the app. |
 | `tests/` | Pipeline tests (synthetic data generated inside the tests only). |
 
 ## Run it locally
@@ -94,6 +96,23 @@ Output: `sleep_data.json` (schema 2.0) with one entry per night (times, segments
 
 ### Tested with
 Synthetic exports only so far (`tests/`). If you try it with a real export and something looks off, please open an issue with the `inspect` output (it contains no health values).
+
+## Marina's knowledge cards (MedlinePlus and PubMed)
+
+Marina only answers from lesson cards. Besides the hand-written ones, you can pull new material from two free, official sources:
+
+- **MedlinePlus** health topics (US National Library of Medicine): free, no key, up to 85 requests per minute.
+- **PubMed** via NCBI E-utilities: free, up to 3 requests per second without a key (10 with a free NCBI API key).
+
+```bash
+python scripts/fetch_knowledge.py fetch          # saves DRAFT cards to app/knowledge_cards.json
+python scripts/fetch_knowledge.py list           # see each card's id and status
+# open app/knowledge_cards.json and rewrite "title", "summary" and "answer" in plain, calm language
+python scripts/fetch_knowledge.py approve mp-healthysleep pm-25454674
+python build.py                                  # approved cards appear in the app and Marina can cite them
+```
+
+Drafts never reach the app. Fetching again never overwrites cards you've edited. Run the script on your own computer: the Claude artifact can't call outside websites, so the cards are built into the page instead.
 
 ## Integrity rules built in
 

@@ -7,21 +7,21 @@ function renderPrefs() {
 const CONFIRMS = {
   "reset-aquarium": ["Reset the aquarium? Fish food, fish and reward history go back to the start.", () => { S.aquarium = freshAquarium(); award("welcome", "welcome"); updateProgress(false); Tanks.list.forEach(t => t.fish = []); Tanks.syncAll(); toast("Aquarium reset"); }],
   "delete-entries": ["Delete all your check-ins and bedtime notes? This can't be undone.", () => { S.checkins = []; S.bedNotes = []; toast("Your entries were deleted"); }],
-  "remove-sleep": ["Remove the sleep file you loaded?", () => { S.sleep = null; selectedNight = null; toast("Sleep file removed"); }],
+  "remove-sleep": ["Remove the sleep file you loaded?", () => { S.sleep = null; selectedNight = null; renderDataSettings(); toast("Sleep file removed"); }],
 };
 function wire() {
   document.addEventListener("click", e => {
     const n = e.target.closest("[data-nav]"); if (n) { e.preventDefault(); go(n.dataset.nav); }
   });
   window.addEventListener("hashchange", () => go(location.hash.slice(1), false));
-  $("#feed-btn").onclick = () => feedFish();
+  wireFoodJar();
   $("#breath-btn").onclick = toggleBreath;
   $("#hdr-sound").onclick = () => Amb.playing ? Amb.pause() : Amb.play();
   $("#motion-on").onclick = () => { S.prefs.motion = "full"; save(); applyMotion(); renderPrefs(); Tanks.visibilityChanged(); toast("Animations are on. You can change this in Settings."); };
   $("#bed-note-save").onclick = () => {
     const t = $("#bed-note").value.trim(); if (!t) { $("#bed-note-status").textContent = "Nothing to save yet."; return; }
     S.bedNotes.push({ id: uid(), date: dayKey(), text: t.slice(0, 1000), source_type: "user_input", created_at: new Date().toISOString() }); save();
-    $("#bed-note").value = ""; $("#bed-note-status").textContent = "Saved. It can wait until morning.";
+    $("#bed-note").value = ""; $("#bed-note-status").textContent = "Your note was saved. It will be useful for reflections";
   };
   $("#ready-bed").onclick = () => { $("#goodnight").hidden = false; $("#gn-close").focus(); };
   $("#gn-close").onclick = () => { $("#goodnight").hidden = true; };
@@ -39,11 +39,11 @@ function wire() {
   });
   $("#chat-form").onsubmit = e => { e.preventDefault(); if (!$("#chat-send").disabled) sendChat($("#chat-input").value); };
   $("#chat-input").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("#chat-form").requestSubmit(); } });
-  $("#chat-clear").onclick = () => { chatTurns = []; renderHistory(); greet(); };
+  $("#chat-clear").onclick = () => { chatAbort?.abort(); chatTurns = []; chatThinking = false; $("#chat-send").disabled = false; renderHistory(); };
   $("#suggestions").innerHTML = SUGGESTED.map(q => `<button class="chip" style="border:1px solid var(--line-strong);cursor:pointer" data-q="${esc(q)}">${esc(q)}</button>`).join("");
   $$("[data-q]").forEach(b => b.onclick = () => sendChat(b.dataset.q));
 }
-function greet() { showCloud({ message: "Hi, I'm Marina! Ask me anything about sleep, or about what the overnight report shows. I can't diagnose anything, but I'm happy to explain, and to listen.", origin: "app" }); }
+function greet() { renderHistory(); }
 
 async function connectClaude() {
   try {
@@ -75,7 +75,7 @@ function init() {
   $$(".mermaid-mini svg").forEach(s => { s.style.width = "100%"; s.style.height = "auto"; });
   loadArt(() => { Tanks.list.forEach(t => t.draw()); if (!$("#v-aquarium").hidden) renderFishGrid(); });
   buildCheckinForm(); wire(); applyMotion(); renderPrefs(); renderKB(); renderAmb(); renderHistory(); greet();
-  mainTank = Tanks.add(new Tank($("#tank-main"), { interactive: true, onTap: x => feedFish(x) }));
+  mainTank = Tanks.add(new Tank($("#tank-main"), { interactive: true, onTap: (x, y) => feedFish(x, y) }));
   Tanks.add(new Tank($("#tank-preview")));
   Tanks.add(new Tank($("#tank-night")));
   refreshFood();
