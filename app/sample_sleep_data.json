@@ -1,12 +1,11 @@
 {
  "schema_version": "2.0",
  "kind": "sleepwell_nights",
- "generated_at": "2026-11-30T05:46:35.416530+00:00",
+ "generated_at": "2026-11-30T06:31:58.025867+00:00",
  "synthetic": true,
  "sources": [
   {
    "platform": "apple_health",
-   "file": "export.zip",
    "notes": [
     "Apple Health: 351 sleep records from Apple Watch, iPhone."
    ]
@@ -21,8 +20,8 @@
  },
  "rules": [
   {
-   "id": "stages_merged",
-   "rule": "Light/core, deep and REM labels are combined into \"asleep\".",
+   "id": "stages_as_labelled",
+   "rule": "Sleep stages (core/light, deep, REM) are shown exactly as the watch labelled them, in the Journal's stage chart only. Every total and insight counts them all as \"asleep\".",
    "basis": "Wrist devices agree with lab sleep studies far less on individual stages than on sleep vs wake (\"A Validation of Six Wearable Devices for Estimating Sleep, Heart Rate and Heart Rate Variability in Healthy Adults\", 2022, https://pmc.ncbi.nlm.nih.gov/articles/PMC9412437).",
    "official": true
   },
@@ -154,6 +153,152 @@
      "end_min": 473
     }
    ],
+   "stages": {
+    "available": true,
+    "names": {
+     "light": "Core",
+     "deep": "Deep",
+     "rem": "REM",
+     "awake": "Awake",
+     "unspecified": "Asleep (no stage)",
+     "no_data": "No data"
+    },
+    "minutes": {
+     "awake": 5,
+     "rem": 144,
+     "light": 218,
+     "deep": 73,
+     "unspecified": 0,
+     "no_data": 0
+    },
+    "segments": [
+     {
+      "stage": "light",
+      "start_min": 23,
+      "end_min": 43
+     },
+     {
+      "stage": "deep",
+      "start_min": 43,
+      "end_min": 59
+     },
+     {
+      "stage": "light",
+      "start_min": 59,
+      "end_min": 77
+     },
+     {
+      "stage": "rem",
+      "start_min": 77,
+      "end_min": 89
+     },
+     {
+      "stage": "awake",
+      "start_min": 89,
+      "end_min": 90
+     },
+     {
+      "stage": "light",
+      "start_min": 90,
+      "end_min": 106
+     },
+     {
+      "stage": "deep",
+      "start_min": 106,
+      "end_min": 130
+     },
+     {
+      "stage": "light",
+      "start_min": 130,
+      "end_min": 152
+     },
+     {
+      "stage": "rem",
+      "start_min": 152,
+      "end_min": 169
+     },
+     {
+      "stage": "awake",
+      "start_min": 169,
+      "end_min": 171
+     },
+     {
+      "stage": "light",
+      "start_min": 171,
+      "end_min": 200
+     },
+     {
+      "stage": "deep",
+      "start_min": 200,
+      "end_min": 227
+     },
+     {
+      "stage": "light",
+      "start_min": 227,
+      "end_min": 243
+     },
+     {
+      "stage": "rem",
+      "start_min": 243,
+      "end_min": 270
+     },
+     {
+      "stage": "awake",
+      "start_min": 270,
+      "end_min": 272
+     },
+     {
+      "stage": "light",
+      "start_min": 272,
+      "end_min": 292
+     },
+     {
+      "stage": "deep",
+      "start_min": 292,
+      "end_min": 293
+     },
+     {
+      "stage": "light",
+      "start_min": 293,
+      "end_min": 304
+     },
+     {
+      "stage": "rem",
+      "start_min": 304,
+      "end_min": 331
+     },
+     {
+      "stage": "light",
+      "start_min": 331,
+      "end_min": 348
+     },
+     {
+      "stage": "deep",
+      "start_min": 348,
+      "end_min": 353
+     },
+     {
+      "stage": "light",
+      "start_min": 353,
+      "end_min": 373
+     },
+     {
+      "stage": "rem",
+      "start_min": 373,
+      "end_min": 403
+     },
+     {
+      "stage": "light",
+      "start_min": 403,
+      "end_min": 432
+     },
+     {
+      "stage": "rem",
+      "start_min": 432,
+      "end_min": 463
+     }
+    ]
+   },
    "wakes": [],
    "insights": [
     {
@@ -200,7 +345,7 @@
    "caveats": [
     "These times come from your watch's own sleep tracking (Apple Watch).",
     "Wearables are good at telling sleep from wake overall, but they can miss short wake-ups or count lying still as sleep.",
-    "Your watch also labels sleep stages such as deep or REM. SleepWell combines them into \"asleep\", because wrist devices estimate stages much less reliably than a lab sleep study.",
+    "Sleep stages are shown as your watch labelled them. Wrist devices estimate stages much less reliably than a lab sleep study, so read them as a rough picture.",
     "This is not a sleep score or a diagnosis."
    ]
   },
@@ -270,6 +415,132 @@
      "end_min": 476
     }
    ],
+   "stages": {
+    "available": true,
+    "names": {
+     "light": "Core",
+     "deep": "Deep",
+     "rem": "REM",
+     "awake": "Awake",
+     "unspecified": "Asleep (no stage)",
+     "no_data": "No data"
+    },
+    "minutes": {
+     "awake": 0,
+     "rem": 126,
+     "light": 219,
+     "deep": 96,
+     "unspecified": 0,
+     "no_data": 0
+    },
+    "segments": [
+     {
+      "stage": "light",
+      "start_min": 13,
+      "end_min": 32
+     },
+     {
+      "stage": "deep",
+      "start_min": 32,
+      "end_min": 58
+     },
+     {
+      "stage": "light",
+      "start_min": 58,
+      "end_min": 76
+     },
+     {
+      "stage": "rem",
+      "start_min": 76,
+      "end_min": 94
+     },
+     {
+      "stage": "light",
+      "start_min": 94,
+      "end_min": 113
+     },
+     {
+      "stage": "deep",
+      "start_min": 113,
+      "end_min": 148
+     },
+     {
+      "stage": "light",
+      "start_min": 148,
+      "end_min": 160
+     },
+     {
+      "stage": "rem",
+      "start_min": 160,
+      "end_min": 179
+     },
+     {
+      "stage": "light",
+      "start_min": 179,
+      "end_min": 196
+     },
+     {
+      "stage": "deep",
+      "start_min": 196,
+      "end_min": 221
+     },
+     {
+      "stage": "light",
+      "start_min": 221,
+      "end_min": 231
+     },
+     {
+      "stage": "rem",
+      "start_min": 231,
+      "end_min": 256
+     },
+     {
+      "stage": "light",
+      "start_min": 256,
+      "end_min": 280
+     },
+     {
+      "stage": "deep",
+      "start_min": 280,
+      "end_min": 287
+     },
+     {
+      "stage": "light",
+      "start_min": 287,
+      "end_min": 301
+     },
+     {
+      "stage": "rem",
+      "start_min": 301,
+      "end_min": 330
+     },
+     {
+      "stage": "light",
+      "start_min": 330,
+      "end_min": 354
+     },
+     {
+      "stage": "deep",
+      "start_min": 354,
+      "end_min": 357
+     },
+     {
+      "stage": "light",
+      "start_min": 357,
+      "end_min": 380
+     },
+     {
+      "stage": "rem",
+      "start_min": 380,
+      "end_min": 415
+     },
+     {
+      "stage": "light",
+      "start_min": 415,
+      "end_min": 454
+     }
+    ]
+   },
    "wakes": [],
    "insights": [
     {
@@ -308,7 +579,7 @@
    "caveats": [
     "These times come from your watch's own sleep tracking (Apple Watch).",
     "Wearables are good at telling sleep from wake overall, but they can miss short wake-ups or count lying still as sleep.",
-    "Your watch also labels sleep stages such as deep or REM. SleepWell combines them into \"asleep\", because wrist devices estimate stages much less reliably than a lab sleep study.",
+    "Sleep stages are shown as your watch labelled them. Wrist devices estimate stages much less reliably than a lab sleep study, so read them as a rough picture.",
     "This is not a sleep score or a diagnosis."
    ]
   },
@@ -428,6 +699,157 @@
      "end_min": 454
     }
    ],
+   "stages": {
+    "available": true,
+    "names": {
+     "light": "Core",
+     "deep": "Deep",
+     "rem": "REM",
+     "awake": "Awake",
+     "unspecified": "Asleep (no stage)",
+     "no_data": "No data"
+    },
+    "minutes": {
+     "awake": 33,
+     "rem": 117,
+     "light": 190,
+     "deep": 85,
+     "unspecified": 0,
+     "no_data": 0
+    },
+    "segments": [
+     {
+      "stage": "light",
+      "start_min": 11,
+      "end_min": 28
+     },
+     {
+      "stage": "deep",
+      "start_min": 28,
+      "end_min": 46
+     },
+     {
+      "stage": "light",
+      "start_min": 46,
+      "end_min": 56
+     },
+     {
+      "stage": "rem",
+      "start_min": 56,
+      "end_min": 74
+     },
+     {
+      "stage": "awake",
+      "start_min": 74,
+      "end_min": 75
+     },
+     {
+      "stage": "light",
+      "start_min": 75,
+      "end_min": 96
+     },
+     {
+      "stage": "deep",
+      "start_min": 96,
+      "end_min": 128
+     },
+     {
+      "stage": "light",
+      "start_min": 128,
+      "end_min": 139
+     },
+     {
+      "stage": "rem",
+      "start_min": 139,
+      "end_min": 159
+     },
+     {
+      "stage": "light",
+      "start_min": 159,
+      "end_min": 187
+     },
+     {
+      "stage": "deep",
+      "start_min": 187,
+      "end_min": 218
+     },
+     {
+      "stage": "awake",
+      "start_min": 218,
+      "end_min": 246
+     },
+     {
+      "stage": "light",
+      "start_min": 246,
+      "end_min": 269
+     },
+     {
+      "stage": "rem",
+      "start_min": 269,
+      "end_min": 291
+     },
+     {
+      "stage": "awake",
+      "start_min": 291,
+      "end_min": 292
+     },
+     {
+      "stage": "light",
+      "start_min": 292,
+      "end_min": 321
+     },
+     {
+      "stage": "deep",
+      "start_min": 321,
+      "end_min": 323
+     },
+     {
+      "stage": "light",
+      "start_min": 323,
+      "end_min": 335
+     },
+     {
+      "stage": "rem",
+      "start_min": 335,
+      "end_min": 361
+     },
+     {
+      "stage": "awake",
+      "start_min": 361,
+      "end_min": 362
+     },
+     {
+      "stage": "light",
+      "start_min": 362,
+      "end_min": 386
+     },
+     {
+      "stage": "deep",
+      "start_min": 386,
+      "end_min": 388
+     },
+     {
+      "stage": "light",
+      "start_min": 388,
+      "end_min": 398
+     },
+     {
+      "stage": "rem",
+      "start_min": 398,
+      "end_min": 429
+     },
+     {
+      "stage": "awake",
+      "start_min": 429,
+      "end_min": 431
+     },
+     {
+      "stage": "light",
+      "start_min": 431,
+      "end_min": 436
+     }
+    ]
+   },
    "wakes": [
     {
      "start_min": 218,
@@ -481,7 +903,7 @@
    "caveats": [
     "These times come from your watch's own sleep tracking (Apple Watch).",
     "Wearables are good at telling sleep from wake overall, but they can miss short wake-ups or count lying still as sleep.",
-    "Your watch also labels sleep stages such as deep or REM. SleepWell combines them into \"asleep\", because wrist devices estimate stages much less reliably than a lab sleep study.",
+    "Sleep stages are shown as your watch labelled them. Wrist devices estimate stages much less reliably than a lab sleep study, so read them as a rough picture.",
     "This is not a sleep score or a diagnosis."
    ]
   },
@@ -591,6 +1013,167 @@
      "end_min": 444
     }
    ],
+   "stages": {
+    "available": true,
+    "names": {
+     "light": "Core",
+     "deep": "Deep",
+     "rem": "REM",
+     "awake": "Awake",
+     "unspecified": "Asleep (no stage)",
+     "no_data": "No data"
+    },
+    "minutes": {
+     "awake": 6,
+     "rem": 133,
+     "light": 202,
+     "deep": 76,
+     "unspecified": 0,
+     "no_data": 0
+    },
+    "segments": [
+     {
+      "stage": "light",
+      "start_min": 25,
+      "end_min": 46
+     },
+     {
+      "stage": "deep",
+      "start_min": 46,
+      "end_min": 69
+     },
+     {
+      "stage": "light",
+      "start_min": 69,
+      "end_min": 81
+     },
+     {
+      "stage": "rem",
+      "start_min": 81,
+      "end_min": 97
+     },
+     {
+      "stage": "awake",
+      "start_min": 97,
+      "end_min": 98
+     },
+     {
+      "stage": "light",
+      "start_min": 98,
+      "end_min": 116
+     },
+     {
+      "stage": "deep",
+      "start_min": 116,
+      "end_min": 134
+     },
+     {
+      "stage": "light",
+      "start_min": 134,
+      "end_min": 149
+     },
+     {
+      "stage": "rem",
+      "start_min": 149,
+      "end_min": 166
+     },
+     {
+      "stage": "awake",
+      "start_min": 166,
+      "end_min": 167
+     },
+     {
+      "stage": "light",
+      "start_min": 167,
+      "end_min": 183
+     },
+     {
+      "stage": "deep",
+      "start_min": 183,
+      "end_min": 205
+     },
+     {
+      "stage": "light",
+      "start_min": 205,
+      "end_min": 216
+     },
+     {
+      "stage": "rem",
+      "start_min": 216,
+      "end_min": 242
+     },
+     {
+      "stage": "light",
+      "start_min": 242,
+      "end_min": 259
+     },
+     {
+      "stage": "deep",
+      "start_min": 259,
+      "end_min": 261
+     },
+     {
+      "stage": "light",
+      "start_min": 261,
+      "end_min": 276
+     },
+     {
+      "stage": "rem",
+      "start_min": 276,
+      "end_min": 303
+     },
+     {
+      "stage": "awake",
+      "start_min": 303,
+      "end_min": 306
+     },
+     {
+      "stage": "light",
+      "start_min": 306,
+      "end_min": 335
+     },
+     {
+      "stage": "deep",
+      "start_min": 335,
+      "end_min": 339
+     },
+     {
+      "stage": "light",
+      "start_min": 339,
+      "end_min": 356
+     },
+     {
+      "stage": "rem",
+      "start_min": 356,
+      "end_min": 385
+     },
+     {
+      "stage": "awake",
+      "start_min": 385,
+      "end_min": 386
+     },
+     {
+      "stage": "light",
+      "start_min": 386,
+      "end_min": 405
+     },
+     {
+      "stage": "deep",
+      "start_min": 405,
+      "end_min": 412
+     },
+     {
+      "stage": "light",
+      "start_min": 412,
+      "end_min": 424
+     },
+     {
+      "stage": "rem",
+      "start_min": 424,
+      "end_min": 442
+     }
+    ]
+   },
    "wakes": [],
    "insights": [
     {
@@ -637,7 +1220,7 @@
    "caveats": [
     "These times come from your watch's own sleep tracking (Apple Watch).",
     "Wearables are good at telling sleep from wake overall, but they can miss short wake-ups or count lying still as sleep.",
-    "Your watch also labels sleep stages such as deep or REM. SleepWell combines them into \"asleep\", because wrist devices estimate stages much less reliably than a lab sleep study.",
+    "Sleep stages are shown as your watch labelled them. Wrist devices estimate stages much less reliably than a lab sleep study, so read them as a rough picture.",
     "This is not a sleep score or a diagnosis."
    ]
   },
@@ -737,6 +1320,137 @@
      "end_min": 435
     }
    ],
+   "stages": {
+    "available": true,
+    "names": {
+     "light": "Core",
+     "deep": "Deep",
+     "rem": "REM",
+     "awake": "Awake",
+     "unspecified": "Asleep (no stage)",
+     "no_data": "No data"
+    },
+    "minutes": {
+     "awake": 5,
+     "rem": 82,
+     "light": 221,
+     "deep": 98,
+     "unspecified": 0,
+     "no_data": 0
+    },
+    "segments": [
+     {
+      "stage": "light",
+      "start_min": 17,
+      "end_min": 47
+     },
+     {
+      "stage": "deep",
+      "start_min": 47,
+      "end_min": 79
+     },
+     {
+      "stage": "light",
+      "start_min": 79,
+      "end_min": 99
+     },
+     {
+      "stage": "rem",
+      "start_min": 99,
+      "end_min": 113
+     },
+     {
+      "stage": "awake",
+      "start_min": 113,
+      "end_min": 114
+     },
+     {
+      "stage": "light",
+      "start_min": 114,
+      "end_min": 141
+     },
+     {
+      "stage": "deep",
+      "start_min": 141,
+      "end_min": 166
+     },
+     {
+      "stage": "light",
+      "start_min": 166,
+      "end_min": 188
+     },
+     {
+      "stage": "rem",
+      "start_min": 188,
+      "end_min": 206
+     },
+     {
+      "stage": "awake",
+      "start_min": 206,
+      "end_min": 209
+     },
+     {
+      "stage": "light",
+      "start_min": 209,
+      "end_min": 239
+     },
+     {
+      "stage": "deep",
+      "start_min": 239,
+      "end_min": 271
+     },
+     {
+      "stage": "light",
+      "start_min": 271,
+      "end_min": 293
+     },
+     {
+      "stage": "rem",
+      "start_min": 293,
+      "end_min": 319
+     },
+     {
+      "stage": "light",
+      "start_min": 319,
+      "end_min": 337
+     },
+     {
+      "stage": "deep",
+      "start_min": 337,
+      "end_min": 341
+     },
+     {
+      "stage": "light",
+      "start_min": 341,
+      "end_min": 357
+     },
+     {
+      "stage": "rem",
+      "start_min": 357,
+      "end_min": 381
+     },
+     {
+      "stage": "awake",
+      "start_min": 381,
+      "end_min": 382
+     },
+     {
+      "stage": "light",
+      "start_min": 382,
+      "end_min": 401
+     },
+     {
+      "stage": "deep",
+      "start_min": 401,
+      "end_min": 406
+     },
+     {
+      "stage": "light",
+      "start_min": 406,
+      "end_min": 423
+     }
+    ]
+   },
    "wakes": [],
    "insights": [
     {
@@ -783,7 +1497,7 @@
    "caveats": [
     "These times come from your watch's own sleep tracking (Apple Watch).",
     "Wearables are good at telling sleep from wake overall, but they can miss short wake-ups or count lying still as sleep.",
-    "Your watch also labels sleep stages such as deep or REM. SleepWell combines them into \"asleep\", because wrist devices estimate stages much less reliably than a lab sleep study.",
+    "Sleep stages are shown as your watch labelled them. Wrist devices estimate stages much less reliably than a lab sleep study, so read them as a rough picture.",
     "This is not a sleep score or a diagnosis."
    ]
   },
@@ -873,6 +1587,132 @@
      "end_min": 432
     }
    ],
+   "stages": {
+    "available": true,
+    "names": {
+     "light": "Core",
+     "deep": "Deep",
+     "rem": "REM",
+     "awake": "Awake",
+     "unspecified": "Asleep (no stage)",
+     "no_data": "No data"
+    },
+    "minutes": {
+     "awake": 28,
+     "rem": 92,
+     "light": 192,
+     "deep": 87,
+     "unspecified": 0,
+     "no_data": 0
+    },
+    "segments": [
+     {
+      "stage": "light",
+      "start_min": 17,
+      "end_min": 35
+     },
+     {
+      "stage": "deep",
+      "start_min": 35,
+      "end_min": 62
+     },
+     {
+      "stage": "light",
+      "start_min": 62,
+      "end_min": 86
+     },
+     {
+      "stage": "rem",
+      "start_min": 86,
+      "end_min": 103
+     },
+     {
+      "stage": "light",
+      "start_min": 103,
+      "end_min": 128
+     },
+     {
+      "stage": "deep",
+      "start_min": 128,
+      "end_min": 159
+     },
+     {
+      "stage": "light",
+      "start_min": 159,
+      "end_min": 171
+     },
+     {
+      "stage": "awake",
+      "start_min": 171,
+      "end_min": 196
+     },
+     {
+      "stage": "rem",
+      "start_min": 196,
+      "end_min": 216
+     },
+     {
+      "stage": "light",
+      "start_min": 216,
+      "end_min": 243
+     },
+     {
+      "stage": "deep",
+      "start_min": 243,
+      "end_min": 267
+     },
+     {
+      "stage": "light",
+      "start_min": 267,
+      "end_min": 280
+     },
+     {
+      "stage": "rem",
+      "start_min": 280,
+      "end_min": 305
+     },
+     {
+      "stage": "awake",
+      "start_min": 305,
+      "end_min": 308
+     },
+     {
+      "stage": "light",
+      "start_min": 308,
+      "end_min": 337
+     },
+     {
+      "stage": "deep",
+      "start_min": 337,
+      "end_min": 341
+     },
+     {
+      "stage": "light",
+      "start_min": 341,
+      "end_min": 357
+     },
+     {
+      "stage": "rem",
+      "start_min": 357,
+      "end_min": 387
+     },
+     {
+      "stage": "light",
+      "start_min": 387,
+      "end_min": 405
+     },
+     {
+      "stage": "deep",
+      "start_min": 405,
+      "end_min": 406
+     },
+     {
+      "stage": "light",
+      "start_min": 406,
+      "end_min": 416
+     }
+    ]
+   },
    "wakes": [
     {
      "start_min": 171,
@@ -926,7 +1766,7 @@
    "caveats": [
     "These times come from your watch's own sleep tracking (Apple Watch).",
     "Wearables are good at telling sleep from wake overall, but they can miss short wake-ups or count lying still as sleep.",
-    "Your watch also labels sleep stages such as deep or REM. SleepWell combines them into \"asleep\", because wrist devices estimate stages much less reliably than a lab sleep study.",
+    "Sleep stages are shown as your watch labelled them. Wrist devices estimate stages much less reliably than a lab sleep study, so read them as a rough picture.",
     "This is not a sleep score or a diagnosis."
    ]
   },
@@ -1006,6 +1846,152 @@
      "end_min": 485
     }
    ],
+   "stages": {
+    "available": true,
+    "names": {
+     "light": "Core",
+     "deep": "Deep",
+     "rem": "REM",
+     "awake": "Awake",
+     "unspecified": "Asleep (no stage)",
+     "no_data": "No data"
+    },
+    "minutes": {
+     "awake": 2,
+     "rem": 142,
+     "light": 208,
+     "deep": 89,
+     "unspecified": 0,
+     "no_data": 0
+    },
+    "segments": [
+     {
+      "stage": "light",
+      "start_min": 33,
+      "end_min": 56
+     },
+     {
+      "stage": "deep",
+      "start_min": 56,
+      "end_min": 74
+     },
+     {
+      "stage": "light",
+      "start_min": 74,
+      "end_min": 84
+     },
+     {
+      "stage": "rem",
+      "start_min": 84,
+      "end_min": 103
+     },
+     {
+      "stage": "light",
+      "start_min": 103,
+      "end_min": 126
+     },
+     {
+      "stage": "deep",
+      "start_min": 126,
+      "end_min": 160
+     },
+     {
+      "stage": "light",
+      "start_min": 160,
+      "end_min": 176
+     },
+     {
+      "stage": "rem",
+      "start_min": 176,
+      "end_min": 198
+     },
+     {
+      "stage": "light",
+      "start_min": 198,
+      "end_min": 216
+     },
+     {
+      "stage": "deep",
+      "start_min": 216,
+      "end_min": 236
+     },
+     {
+      "stage": "light",
+      "start_min": 236,
+      "end_min": 251
+     },
+     {
+      "stage": "rem",
+      "start_min": 251,
+      "end_min": 272
+     },
+     {
+      "stage": "light",
+      "start_min": 272,
+      "end_min": 291
+     },
+     {
+      "stage": "deep",
+      "start_min": 291,
+      "end_min": 295
+     },
+     {
+      "stage": "light",
+      "start_min": 295,
+      "end_min": 307
+     },
+     {
+      "stage": "rem",
+      "start_min": 307,
+      "end_min": 337
+     },
+     {
+      "stage": "awake",
+      "start_min": 337,
+      "end_min": 339
+     },
+     {
+      "stage": "light",
+      "start_min": 339,
+      "end_min": 362
+     },
+     {
+      "stage": "deep",
+      "start_min": 362,
+      "end_min": 370
+     },
+     {
+      "stage": "light",
+      "start_min": 370,
+      "end_min": 386
+     },
+     {
+      "stage": "rem",
+      "start_min": 386,
+      "end_min": 420
+     },
+     {
+      "stage": "light",
+      "start_min": 420,
+      "end_min": 443
+     },
+     {
+      "stage": "deep",
+      "start_min": 443,
+      "end_min": 448
+     },
+     {
+      "stage": "light",
+      "start_min": 448,
+      "end_min": 458
+     },
+     {
+      "stage": "rem",
+      "start_min": 458,
+      "end_min": 474
+     }
+    ]
+   },
    "wakes": [],
    "insights": [
     {
@@ -1052,7 +2038,7 @@
    "caveats": [
     "These times come from your watch's own sleep tracking (Apple Watch).",
     "Wearables are good at telling sleep from wake overall, but they can miss short wake-ups or count lying still as sleep.",
-    "Your watch also labels sleep stages such as deep or REM. SleepWell combines them into \"asleep\", because wrist devices estimate stages much less reliably than a lab sleep study.",
+    "Sleep stages are shown as your watch labelled them. Wrist devices estimate stages much less reliably than a lab sleep study, so read them as a rough picture.",
     "This is not a sleep score or a diagnosis."
    ]
   },
@@ -1132,6 +2118,132 @@
      "end_min": 436
     }
    ],
+   "stages": {
+    "available": true,
+    "names": {
+     "light": "Core",
+     "deep": "Deep",
+     "rem": "REM",
+     "awake": "Awake",
+     "unspecified": "Asleep (no stage)",
+     "no_data": "No data"
+    },
+    "minutes": {
+     "awake": 2,
+     "rem": 104,
+     "light": 215,
+     "deep": 89,
+     "unspecified": 0,
+     "no_data": 0
+    },
+    "segments": [
+     {
+      "stage": "light",
+      "start_min": 12,
+      "end_min": 32
+     },
+     {
+      "stage": "deep",
+      "start_min": 32,
+      "end_min": 57
+     },
+     {
+      "stage": "light",
+      "start_min": 57,
+      "end_min": 76
+     },
+     {
+      "stage": "rem",
+      "start_min": 76,
+      "end_min": 93
+     },
+     {
+      "stage": "awake",
+      "start_min": 93,
+      "end_min": 95
+     },
+     {
+      "stage": "light",
+      "start_min": 95,
+      "end_min": 114
+     },
+     {
+      "stage": "deep",
+      "start_min": 114,
+      "end_min": 134
+     },
+     {
+      "stage": "light",
+      "start_min": 134,
+      "end_min": 156
+     },
+     {
+      "stage": "rem",
+      "start_min": 156,
+      "end_min": 176
+     },
+     {
+      "stage": "light",
+      "start_min": 176,
+      "end_min": 202
+     },
+     {
+      "stage": "deep",
+      "start_min": 202,
+      "end_min": 235
+     },
+     {
+      "stage": "light",
+      "start_min": 235,
+      "end_min": 252
+     },
+     {
+      "stage": "rem",
+      "start_min": 252,
+      "end_min": 276
+     },
+     {
+      "stage": "light",
+      "start_min": 276,
+      "end_min": 299
+     },
+     {
+      "stage": "deep",
+      "start_min": 299,
+      "end_min": 304
+     },
+     {
+      "stage": "light",
+      "start_min": 304,
+      "end_min": 321
+     },
+     {
+      "stage": "rem",
+      "start_min": 321,
+      "end_min": 349
+     },
+     {
+      "stage": "light",
+      "start_min": 349,
+      "end_min": 378
+     },
+     {
+      "stage": "deep",
+      "start_min": 378,
+      "end_min": 384
+     },
+     {
+      "stage": "light",
+      "start_min": 384,
+      "end_min": 407
+     },
+     {
+      "stage": "rem",
+      "start_min": 407,
+      "end_min": 422
+     }
+    ]
+   },
    "wakes": [],
    "insights": [
     {
@@ -1178,7 +2290,7 @@
    "caveats": [
     "These times come from your watch's own sleep tracking (Apple Watch).",
     "Wearables are good at telling sleep from wake overall, but they can miss short wake-ups or count lying still as sleep.",
-    "Your watch also labels sleep stages such as deep or REM. SleepWell combines them into \"asleep\", because wrist devices estimate stages much less reliably than a lab sleep study.",
+    "Sleep stages are shown as your watch labelled them. Wrist devices estimate stages much less reliably than a lab sleep study, so read them as a rough picture.",
     "This is not a sleep score or a diagnosis."
    ]
   },
@@ -1268,6 +2380,147 @@
      "end_min": 495
     }
    ],
+   "stages": {
+    "available": true,
+    "names": {
+     "light": "Core",
+     "deep": "Deep",
+     "rem": "REM",
+     "awake": "Awake",
+     "unspecified": "Asleep (no stage)",
+     "no_data": "No data"
+    },
+    "minutes": {
+     "awake": 5,
+     "rem": 153,
+     "light": 245,
+     "deep": 65,
+     "unspecified": 0,
+     "no_data": 0
+    },
+    "segments": [
+     {
+      "stage": "light",
+      "start_min": 12,
+      "end_min": 28
+     },
+     {
+      "stage": "deep",
+      "start_min": 28,
+      "end_min": 48
+     },
+     {
+      "stage": "light",
+      "start_min": 48,
+      "end_min": 59
+     },
+     {
+      "stage": "rem",
+      "start_min": 59,
+      "end_min": 75
+     },
+     {
+      "stage": "light",
+      "start_min": 75,
+      "end_min": 104
+     },
+     {
+      "stage": "deep",
+      "start_min": 104,
+      "end_min": 122
+     },
+     {
+      "stage": "light",
+      "start_min": 122,
+      "end_min": 143
+     },
+     {
+      "stage": "rem",
+      "start_min": 143,
+      "end_min": 163
+     },
+     {
+      "stage": "awake",
+      "start_min": 163,
+      "end_min": 166
+     },
+     {
+      "stage": "light",
+      "start_min": 166,
+      "end_min": 195
+     },
+     {
+      "stage": "deep",
+      "start_min": 195,
+      "end_min": 215
+     },
+     {
+      "stage": "light",
+      "start_min": 215,
+      "end_min": 239
+     },
+     {
+      "stage": "rem",
+      "start_min": 239,
+      "end_min": 262
+     },
+     {
+      "stage": "light",
+      "start_min": 262,
+      "end_min": 292
+     },
+     {
+      "stage": "deep",
+      "start_min": 292,
+      "end_min": 298
+     },
+     {
+      "stage": "light",
+      "start_min": 298,
+      "end_min": 311
+     },
+     {
+      "stage": "rem",
+      "start_min": 311,
+      "end_min": 338
+     },
+     {
+      "stage": "light",
+      "start_min": 338,
+      "end_min": 358
+     },
+     {
+      "stage": "deep",
+      "start_min": 358,
+      "end_min": 359
+     },
+     {
+      "stage": "light",
+      "start_min": 359,
+      "end_min": 374
+     },
+     {
+      "stage": "rem",
+      "start_min": 374,
+      "end_min": 407
+     },
+     {
+      "stage": "awake",
+      "start_min": 407,
+      "end_min": 409
+     },
+     {
+      "stage": "light",
+      "start_min": 409,
+      "end_min": 446
+     },
+     {
+      "stage": "rem",
+      "start_min": 446,
+      "end_min": 480
+     }
+    ]
+   },
    "wakes": [],
    "insights": [
     {
@@ -1314,7 +2567,7 @@
    "caveats": [
     "These times come from your watch's own sleep tracking (Apple Watch).",
     "Wearables are good at telling sleep from wake overall, but they can miss short wake-ups or count lying still as sleep.",
-    "Your watch also labels sleep stages such as deep or REM. SleepWell combines them into \"asleep\", because wrist devices estimate stages much less reliably than a lab sleep study.",
+    "Sleep stages are shown as your watch labelled them. Wrist devices estimate stages much less reliably than a lab sleep study, so read them as a rough picture.",
     "This is not a sleep score or a diagnosis."
    ]
   },
@@ -1434,6 +2687,172 @@
      "end_min": 491
     }
    ],
+   "stages": {
+    "available": true,
+    "names": {
+     "light": "Core",
+     "deep": "Deep",
+     "rem": "REM",
+     "awake": "Awake",
+     "unspecified": "Asleep (no stage)",
+     "no_data": "No data"
+    },
+    "minutes": {
+     "awake": 33,
+     "rem": 131,
+     "light": 218,
+     "deep": 78,
+     "unspecified": 0,
+     "no_data": 0
+    },
+    "segments": [
+     {
+      "stage": "light",
+      "start_min": 29,
+      "end_min": 45
+     },
+     {
+      "stage": "deep",
+      "start_min": 45,
+      "end_min": 75
+     },
+     {
+      "stage": "light",
+      "start_min": 75,
+      "end_min": 89
+     },
+     {
+      "stage": "rem",
+      "start_min": 89,
+      "end_min": 102
+     },
+     {
+      "stage": "awake",
+      "start_min": 102,
+      "end_min": 105
+     },
+     {
+      "stage": "light",
+      "start_min": 105,
+      "end_min": 132
+     },
+     {
+      "stage": "deep",
+      "start_min": 132,
+      "end_min": 153
+     },
+     {
+      "stage": "light",
+      "start_min": 153,
+      "end_min": 165
+     },
+     {
+      "stage": "rem",
+      "start_min": 165,
+      "end_min": 187
+     },
+     {
+      "stage": "awake",
+      "start_min": 187,
+      "end_min": 211
+     },
+     {
+      "stage": "light",
+      "start_min": 211,
+      "end_min": 227
+     },
+     {
+      "stage": "deep",
+      "start_min": 227,
+      "end_min": 243
+     },
+     {
+      "stage": "light",
+      "start_min": 243,
+      "end_min": 264
+     },
+     {
+      "stage": "rem",
+      "start_min": 264,
+      "end_min": 286
+     },
+     {
+      "stage": "awake",
+      "start_min": 286,
+      "end_min": 289
+     },
+     {
+      "stage": "light",
+      "start_min": 289,
+      "end_min": 314
+     },
+     {
+      "stage": "deep",
+      "start_min": 314,
+      "end_min": 320
+     },
+     {
+      "stage": "light",
+      "start_min": 320,
+      "end_min": 332
+     },
+     {
+      "stage": "rem",
+      "start_min": 332,
+      "end_min": 362
+     },
+     {
+      "stage": "awake",
+      "start_min": 362,
+      "end_min": 364
+     },
+     {
+      "stage": "light",
+      "start_min": 364,
+      "end_min": 386
+     },
+     {
+      "stage": "deep",
+      "start_min": 386,
+      "end_min": 389
+     },
+     {
+      "stage": "light",
+      "start_min": 389,
+      "end_min": 407
+     },
+     {
+      "stage": "rem",
+      "start_min": 407,
+      "end_min": 441
+     },
+     {
+      "stage": "awake",
+      "start_min": 441,
+      "end_min": 442
+     },
+     {
+      "stage": "light",
+      "start_min": 442,
+      "end_min": 465
+     },
+     {
+      "stage": "deep",
+      "start_min": 465,
+      "end_min": 467
+     },
+     {
+      "stage": "light",
+      "start_min": 467,
+      "end_min": 479
+     },
+     {
+      "stage": "rem",
+      "start_min": 479,
+      "end_min": 489
+     }
+    ]
+   },
    "wakes": [
     {
      "start_min": 187,
@@ -1487,7 +2906,7 @@
    "caveats": [
     "These times come from your watch's own sleep tracking (Apple Watch).",
     "Wearables are good at telling sleep from wake overall, but they can miss short wake-ups or count lying still as sleep.",
-    "Your watch also labels sleep stages such as deep or REM. SleepWell combines them into \"asleep\", because wrist devices estimate stages much less reliably than a lab sleep study.",
+    "Sleep stages are shown as your watch labelled them. Wrist devices estimate stages much less reliably than a lab sleep study, so read them as a rough picture.",
     "This is not a sleep score or a diagnosis."
    ]
   },
@@ -1587,6 +3006,147 @@
      "end_min": 439
     }
    ],
+   "stages": {
+    "available": true,
+    "names": {
+     "light": "Core",
+     "deep": "Deep",
+     "rem": "REM",
+     "awake": "Awake",
+     "unspecified": "Asleep (no stage)",
+     "no_data": "No data"
+    },
+    "minutes": {
+     "awake": 5,
+     "rem": 118,
+     "light": 206,
+     "deep": 77,
+     "unspecified": 0,
+     "no_data": 0
+    },
+    "segments": [
+     {
+      "stage": "light",
+      "start_min": 26,
+      "end_min": 44
+     },
+     {
+      "stage": "deep",
+      "start_min": 44,
+      "end_min": 66
+     },
+     {
+      "stage": "light",
+      "start_min": 66,
+      "end_min": 76
+     },
+     {
+      "stage": "rem",
+      "start_min": 76,
+      "end_min": 90
+     },
+     {
+      "stage": "awake",
+      "start_min": 90,
+      "end_min": 92
+     },
+     {
+      "stage": "light",
+      "start_min": 92,
+      "end_min": 115
+     },
+     {
+      "stage": "deep",
+      "start_min": 115,
+      "end_min": 134
+     },
+     {
+      "stage": "light",
+      "start_min": 134,
+      "end_min": 151
+     },
+     {
+      "stage": "rem",
+      "start_min": 151,
+      "end_min": 174
+     },
+     {
+      "stage": "awake",
+      "start_min": 174,
+      "end_min": 176
+     },
+     {
+      "stage": "light",
+      "start_min": 176,
+      "end_min": 198
+     },
+     {
+      "stage": "deep",
+      "start_min": 198,
+      "end_min": 223
+     },
+     {
+      "stage": "light",
+      "start_min": 223,
+      "end_min": 245
+     },
+     {
+      "stage": "rem",
+      "start_min": 245,
+      "end_min": 268
+     },
+     {
+      "stage": "light",
+      "start_min": 268,
+      "end_min": 293
+     },
+     {
+      "stage": "deep",
+      "start_min": 293,
+      "end_min": 301
+     },
+     {
+      "stage": "light",
+      "start_min": 301,
+      "end_min": 316
+     },
+     {
+      "stage": "rem",
+      "start_min": 316,
+      "end_min": 346
+     },
+     {
+      "stage": "light",
+      "start_min": 346,
+      "end_min": 371
+     },
+     {
+      "stage": "deep",
+      "start_min": 371,
+      "end_min": 374
+     },
+     {
+      "stage": "light",
+      "start_min": 374,
+      "end_min": 389
+     },
+     {
+      "stage": "rem",
+      "start_min": 389,
+      "end_min": 417
+     },
+     {
+      "stage": "awake",
+      "start_min": 417,
+      "end_min": 418
+     },
+     {
+      "stage": "light",
+      "start_min": 418,
+      "end_min": 432
+     }
+    ]
+   },
    "wakes": [],
    "insights": [
     {
@@ -1633,7 +3193,7 @@
    "caveats": [
     "These times come from your watch's own sleep tracking (Apple Watch).",
     "Wearables are good at telling sleep from wake overall, but they can miss short wake-ups or count lying still as sleep.",
-    "Your watch also labels sleep stages such as deep or REM. SleepWell combines them into \"asleep\", because wrist devices estimate stages much less reliably than a lab sleep study.",
+    "Sleep stages are shown as your watch labelled them. Wrist devices estimate stages much less reliably than a lab sleep study, so read them as a rough picture.",
     "This is not a sleep score or a diagnosis."
    ]
   },
@@ -1733,6 +3293,152 @@
      "end_min": 442
     }
    ],
+   "stages": {
+    "available": true,
+    "names": {
+     "light": "Core",
+     "deep": "Deep",
+     "rem": "REM",
+     "awake": "Awake",
+     "unspecified": "Asleep (no stage)",
+     "no_data": "No data"
+    },
+    "minutes": {
+     "awake": 10,
+     "rem": 115,
+     "light": 214,
+     "deep": 79,
+     "unspecified": 0,
+     "no_data": 0
+    },
+    "segments": [
+     {
+      "stage": "light",
+      "start_min": 8,
+      "end_min": 25
+     },
+     {
+      "stage": "deep",
+      "start_min": 25,
+      "end_min": 49
+     },
+     {
+      "stage": "light",
+      "start_min": 49,
+      "end_min": 63
+     },
+     {
+      "stage": "rem",
+      "start_min": 63,
+      "end_min": 81
+     },
+     {
+      "stage": "light",
+      "start_min": 81,
+      "end_min": 105
+     },
+     {
+      "stage": "deep",
+      "start_min": 105,
+      "end_min": 125
+     },
+     {
+      "stage": "light",
+      "start_min": 125,
+      "end_min": 149
+     },
+     {
+      "stage": "rem",
+      "start_min": 149,
+      "end_min": 167
+     },
+     {
+      "stage": "awake",
+      "start_min": 167,
+      "end_min": 168
+     },
+     {
+      "stage": "light",
+      "start_min": 168,
+      "end_min": 188
+     },
+     {
+      "stage": "deep",
+      "start_min": 188,
+      "end_min": 213
+     },
+     {
+      "stage": "awake",
+      "start_min": 213,
+      "end_min": 221
+     },
+     {
+      "stage": "light",
+      "start_min": 221,
+      "end_min": 239
+     },
+     {
+      "stage": "rem",
+      "start_min": 239,
+      "end_min": 260
+     },
+     {
+      "stage": "light",
+      "start_min": 260,
+      "end_min": 279
+     },
+     {
+      "stage": "deep",
+      "start_min": 279,
+      "end_min": 280
+     },
+     {
+      "stage": "light",
+      "start_min": 280,
+      "end_min": 296
+     },
+     {
+      "stage": "rem",
+      "start_min": 296,
+      "end_min": 320
+     },
+     {
+      "stage": "awake",
+      "start_min": 320,
+      "end_min": 321
+     },
+     {
+      "stage": "light",
+      "start_min": 321,
+      "end_min": 340
+     },
+     {
+      "stage": "deep",
+      "start_min": 340,
+      "end_min": 344
+     },
+     {
+      "stage": "light",
+      "start_min": 344,
+      "end_min": 362
+     },
+     {
+      "stage": "rem",
+      "start_min": 362,
+      "end_min": 396
+     },
+     {
+      "stage": "light",
+      "start_min": 396,
+      "end_min": 421
+     },
+     {
+      "stage": "deep",
+      "start_min": 421,
+      "end_min": 426
+     }
+    ]
+   },
    "wakes": [
     {
      "start_min": 213,
@@ -1786,7 +3492,7 @@
    "caveats": [
     "These times come from your watch's own sleep tracking (Apple Watch).",
     "Wearables are good at telling sleep from wake overall, but they can miss short wake-ups or count lying still as sleep.",
-    "Your watch also labels sleep stages such as deep or REM. SleepWell combines them into \"asleep\", because wrist devices estimate stages much less reliably than a lab sleep study.",
+    "Sleep stages are shown as your watch labelled them. Wrist devices estimate stages much less reliably than a lab sleep study, so read them as a rough picture.",
     "This is not a sleep score or a diagnosis."
    ]
   },
@@ -1876,6 +3582,127 @@
      "end_min": 435
     }
    ],
+   "stages": {
+    "available": true,
+    "names": {
+     "light": "Core",
+     "deep": "Deep",
+     "rem": "REM",
+     "awake": "Awake",
+     "unspecified": "Asleep (no stage)",
+     "no_data": "No data"
+    },
+    "minutes": {
+     "awake": 3,
+     "rem": 88,
+     "light": 211,
+     "deep": 91,
+     "unspecified": 0,
+     "no_data": 0
+    },
+    "segments": [
+     {
+      "stage": "light",
+      "start_min": 31,
+      "end_min": 59
+     },
+     {
+      "stage": "deep",
+      "start_min": 59,
+      "end_min": 87
+     },
+     {
+      "stage": "light",
+      "start_min": 87,
+      "end_min": 108
+     },
+     {
+      "stage": "rem",
+      "start_min": 108,
+      "end_min": 125
+     },
+     {
+      "stage": "awake",
+      "start_min": 125,
+      "end_min": 127
+     },
+     {
+      "stage": "light",
+      "start_min": 127,
+      "end_min": 150
+     },
+     {
+      "stage": "deep",
+      "start_min": 150,
+      "end_min": 181
+     },
+     {
+      "stage": "light",
+      "start_min": 181,
+      "end_min": 203
+     },
+     {
+      "stage": "rem",
+      "start_min": 203,
+      "end_min": 225
+     },
+     {
+      "stage": "light",
+      "start_min": 225,
+      "end_min": 254
+     },
+     {
+      "stage": "deep",
+      "start_min": 254,
+      "end_min": 282
+     },
+     {
+      "stage": "light",
+      "start_min": 282,
+      "end_min": 303
+     },
+     {
+      "stage": "rem",
+      "start_min": 303,
+      "end_min": 324
+     },
+     {
+      "stage": "awake",
+      "start_min": 324,
+      "end_min": 325
+     },
+     {
+      "stage": "light",
+      "start_min": 325,
+      "end_min": 345
+     },
+     {
+      "stage": "deep",
+      "start_min": 345,
+      "end_min": 346
+     },
+     {
+      "stage": "light",
+      "start_min": 346,
+      "end_min": 369
+     },
+     {
+      "stage": "rem",
+      "start_min": 369,
+      "end_min": 397
+     },
+     {
+      "stage": "light",
+      "start_min": 397,
+      "end_min": 421
+     },
+     {
+      "stage": "deep",
+      "start_min": 421,
+      "end_min": 424
+     }
+    ]
+   },
    "wakes": [],
    "insights": [
     {
@@ -1922,7 +3749,7 @@
    "caveats": [
     "These times come from your watch's own sleep tracking (Apple Watch).",
     "Wearables are good at telling sleep from wake overall, but they can miss short wake-ups or count lying still as sleep.",
-    "Your watch also labels sleep stages such as deep or REM. SleepWell combines them into \"asleep\", because wrist devices estimate stages much less reliably than a lab sleep study.",
+    "Sleep stages are shown as your watch labelled them. Wrist devices estimate stages much less reliably than a lab sleep study, so read them as a rough picture.",
     "This is not a sleep score or a diagnosis."
    ]
   },
@@ -2032,6 +3859,142 @@
      "end_min": 397
     }
    ],
+   "stages": {
+    "available": true,
+    "names": {
+     "light": "Core",
+     "deep": "Deep",
+     "rem": "REM",
+     "awake": "Awake",
+     "unspecified": "Asleep (no stage)",
+     "no_data": "No data"
+    },
+    "minutes": {
+     "awake": 29,
+     "rem": 84,
+     "light": 191,
+     "deep": 77,
+     "unspecified": 0,
+     "no_data": 0
+    },
+    "segments": [
+     {
+      "stage": "light",
+      "start_min": 6,
+      "end_min": 25
+     },
+     {
+      "stage": "deep",
+      "start_min": 25,
+      "end_min": 41
+     },
+     {
+      "stage": "light",
+      "start_min": 41,
+      "end_min": 55
+     },
+     {
+      "stage": "rem",
+      "start_min": 55,
+      "end_min": 73
+     },
+     {
+      "stage": "awake",
+      "start_min": 73,
+      "end_min": 75
+     },
+     {
+      "stage": "light",
+      "start_min": 75,
+      "end_min": 105
+     },
+     {
+      "stage": "deep",
+      "start_min": 105,
+      "end_min": 129
+     },
+     {
+      "stage": "light",
+      "start_min": 129,
+      "end_min": 145
+     },
+     {
+      "stage": "rem",
+      "start_min": 145,
+      "end_min": 165
+     },
+     {
+      "stage": "light",
+      "start_min": 165,
+      "end_min": 191
+     },
+     {
+      "stage": "deep",
+      "start_min": 191,
+      "end_min": 218
+     },
+     {
+      "stage": "light",
+      "start_min": 218,
+      "end_min": 238
+     },
+     {
+      "stage": "awake",
+      "start_min": 238,
+      "end_min": 262
+     },
+     {
+      "stage": "rem",
+      "start_min": 262,
+      "end_min": 283
+     },
+     {
+      "stage": "awake",
+      "start_min": 283,
+      "end_min": 284
+     },
+     {
+      "stage": "light",
+      "start_min": 284,
+      "end_min": 304
+     },
+     {
+      "stage": "deep",
+      "start_min": 304,
+      "end_min": 308
+     },
+     {
+      "stage": "light",
+      "start_min": 308,
+      "end_min": 318
+     },
+     {
+      "stage": "rem",
+      "start_min": 318,
+      "end_min": 343
+     },
+     {
+      "stage": "awake",
+      "start_min": 343,
+      "end_min": 345
+     },
+     {
+      "stage": "light",
+      "start_min": 345,
+      "end_min": 370
+     },
+     {
+      "stage": "deep",
+      "start_min": 370,
+      "end_min": 376
+     },
+     {
+      "stage": "light",
+      "start_min": 376,
+      "end_min": 387
+     }
+    ]
+   },
    "wakes": [
     {
      "start_min": 238,
@@ -2085,7 +4048,7 @@
    "caveats": [
     "These times come from your watch's own sleep tracking (Apple Watch).",
     "Wearables are good at telling sleep from wake overall, but they can miss short wake-ups or count lying still as sleep.",
-    "Your watch also labels sleep stages such as deep or REM. SleepWell combines them into \"asleep\", because wrist devices estimate stages much less reliably than a lab sleep study.",
+    "Sleep stages are shown as your watch labelled them. Wrist devices estimate stages much less reliably than a lab sleep study, so read them as a rough picture.",
     "This is not a sleep score or a diagnosis."
    ]
   }

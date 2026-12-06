@@ -4,7 +4,6 @@
    ===================================================================== */
 let bundled = null;          // sample data built into the page, or sleep_data.json next to it
 let selectedNight = null;
-let diary = "me";
 function sleepData() { return S.sleep || bundled; }
 function nights() { return sleepData()?.nights || []; }
 const isSampleData = () => !S.sleep && !!bundled?.synthetic;
@@ -40,6 +39,12 @@ const SEG = {
   in_bed: { c: "#FFE9A3", l: "In bed, awake" }, asleep: { c: "#8DE4F5", l: "Asleep" },
   awake: { c: "#FF9F8A", l: "Awake" }, no_data: { c: "url(#nhatch)", l: "No data" },
 };
+/* Sleep stage colours: SleepWell's ocean palette, from surface (awake) to the deep. */
+const STAGE = {
+  awake: { c: "#FF9F8A", row: 0 }, rem: { c: "#8DE4F5", row: 1 }, light: { c: "#42C6E8", row: 2 },
+  deep: { c: "#3E63C4", row: 3 }, unspecified: { c: "#BFD6DD", row: 2 },
+};
+const hasStages = n => !!(n.stages && n.stages.available && Array.isArray(n.stages.segments));
 const INS_ICON = { sleep_window: "🌙", asleep: "🫧", fell_asleep: "🛏️", wake: "👀", no_long_wake: "🌊", brief_wakes: "〰️", no_data: "❔", other_sleep: "☀️" };
 
 function emptyState(where) {
@@ -57,6 +62,7 @@ function renderHomeReport() {
   const n = all.at(-1), m = n.metrics, clk = clockFn(n);
   box.innerHTML = `
     <div class="timeline-wrap">${glimpseSVG(n, clk)}</div>
+    <div class="legend home-legend" aria-label="Colour key">${(n.has_in_bed ? ["in_bed", "asleep", "awake"] : ["asleep", "awake"]).map(k => `<span><i style="background:${SEG[k].c}"></i>${SEG[k].l}</span>`).join("")}${m.no_data_min ? `<span><i style="background:#D5DEE1"></i>No data</span>` : ""}</div>
     <div class="ln-grid">
       <div class="stat"><b>${clk(n.sleep_start_min)}</b><span>fell asleep</span></div>
       <div class="stat"><b>${clk(n.sleep_end_min)}</b><span>woke up</span></div>
@@ -96,8 +102,11 @@ function renderSleepPanel(viewing) {
   const idx = all.findIndex(n => n.id === selectedNight), n = all[idx], m = n.metrics, clk = clockFn(n);
   if (viewing && award(`report:${n.id}:${dayKey()}`, "report")) toast("+1 fish food for reviewing this night");
   const picker = all.length > 1 ? `<div class="row" style="justify-content:space-between">
-      <label class="sr" for="night-select">Night</label>
-      <select id="night-select" style="width:auto;max-width:100%">${all.map(x => `<option value="${esc(x.id)}" ${x.id === n.id ? "selected" : ""}>${esc(nightLabel(x))}</option>`).join("")}</select>
+      <div class="night-pick">
+        <button type="button" class="night-btn" id="night-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="night-cal">
+          <span aria-hidden="true">📅</span> ${esc(nightLabel(n))} <span class="chev" aria-hidden="true">▾</span></button>
+        <div class="night-cal card" id="night-cal" role="dialog" aria-label="Choose a night" hidden></div>
+      </div>
       <span class="small muted">${S.sleep ? "Loaded from your file" : isSampleData() ? "Sample data" : "Bundled with the app"} · ${all.length} nights</span></div>` : "";
   const quality = { complete: ["✓ Complete", "q-good"], partial: ["Partial", "q-part"], short: ["Short", "q-poor"] }[n.data_quality] || ["–", "q-part"];
   const head = headline(n, clk), rep = reportedFor(n, idx);
@@ -107,9 +116,9 @@ function renderSleepPanel(viewing) {
       <div style="text-align:right"><p class="lbl">Watch data</p><span class="qpill ${quality[1]}">${quality[0]}</span></div>
     </div>
     <div class="card glimpse">
-      <h3>A glimpse of your night</h3>
+      ${hasStages(n) ? stageBlock(n, clk) : `<h3>A glimpse of your night</h3>
       ${glimpseSVG(n, clk)}
-      <div class="legend" style="margin-top:6px">${(n.has_in_bed ? ["in_bed", "asleep", "awake"] : ["asleep", "awake"]).map(k => `<span><i style="background:${SEG[k].c}"></i>${SEG[k].l}</span>`).join("")}${m.no_data_min ? `<span><i style="background:#D5DEE1"></i>No data</span>` : ""}</div>
+      <div class="legend" style="margin-top:6px">${(n.has_in_bed ? ["in_bed", "asleep", "awake"] : ["asleep", "awake"]).map(k => `<span><i style="background:${SEG[k].c}"></i>${SEG[k].l}</span>`).join("")}${m.no_data_min ? `<span><i style="background:#D5DEE1"></i>No data</span>` : ""}</div>`}
       <div class="ln-grid" style="margin-top:12px">
         <div class="stat"><b>${n.has_in_bed ? mins(m.time_in_bed_min) : mins(m.sleep_window_min)}</b><span>${n.has_in_bed ? "in bed" : "from falling asleep to waking"}</span></div>
         <div class="stat"><b>${n.has_in_bed ? mins(m.fell_asleep_min) : mins(m.awake_during_sleep_min)}</b><span>${n.has_in_bed ? "to fall asleep" : "awake during the night"}</span></div>
@@ -118,18 +127,55 @@ function renderSleepPanel(viewing) {
     <div class="card headline ${head.tone}"><p>${esc(head.text)}</p>${head.sub ? `<p class="small" style="margin-top:8px;font-weight:600">${esc(head.sub)}</p>` : ""}</div>
     <div class="pair">
       <div class="card"><span class="ptag sensor">From the watch</span><p class="small">${esc(head.short)}</p></div>
-      <div class="card"><span class="ptag you">${rep.sim ? "Reported (demo)" : "You reported"}</span>${rep.html}</div>
+      <div class="card"><span class="ptag you">You reported</span>${rep.html}</div>
     </div>
-    ${isSampleData() ? `<p class="small muted">Sample night: synthetic data generated for the demo${rep.sim ? `, not ${esc(rep.name)}'s real sleep` : ""}. Load your own file below.</p>` : ""}
+    ${isSampleData() ? `<p class="small muted">Sample night: synthetic data generated for the demo. Load your own file below.</p>` : ""}
     <details class="card flat more"><summary>See the full night and every observation</summary>${insightsBlock(n, clk)}${methodBlock(n)}</details>
     ${loaderBlock()}`;
-  $("#night-select") && ($("#night-select").onchange = e => { selectedNight = e.target.value; renderSleepPanel(true); });
+  $("#night-btn") && wireNightPicker(all, n);
   $("#sleep-file").onchange = onSleepFile;
   $$("[data-ins]", box).forEach(el => {
     const on = () => highlight(el.dataset.s, el.dataset.e, true), off = () => highlight(0, 0, false);
     el.addEventListener("mouseenter", on); el.addEventListener("mouseleave", off);
     el.addEventListener("focus", on); el.addEventListener("blur", off);
   });
+}
+
+/* Night picker: a small month calendar. Only nights the watch recorded can be picked. */
+let nightCalMonth = null;
+function wireNightPicker(all, cur) {
+  const btn = $("#night-btn"), pop = $("#night-cal");
+  const byDay = Object.fromEntries(all.map(x => [x.night_of, x]));
+  const months = [...new Set(all.map(x => x.night_of.slice(0, 7)))].sort();
+  const draw = () => {
+    const ym = nightCalMonth, [y, mo] = ym.split("-").map(Number), i = months.indexOf(ym);
+    const first = new Date(y, mo - 1, 1), days = new Date(y, mo, 0).getDate(), lead = (first.getDay() + 6) % 7;
+    let cells = "";
+    for (let k = 0; k < lead; k++) cells += `<span aria-hidden="true"></span>`;
+    for (let d = 1; d <= days; d++) {
+      const key = `${ym}-${pad(d)}`, x = byDay[key], sel = x && x.id === cur.id;
+      cells += x
+        ? `<button type="button" class="nc-day has ${sel ? "sel" : ""}" data-id="${esc(x.id)}" aria-pressed="${sel}" aria-label="Night of ${esc(nightLabel(x))}, ${mins(x.metrics.asleep_min)} asleep">${d}<i aria-hidden="true"></i></button>`
+        : `<span class="nc-day" aria-hidden="true">${d}</span>`;
+    }
+    pop.innerHTML = `<div class="cal-nav"><button type="button" class="btn ghost small" data-m="-1" aria-label="Previous month" ${i <= 0 ? "disabled" : ""}>‹</button>
+        <b>${first.toLocaleDateString(undefined, { month: "long", year: "numeric" })}</b>
+        <button type="button" class="btn ghost small" data-m="1" aria-label="Next month" ${i >= months.length - 1 ? "disabled" : ""}>›</button></div>
+      <div class="nc-grid">${["M", "T", "W", "T", "F", "S", "S"].map(h => `<span class="cal-h">${h}</span>`).join("")}${cells}</div>
+      <p class="small muted" style="margin-top:8px">Dates are the evening each night started. Dotted days have watch data.</p>`;
+    $$("[data-m]", pop).forEach(b => b.onclick = e => { e.stopPropagation(); nightCalMonth = months[i + +b.dataset.m]; draw(); });
+    $$(".nc-day.has", pop).forEach(b => b.onclick = () => { close(); selectedNight = b.dataset.id; renderSleepPanel(true); });
+  };
+  const outside = e => { if (!pop.contains(e.target) && e.target !== btn && !btn.contains(e.target)) close(); };
+  const esc_ = e => { if (e.key === "Escape") { close(); btn.focus(); } };
+  function close() { pop.hidden = true; btn.setAttribute("aria-expanded", "false"); document.removeEventListener("pointerdown", outside); document.removeEventListener("keydown", esc_); }
+  btn.onclick = () => {
+    if (!pop.hidden) return close();
+    nightCalMonth = cur.night_of.slice(0, 7); draw();
+    pop.hidden = false; btn.setAttribute("aria-expanded", "true");
+    document.addEventListener("pointerdown", outside); document.addEventListener("keydown", esc_);
+    ($(".nc-day.sel", pop) || $(".nc-day.has", pop))?.focus();
+  };
 }
 
 /* The one sentence that sums the night up. Descriptive only, never a verdict. */
@@ -150,15 +196,10 @@ function headline(n, clk) {
 
 /* What the person reported the morning after this night. */
 function reportedFor(n, idx) {
-  const persona = S.prefs.persona !== "none" ? PERSONAS[S.prefs.persona] : null;
-  if (persona) {
-    const e = persona.entries[idx % persona.entries.length], mo = moodOf(e);
-    return { sim: true, name: persona.name, html: `<p class="small">${mo.emo} ${esc(mo.label)}${e.tags.length ? " · " + e.tags.slice(0, 2).map(t => esc(TAG[t].label)).join(" · ") : ""}</p>` };
-  }
   const e = S.checkins.find(c => c.date === n.wake_date);
-  if (!e) return { sim: false, html: `<p class="small muted">No check-in for ${esc(fmtDay(n.wake_date))}.</p>${n.wake_date === dayKey() ? `<button class="btn small soft" data-nav="home" style="margin-top:6px">Check in</button>` : ""}` };
+  if (!e) return { html: `<p class="small muted">No check-in for ${esc(fmtDay(n.wake_date))}.</p>${n.wake_date === dayKey() ? `<button class="btn small soft" data-nav="home" style="margin-top:6px">Check in</button>` : ""}` };
   const mo = moodOf(e);
-  return { sim: false, html: `<p class="small">${mo.emo} ${esc(mo.label)}${e.context_tags.length ? " · " + e.context_tags.slice(0, 2).map(t => esc(TAG[t].label)).join(" · ") : ""}</p>` };
+  return { html: `<p class="small">${mo.emo} ${esc(mo.label)}${e.context_tags.length ? " · " + e.context_tags.slice(0, 2).map(t => esc(TAG[t].label)).join(" · ") : ""}</p>` };
 }
 
 /* Rounded bar of the night with wake-ups marked. */
@@ -180,6 +221,58 @@ function glimpseSVG(n, clk) {
   });
   s += `<text x="${x(n.bed_start_min)}" y="${y + h + 18}" font-size="11.5" font-weight="800" fill="#244653">${clk(n.bed_start_min)}</text>
         <text x="${x(n.bed_end_min)}" y="${y + h + 18}" font-size="11.5" font-weight="800" text-anchor="end" fill="#244653">${clk(n.bed_end_min)}</text>`;
+  return s + `</svg>`;
+}
+
+/* Sleep stages, drawn like the Apple Health / Samsung Health stage charts:
+   one row per stage, rounded bars, soft lines joining each change. Stages are the
+   watch's own labels, passed through untouched. */
+function stageBlock(n, clk) {
+  const st = n.stages, nm = st.names, mn = st.minutes, src = n.source?.name || "your watch";
+  const keys = ["awake", "rem", "light", "deep"];
+  return `<div class="row" style="justify-content:space-between;align-items:baseline">
+      <h3>Sleep stages</h3><span class="small muted">${clk(n.sleep_start_min)} – ${clk(n.sleep_end_min)}</span></div>
+    ${stageSVG(n, clk)}
+    <div class="stage-tot">${keys.map(k => `<div><span><i style="background:${STAGE[k].c}"></i>${esc(nm[k])}</span><b>${mins(mn[k] || 0)}</b></div>`).join("")}</div>
+    ${mn.unspecified || mn.no_data ? `<p class="small muted" style="margin-top:6px">${mn.unspecified ? `${mins(mn.unspecified)} asleep without a stage label. ` : ""}${mn.no_data ? `${mins(mn.no_data)} with no data.` : ""}</p>` : ""}
+    <p class="small muted" style="margin-top:8px">Stages as labelled by ${esc(src)}.</p>`;
+}
+function stageSVG(n, clk) {
+  const st = n.stages, nm = st.names, id = esc(n.id).replace(/\W/g, "");
+  const W = 360, L = 50, R = 6, top = 6, rowH = 32, barH = 18, a = n.sleep_start_min, b = n.sleep_end_min;
+  const x = m => L + ((m - a) / Math.max(1, b - a)) * (W - L - R), bot = top + 4 * rowH;
+  const cy = r => top + r * rowH + rowH / 2;
+  const segs = st.segments.filter(g => STAGE[g.stage]);
+  let s = `<svg viewBox="0 0 ${W} ${bot + 22}" role="img" aria-label="Sleep stages from ${clk(a)} to ${clk(b)}: ${["awake", "rem", "light", "deep"].map(k => `${nm[k]} ${mins(st.minutes[k] || 0)}`).join(", ")}"><defs>`;
+  const joins = [];
+  segs.forEach((g, i) => {
+    const p = segs[i - 1];
+    if (!p || p.end_min !== g.start_min || STAGE[p.stage].row === STAGE[g.stage].row) return;
+    const y1 = cy(STAGE[p.stage].row), y2 = cy(STAGE[g.stage].row);
+    s += `<linearGradient id="sj${id}${i}" gradientUnits="userSpaceOnUse" x1="0" y1="${y1}" x2="0" y2="${y2}"><stop offset="0" stop-color="${STAGE[p.stage].c}"/><stop offset="1" stop-color="${STAGE[g.stage].c}"/></linearGradient>`;
+    joins.push(`<line x1="${x(g.start_min)}" x2="${x(g.start_min)}" y1="${y1}" y2="${y2}" stroke="url(#sj${id}${i})" stroke-width="1.6" opacity=".8"/>`);
+  });
+  s += `</defs>`;
+  ["awake", "rem", "light", "deep"].forEach((k, r) => {
+    s += `<text x="0" y="${cy(r) + 4}" font-size="11" font-weight="800" fill="#557682">${esc(nm[k])}</text>`;
+    if (r) s += `<line x1="${L}" x2="${W - R}" y1="${top + r * rowH}" y2="${top + r * rowH}" stroke="#DCEFF2" stroke-dasharray="3 4"/>`;
+  });
+  s += joins.join("");
+  segs.forEach(g => {
+    const k = STAGE[g.stage], x1 = x(g.start_min), w = Math.max(2.5, x(g.end_min) - x1);
+    s += `<rect x="${x1}" y="${cy(k.row) - barH / 2}" width="${w}" height="${barH}" rx="${Math.min(5, w / 2)}" fill="${k.c}"><title>${esc(nm[g.stage] || g.stage)}: ${clk(g.start_min)}–${clk(g.end_min)}</title></rect>`;
+  });
+  // hour ticks along the bottom, with the first and last time pinned to the ends
+  s += `<line x1="${L}" x2="${W - R}" y1="${bot}" y2="${bot}" stroke="#DCEFF2"/>`;
+  const off = new Date(Date.parse(n.start_utc) + n.utc_offset_minutes * 60000).getUTCMinutes();
+  const ticks = []; for (let m = a + ((60 - (off + a) % 60) % 60); m <= b; m += 60) ticks.push(m);
+  const step = ticks.length > 6 ? 2 : 1;
+  ticks.forEach((m, i) => {
+    s += `<line x1="${x(m)}" x2="${x(m)}" y1="${bot}" y2="${bot + 4}" stroke="#557682"/>`;
+    if (!(i % step) && x(m) - L > 48 && W - R - x(m) > 52) s += `<text x="${x(m)}" y="${bot + 16}" font-size="10" text-anchor="middle" fill="#557682">${clk(m, true)}</text>`;
+  });
+  s += `<text x="${L}" y="${bot + 16}" font-size="10" font-weight="800" fill="#244653">${clk(a)}</text>
+        <text x="${W - R}" y="${bot + 16}" font-size="10" font-weight="800" text-anchor="end" fill="#244653">${clk(b)}</text>`;
   return s + `</svg>`;
 }
 
@@ -301,27 +394,23 @@ function onSleepFile(e) {
 
 /* ---------- diary ---------- */
 function diaryEntries() {
-  if (diary === "me") return [...S.checkins].sort((a, b) => a.date < b.date ? 1 : -1);
-  return PERSONAS[diary].entries.map((e, i) => ({ id: diary + i, date: e.date, mood: e.mood, context_tags: e.tags, reflection_text: e.text, bed: e.bed || "", source_type: "simulated_persona" })).reverse();
+  return [...S.checkins].sort((a, b) => a.date < b.date ? 1 : -1);
 }
 let editingId = null, deletingId = null;
 function renderDiary() {
-  const list = diaryEntries(), sim = diary !== "me";
-  $$("#diary-switch button").forEach(b => b.setAttribute("aria-pressed", b.dataset.diary === diary));
-  $("#diary-pill").innerHTML = sim ? `<span class="pill sim">Simulated</span>` : `<span class="pill user">Your entries</span>`;
-  const pn = $("#persona-notice"); pn.hidden = !sim;
-  if (sim) pn.innerHTML = `<span aria-hidden="true">🫧</span><p><b>${esc(PERSONAS[diary].name)} is a fictional persona.</b> ${esc(PERSONAS[diary].blurb)} These diary entries are invented for the demo and aren't linked to any real night of sleep.</p>`;
+  const list = diaryEntries();
+  $("#diary-pill").innerHTML = `<span class="pill user">Your entries</span>`;
   $("#mood-strip").innerHTML = list.slice(0, 14).reverse().map(e => `<div class="strip-day" title="${esc(moodOf(e).label)}"><span class="emo" aria-hidden="true">${moodOf(e).emo}</span><span>${esc(e.mood ? moodOf(e).label : "Note")}</span><span class="muted">${esc(fmtDay(e.date).replace(/^\w+,?\s*/, ""))}</span></div>`).join("") || `<p class="small muted">No check-ins yet.</p>`;
   const box = $("#entries");
   if (!list.length) { box.innerHTML = `<div class="empty"><p>Your morning check-ins will gather here. Each one takes a few seconds and earns a little fish food.</p><button class="btn small" data-nav="home">Check in now</button></div>`; return; }
   box.innerHTML = list.map(e => {
     if (e.id === editingId) return editForm(e);
     const m = moodOf(e);
-    return `<article class="entry ${sim ? "sim" : ""}">
-      <div class="entry-top"><span class="mood-tag">${m.emo} ${esc(m.label)}</span><span class="row" style="gap:6px"><span class="small muted">${esc(fmtDay(e.date))}</span>${sim ? `<span class="pill sim">Simulated</span>` : `<span class="pill user">Your entry</span>`}</span></div>
+    return `<article class="entry">
+      <div class="entry-top"><span class="mood-tag">${m.emo} ${esc(m.label)}</span><span class="row" style="gap:6px"><span class="small muted">${esc(fmtDay(e.date))}</span><span class="pill user">Your entry</span></span></div>
       ${e.context_tags.length ? `<div class="chips">${e.context_tags.map(t => `<span class="chip">${esc(TAG[t].label)}</span>`).join("")}</div>` : ""}
       ${e.reflection_text ? `<p class="small">"${esc(e.reflection_text)}"</p>` : ""}
-      ${sim ? "" : deletingId === e.id
+      ${deletingId === e.id
         ? `<div class="row"><span class="small"><b>Delete this entry?</b> This can't be undone.</span><button class="btn small peach" data-del-yes="${e.id}">Delete</button><button class="btn small ghost" data-del-no>Keep it</button></div>`
         : `<div class="row"><button class="btn small ghost" data-edit="${e.id}">Edit</button><button class="btn small ghost" data-del="${e.id}">Delete</button></div>`}
     </article>`;
@@ -353,27 +442,21 @@ function editForm(e) {
 }
 
 /* ---------- monthly calendar ---------- */
-let calMonth = null, calSel = null, calFor = null;
+let calMonth = null, calSel = null;
 function dayRecords() {
-  // date -> { checkin, bed: [notes], sim }
+  // date -> { checkin, bed: [notes] }
   const out = {};
   const get = d => out[d] || (out[d] = { checkin: null, bed: [] });
-  if (diary === "me") {
-    S.checkins.forEach(c => get(c.date).checkin = c);
-    S.bedNotes.forEach(b => get(b.date).bed.push(b.text));
-  } else {
-    diaryEntries().forEach(e => { get(e.date).checkin = e; if (e.bed) get(e.date).bed.push(e.bed); });
-  }
+  S.checkins.forEach(c => get(c.date).checkin = c);
+  S.bedNotes.forEach(b => get(b.date).bed.push(b.text));
   return out;
 }
 function renderPatterns() {
-  const box = $("#pattern-card"), sim = diary !== "me", recs = dayRecords();
-  if (calFor !== diary || !calMonth) {
-    calFor = diary;
-    const dates = Object.keys(recs).sort();
-    const anchor = sim && dates.length ? new Date(dates.at(-1) + "T12:00:00") : new Date();
-    calMonth = new Date(anchor.getFullYear(), anchor.getMonth(), 1);
-    calSel = sim && dates.length ? dates.at(-1) : dayKey();
+  const box = $("#pattern-card"), recs = dayRecords();
+  if (!calMonth) {
+    const now = new Date();
+    calMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+    calSel = dayKey();
   }
   const y = calMonth.getFullYear(), mo = calMonth.getMonth();
   const first = new Date(y, mo, 1), days = new Date(y, mo + 1, 0).getDate(), lead = (first.getDay() + 6) % 7;
@@ -396,19 +479,19 @@ function renderPatterns() {
       <div class="cal-row"><span class="cal-k">🌙 Before sleep</span><span>${sel?.bed.length ? sel.bed.map(t => `"${esc(t)}"`).join("<br>") : `<span class="muted">No bedtime note</span>`}</span></div>
       <div class="cal-row"><span class="cal-k">☀️ After waking</span><span>${sc ? `${moodOf(sc).emo} <b>${esc(moodOf(sc).label)}</b>${sc.reflection_text ? `<br>"${esc(sc.reflection_text)}"` : ""}` : `<span class="muted">No check-in</span>`}</span></div>
       <div class="cal-row"><span class="cal-k">📌 Context</span><span>${sc?.context_tags.length ? `<span class="chips">${sc.context_tags.map(t => `<span class="chip">${esc(TAG[t].label)}</span>`).join("")}</span>` : `<span class="muted">Nothing noted</span>`}</span></div>
-      ${!sim && calSel === today && !sc ? `<button class="btn small soft" data-nav="home">Check in for today</button>` : ""}
+      ${calSel === today && !sc ? `<button class="btn small soft" data-nav="home">Check in for today</button>` : ""}
     </div>`;
   const tired = counts.tired || 0, top = Object.entries(tiredCtx).sort((a, b) => b[1] - a[1]).slice(0, 2);
   const summary = inMonth ? `<p class="small muted">${esc(first.toLocaleDateString(undefined, { month: "long" }))}: ${[...MOODS.map(m => [m, counts[m.id] || 0]).filter(([, n]) => n).map(([m, n]) => `${m.emo} ${n} ${m.label.toLowerCase()}`), counts.note ? `📝 ${counts.note} note${counts.note > 1 ? "s" : ""}` : ""].filter(Boolean).join(" · ")}</p>
       ${tired >= 3 && top.length ? `<div class="obs"><span aria-hidden="true">💭</span><p class="small">On the ${tired} tired mornings this month, the context noted most often was ${top.map(([t, n]) => `"${esc(TAG[t].label.toLowerCase())}" (${n})`).join(" and ")}. This describes what was written down, not a cause.</p></div>` : ""}` : `<p class="small muted">No entries this month yet.</p>`;
   const recent = S.checkins.filter(c => (Date.now() - new Date(c.date + "T12:00:00")) / 864e5 < 7);
-  box.innerHTML = `<div class="card-head"><h2>Your month</h2>${sim ? `<span class="pill sim">Simulated</span>` : `<span class="pill user">Your entries</span>`}</div>
+  box.innerHTML = `<div class="card-head"><h2>Your month</h2><span class="pill user">Your entries</span></div>
     <div class="cal-nav"><button class="btn ghost small" id="cal-prev" aria-label="Previous month">‹</button><b>${esc(monthName)}</b><button class="btn ghost small" id="cal-next" aria-label="Next month">›</button></div>
     <div class="cal-grid" role="group" aria-label="${esc(monthName)}">${["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(d => `<span class="cal-h">${d[0]}</span>`).join("")}${cells}</div>
     <div class="legend" style="margin-top:8px"><span><i class="d-bed" style="border-radius:50%"></i>Bedtime note</span><span><i class="d-ctx" style="border-radius:50%"></i>Context added</span></div>
     ${detail}
     <div class="stack" style="margin-top:12px">${summary}</div>
-    ${!sim && recent.length ? `<div class="row" style="margin-top:12px"><button class="btn small soft" id="weekly-btn">I've reviewed this week</button><span class="small muted">${S.aquarium.reward_history["weekly:" + isoWeek()] ? "Reviewed this week" : "+2 fish food, once a week"}</span></div>` : ""}`;
+    ${recent.length ? `<div class="row" style="margin-top:12px"><button class="btn small soft" id="weekly-btn">I've reviewed this week</button><span class="small muted">${S.aquarium.reward_history["weekly:" + isoWeek()] ? "Reviewed this week" : "+2 fish food, once a week"}</span></div>` : ""}`;
   $$(".cal-day", box).forEach(b => b.onclick = () => { calSel = b.dataset.day; renderPatterns(); $(`.cal-day[data-day="${calSel}"]`)?.focus(); });
   $("#cal-prev").onclick = () => { calMonth = new Date(y, mo - 1, 1); renderPatterns(); };
   $("#cal-next").onclick = () => { calMonth = new Date(y, mo + 1, 1); renderPatterns(); };

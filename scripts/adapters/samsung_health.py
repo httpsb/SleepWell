@@ -11,7 +11,7 @@ by Samsung). This adapter only converts its output into SleepWell's own format.
 
 Samsung sleep data and how SleepWell reads it:
   com.samsung.health.sleep_stage   40001 Awake -> awake
-                                   40002 Light, 40003 Deep, 40004 REM -> asleep
+                                   40002 Light, 40003 Deep, 40004 REM -> asleep (stage kept for the chart)
   com.samsung.shealth.sleep        sessions without stage detail (older watches,
                                    phone-only tracking) -> asleep for the whole session
 
@@ -31,6 +31,7 @@ from sleep_model import SleepSample
 
 STAGES = {40001: "awake", 40002: "asleep", 40003: "asleep", 40004: "asleep"}
 STAGE_NAMES = {40001: "Awake", 40002: "Light", 40003: "Deep", 40004: "REM"}
+STAGE_KEY = {40002: "light", 40003: "deep", 40004: "rem"}
 SESSION_METRIC = "com.samsung.shealth.sleep"
 STAGE_METRIC = "com.samsung.health.sleep_stage"
 
@@ -120,7 +121,7 @@ def load(path: str | Path, clock_mode: str = "auto") -> tuple[list[SleepSample],
             samples.append(SleepSample(
                 start=r.start.to_pydatetime(), end=r.end.to_pydatetime(), kind=kind,
                 source="Samsung Health", platform="samsung_health", utc_offset_min=int(r.offset_min),
-                device=None, raw=STAGE_NAMES.get(int(r.stage))))
+                device=None, raw=STAGE_NAMES.get(int(r.stage)), stage=STAGE_KEY.get(int(r.stage))))
             if getattr(r, "sleep_id", None) is not None and pd.notna(r.sleep_id):
                 staged_ids.add(str(r.sleep_id))
 

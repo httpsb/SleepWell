@@ -1,35 +1,103 @@
 /* =====================================================================
-   Water ambience: synthesised live with the Web Audio API (no audio file,
-   so no licensing question). Flowing water = filtered brown noise with slow
-   modulation; bubbles = short rising sine blips at irregular intervals.
+   Water ambience: synthesised live with the Web Audio API (no audio files,
+   so no licensing question). Four scenes the user can pick from:
+     ripples  soft water lapping + single drops falling into still water, with a gentle echo
+     stream   filtered brown noise with slow movement + small rising bubbles
+     rain     airy high noise + tiny drop ticks over a low hush
+     waves    low noise swelling in and out every ~14 s, like an ocean shore
+   Switching scenes crossfades over about 1.5 s.
    ===================================================================== */
+const SOUNDS = [
+  { id: "ripple", label: "Ripples", note: "Drops on still water" },
+  { id: "stream", label: "Stream", note: "Flowing water and bubbles" },
+  { id: "rain", label: "Rain", note: "Light rain on water" },
+  { id: "waves", label: "Waves", note: "Slow waves on a shore" },
+];
+const soundId = () => SOUNDS.some(s => s.id === S.prefs.sound) ? S.prefs.sound : "ripple";
 const Amb = {
-  ctx: null, master: null, playing: false, bubbleTimer: 0, fadeTimer: 0, fadeEndsAt: 0, tick: 0,
+  ctx: null, master: null, wet: null, playing: false, evTimer: 0, fadeTimer: 0, fadeEndsAt: 0, tick: 0, scene: null,
   supported: !!(window.AudioContext || window.webkitAudioContext),
   build() {
     const C = window.AudioContext || window.webkitAudioContext; const ctx = this.ctx = new C();
     this.master = ctx.createGain(); this.master.gain.value = 0; this.master.connect(ctx.destination);
-    const len = ctx.sampleRate * 6, buf = ctx.createBuffer(2, len, ctx.sampleRate);
-    for (let ch = 0; ch < 2; ch++) { const d = buf.getChannelData(ch); let last = 0; for (let i = 0; i < len; i++) { last = (last + .02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3.2; } }
-    const layer = (freq, q, gain, lfoHz, depth) => {
-      const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
-      const f = ctx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = freq; f.Q.value = q;
-      const g = ctx.createGain(); g.gain.value = gain;
-      const lfo = ctx.createOscillator(); lfo.frequency.value = lfoHz; const lg = ctx.createGain(); lg.gain.value = depth;
-      lfo.connect(lg).connect(f.frequency); src.connect(f).connect(g).connect(this.master);
-      src.start(0, Math.random() * 5); lfo.start();
-    };
-    layer(520, .6, .9, .07, 220);
-    layer(1400, 1.4, .18, .13, 500);
+    const len = ctx.sampleRate * 6;
+    this.brown = ctx.createBuffer(2, len, ctx.sampleRate); this.white = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = this.brown.getChannelData(ch), w = this.white.getChannelData(ch); let last = 0;
+      for (let i = 0; i < len; i++) { last = (last + .02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3.2; w[i] = Math.random() * 2 - 1; }
+    }
+    // gentle echo: a 2.6 s decaying-noise impulse response
+    const ir = ctx.createBuffer(2, ctx.sampleRate * 2.6, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3.2); }
+    const conv = ctx.createConvolver(); conv.buffer = ir; this.wet = ctx.createGain(); this.wet.gain.value = .55;
+    this.wet.connect(conv).connect(this.master);
   },
-  bubble() {
-    if (!this.playing) return;
+  // a looping noise layer: buffer -> filter -> gain (with optional slow movement on filter and level)
+  layer(sc, { buf = "brown", type = "lowpass", freq, q = .7, gain, fLfo = 0, fDepth = 0, gLfo = 0, gDepth = 0, send = 0 }) {
+    const ctx = this.ctx, src = ctx.createBufferSource(); src.buffer = this[buf]; src.loop = true;
+    const f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q;
+    const g = ctx.createGain(); g.gain.value = gain;
+    src.connect(f).connect(g).connect(sc.out); if (send) { const s = ctx.createGain(); s.gain.value = send; g.connect(s).connect(this.wet); }
+    const mod = (hz, depth, param) => { if (!hz) return; const o = ctx.createOscillator(); o.frequency.value = hz; const d = ctx.createGain(); d.gain.value = depth; o.connect(d).connect(param); o.start(); sc.nodes.push(o); };
+    mod(fLfo, fDepth, f.frequency); mod(gLfo, gDepth, g.gain);
+    src.start(0, Math.random() * 5); sc.nodes.push(src);
+  },
+  pan(node) { if (!this.ctx.createStereoPanner) return node; const p = this.ctx.createStereoPanner(); p.pan.value = Math.random() * 1.2 - .6; node.connect(p); return p; },
+  // one drop falling into still water: a short tone whose pitch rises (the air pocket closing), with echo
+  drop(sc, soft = 1) {
+    const ctx = this.ctx, t = ctx.currentTime + .01, f0 = 420 + Math.random() * 760, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = "sine"; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f0 * (1.6 + Math.random() * .6), t + .06 + Math.random() * .04);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime((.07 + Math.random() * .05) * soft, t + .005); g.gain.exponentialRampToValueAtTime(.0004, t + .22);
+    const out = this.pan(o.connect(g)); out.connect(sc.out); const s = ctx.createGain(); s.gain.value = .9; out.connect(s).connect(this.wet);
+    o.start(t); o.stop(t + .3);
+  },
+  bubble(sc) {
     const ctx = this.ctx, t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
     const f0 = 280 + Math.random() * 420; o.type = "sine";
     o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f0 * 2.1, t + .09);
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.035 + Math.random() * .03, t + .012); g.gain.exponentialRampToValueAtTime(.0005, t + .16);
-    o.connect(g).connect(this.master); o.start(t); o.stop(t + .2);
-    this.bubbleTimer = setTimeout(() => this.bubble(), 500 + Math.random() * 2600);
+    o.connect(g).connect(sc.out); o.start(t); o.stop(t + .2);
+  },
+  tickDrop(sc) {
+    const ctx = this.ctx, t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = "sine"; o.frequency.setValueAtTime(1800 + Math.random() * 2600, t);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.006 + Math.random() * .008, t + .002); g.gain.exponentialRampToValueAtTime(.0002, t + .03);
+    this.pan(o.connect(g)).connect(sc.out); o.start(t); o.stop(t + .05);
+  },
+  scenes: {
+    ripple: { setup(A, sc) {
+        A.layer(sc, { type: "bandpass", freq: 460, q: .8, gain: .2, gLfo: .16, gDepth: .13, fLfo: .05, fDepth: 120, send: .4 });
+        A.layer(sc, { freq: 240, gain: .5, gLfo: .09, gDepth: .24 });
+      }, event(A, sc) { A.drop(sc); if (Math.random() < .25) setTimeout(() => sc.alive && A.drop(sc, .6), 140 + Math.random() * 260); return 900 + Math.random() * 2600; } },
+    stream: { setup(A, sc) {
+        A.layer(sc, { freq: 520, q: .6, gain: .9, fLfo: .07, fDepth: 220 });
+        A.layer(sc, { freq: 1400, q: 1.4, gain: .18, fLfo: .13, fDepth: 500 });
+      }, event(A, sc) { A.bubble(sc); return 500 + Math.random() * 2600; } },
+    rain: { setup(A, sc) {
+        A.layer(sc, { buf: "white", type: "bandpass", freq: 3200, q: .5, gain: .055, gLfo: .11, gDepth: .012 });
+        A.layer(sc, { freq: 380, gain: .6, fLfo: .05, fDepth: 80 });
+      }, event(A, sc) { A.tickDrop(sc); return 40 + Math.random() * 220; } },
+    waves: { setup(A, sc) {
+        A.layer(sc, { freq: 650, q: .5, gain: .5, gLfo: .072, gDepth: .42, fLfo: .072, fDepth: 380 });
+        A.layer(sc, { buf: "white", type: "bandpass", freq: 1800, q: .4, gain: .03, gLfo: .072, gDepth: .028 });
+      } },
+  },
+  startScene(id) {
+    const ctx = this.ctx, t = ctx.currentTime, old = this.scene;
+    if (old) {
+      old.alive = false; old.out.gain.cancelScheduledValues(t); old.out.gain.setValueAtTime(old.out.gain.value, t); old.out.gain.linearRampToValueAtTime(0, t + 1.5);
+      setTimeout(() => { old.nodes.forEach(n => { try { n.stop(); } catch (e) {} }); old.out.disconnect(); }, 1700);
+    }
+    const sc = { id, alive: true, nodes: [], out: ctx.createGain() };
+    sc.out.gain.value = 0; sc.out.connect(this.master); sc.out.gain.linearRampToValueAtTime(1, t + 1.5);
+    const def = this.scenes[id]; def.setup(this, sc); this.scene = sc;
+    clearTimeout(this.evTimer);
+    if (def.event) { const run = () => { if (!this.playing || !sc.alive) return; this.evTimer = setTimeout(run, def.event(this, sc)); }; this.evTimer = setTimeout(run, 400); }
+  },
+  setSound(id) {
+    S.prefs.sound = id; save();
+    if (this.ctx && this.playing) this.startScene(id);
+    renderAmb();
   },
   level() { return S.prefs.muted ? 0 : S.prefs.volume * .5; },
   async play() {
@@ -38,15 +106,16 @@ const Amb = {
       if (!this.ctx) this.build();
       await this.ctx.resume();
       this.playing = true;
+      if (!this.scene || this.scene.id !== soundId() || !this.scene.alive) this.startScene(soundId());
+      else if (this.scenes[this.scene.id].event) this.startScene(this.scene.id);
       const t = this.ctx.currentTime; this.master.gain.cancelScheduledValues(t); this.master.gain.setValueAtTime(this.master.gain.value, t); this.master.gain.linearRampToValueAtTime(this.level(), t + 2.5);
-      clearTimeout(this.bubbleTimer); this.bubble();
       if (S.prefs.fadeMin) this.startFade(S.prefs.fadeMin);
     } catch (e) { this.playing = false; this.error = true; }
     renderAmb();
   },
   pause(soft = .4) {
     if (!this.ctx) return;
-    this.playing = false; clearTimeout(this.bubbleTimer); clearTimeout(this.fadeTimer); clearInterval(this.tick); this.fadeEndsAt = 0;
+    this.playing = false; clearTimeout(this.evTimer); clearTimeout(this.fadeTimer); clearInterval(this.tick); this.fadeEndsAt = 0;
     const t = this.ctx.currentTime; this.master.gain.cancelScheduledValues(t); this.master.gain.setValueAtTime(this.master.gain.value, t); this.master.gain.linearRampToValueAtTime(0, t + soft);
     setTimeout(() => { if (!this.playing) this.ctx.suspend(); }, soft * 1000 + 100);
     renderAmb();
@@ -64,25 +133,73 @@ const Amb = {
     this.tick = setInterval(renderAmbTimer, 1000); renderAmbTimer();
   },
 };
+/* Now-playing player, laid out like a music app: cover, title, ⏮ ▶/⏸ ⏭, volume, sleep timer. */
+const SOUND_ART = {
+  ripple: `<circle cx="32" cy="40" r="6" fill="none" stroke="#fff" stroke-width="2.4"/><circle class="np-ring" cx="32" cy="40" r="13" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/><circle class="np-ring r2" cx="32" cy="40" r="21" fill="none" stroke="#fff" stroke-width="1.6" opacity=".45"/><path d="M32 12c4 6 6 9 6 12a6 6 0 0 1-12 0c0-3 2-6 6-12z" fill="#fff"/>`,
+  stream: `<path d="M8 24c8-6 16 6 24 0s16 6 24 0M8 36c8-6 16 6 24 0s16 6 24 0M8 48c8-6 16 6 24 0s16 6 24 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="46" cy="14" r="3" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="52" cy="22" r="2" fill="#fff"/>`,
+  rain: `<path d="M18 32a10 10 0 0 1 2-19.8A13 13 0 0 1 45 14a9 9 0 0 1 1 18z" fill="#fff"/><path d="M22 40l-3 7M32 40l-3 7M42 40l-3 7M27 50l-2 5M37 50l-2 5" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>`,
+  waves: `<path d="M6 40c6 0 8-12 18-12 8 0 8 8 4 10 6 2 10-4 10-8 6 6 12 10 20 10v14H6z" fill="#fff"/><path d="M6 30c8 0 10-8 18-8" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".6"/>`,
+};
+const ICON = {
+  play: `<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg>`,
+  pause: `<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1.4" fill="currentColor"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.4" fill="currentColor"/></svg>`,
+  prev: `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 5v14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M19 6.2v11.6a.9.9 0 0 1-1.4.75L9.2 12.75a.9.9 0 0 1 0-1.5l8.4-5.8A.9.9 0 0 1 19 6.2z" fill="currentColor"/></svg>`,
+  next: `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M18 5v14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M5 6.2v11.6a.9.9 0 0 0 1.4.75l8.4-5.8a.9.9 0 0 0 0-1.5L6.4 5.45A.9.9 0 0 0 5 6.2z" fill="currentColor"/></svg>`,
+  low: `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/></svg>`,
+  high: `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`,
+  muted: `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`,
+};
 function renderAmb() {
   $$("[data-amb]").forEach((box, i) => {
     if (!box.dataset.built) {
       box.dataset.built = 1;
-      box.innerHTML = `<div class="amb-row"><button class="btn" data-a="toggle" aria-pressed="false" style="min-width:150px"></button><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="small muted" data-a="state" aria-live="polite"></span></div>
-        <div class="amb-row"><label class="small" for="vol-${i}"><b>Volume</b></label><input type="range" id="vol-${i}" min="0" max="1" step="0.05" data-a="vol"><button class="btn soft small" data-a="mute" aria-pressed="false"></button></div>
-        <div class="amb-row"><label class="small" for="fade-${i}"><b>Fade out after</b></label><select id="fade-${i}" data-a="fade" style="width:auto"><option value="0">Don't fade</option><option value="5">5 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="45">45 minutes</option></select><span class="small muted" data-a="timer"></span></div>`;
+      box.innerHTML = `<div class="player">
+        <div class="np">
+          <div class="np-art" data-a="art" aria-hidden="true"></div>
+          <div class="np-meta"><b data-a="title"></b><span data-a="note"></span></div>
+          <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        </div>
+        <div class="np-ctrl">
+          <button type="button" class="np-btn" data-a="prev" aria-label="Previous sound">${ICON.prev}</button>
+          <button type="button" class="np-play" data-a="toggle" aria-pressed="false"></button>
+          <button type="button" class="np-btn" data-a="next" aria-label="Next sound">${ICON.next}</button>
+        </div>
+        <div class="np-vol">
+          <button type="button" class="np-btn sm" data-a="mute" aria-pressed="false"></button>
+          <input type="range" id="vol-${i}" min="0" max="1" step="0.05" data-a="vol" aria-label="Volume">
+          <span class="np-ic" aria-hidden="true">${ICON.high}</span>
+        </div>
+        <div class="np-foot">
+          <label for="fade-${i}">🌙 Sleep timer</label>
+          <select id="fade-${i}" data-a="fade"><option value="0">Off</option><option value="5">5 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="45">45 min</option></select>
+          <span class="small muted" data-a="timer"></span>
+        </div>
+        <p class="small muted" data-a="state" aria-live="polite" hidden></p>
+      </div>`;
+      const skip = d => { const k = SOUNDS.findIndex(o => o.id === soundId()); Amb.setSound(SOUNDS[(k + d + SOUNDS.length) % SOUNDS.length].id); };
       $("[data-a=toggle]", box).onclick = () => Amb.playing ? Amb.pause() : Amb.play();
+      $("[data-a=prev]", box).onclick = () => skip(-1);
+      $("[data-a=next]", box).onclick = () => skip(1);
       $("[data-a=vol]", box).oninput = e => { S.prefs.volume = +e.target.value; if (S.prefs.volume > 0) S.prefs.muted = false; Amb.setLevel(); save(); renderAmb(); };
       $("[data-a=mute]", box).onclick = () => { S.prefs.muted = !S.prefs.muted; Amb.setLevel(); save(); renderAmb(); };
       $("[data-a=fade]", box).onchange = e => { S.prefs.fadeMin = +e.target.value; save(); Amb.startFade(S.prefs.fadeMin); };
     }
+    const cur = SOUNDS.find(o => o.id === soundId());
+    const art = $("[data-a=art]", box);
+    if (art.dataset.id !== cur.id) { art.dataset.id = cur.id; art.innerHTML = `<svg viewBox="0 0 64 64">${SOUND_ART[cur.id]}</svg>`; }
+    box.querySelector(".player").classList.toggle("playing", Amb.playing);
+    $("[data-a=title]", box).textContent = cur.label;
+    $("[data-a=note]", box).textContent = cur.note;
     const tg = $("[data-a=toggle]", box);
-    tg.textContent = Amb.playing ? "Pause water sounds" : "Play water sounds"; tg.setAttribute("aria-pressed", Amb.playing);
+    tg.innerHTML = Amb.playing ? ICON.pause : ICON.play; tg.setAttribute("aria-pressed", Amb.playing);
+    tg.setAttribute("aria-label", Amb.playing ? "Pause water sounds" : "Play water sounds");
     tg.disabled = !Amb.supported;
     $(".wave", box).classList.toggle("playing", Amb.playing);
-    $("[data-a=state]", box).textContent = !Amb.supported ? "Sound isn't available in this browser." : Amb.error ? "Sound couldn't start. Try tapping play again." : Amb.playing ? (S.prefs.muted ? "Playing, muted" : "Playing") : "Off. Sound only starts when you press play.";
-    const v = $("[data-a=vol]", box); if (document.activeElement !== v) v.value = S.prefs.volume;
-    const mu = $("[data-a=mute]", box); mu.textContent = S.prefs.muted ? "Unmute" : "Mute"; mu.setAttribute("aria-pressed", S.prefs.muted);
+    const st = $("[data-a=state]", box), msg = !Amb.supported ? "Sound isn't available in this browser." : Amb.error ? "Sound couldn't start. Try tapping play again." : "";
+    st.textContent = msg; st.hidden = !msg;
+    const v = $("[data-a=vol]", box); if (document.activeElement !== v) v.value = S.prefs.muted ? 0 : S.prefs.volume;
+    v.style.setProperty("--fill", `${(S.prefs.muted ? 0 : S.prefs.volume) * 100}%`);
+    const mu = $("[data-a=mute]", box); mu.innerHTML = S.prefs.muted ? ICON.muted : ICON.low; mu.setAttribute("aria-pressed", S.prefs.muted); mu.setAttribute("aria-label", S.prefs.muted ? "Unmute" : "Mute");
     $("[data-a=fade]", box).value = S.prefs.fadeMin;
   });
   $("#wave-home")?.classList.toggle("playing", Amb.playing);
@@ -152,7 +269,7 @@ function verifiedObservations() {
       ? "This night is SYNTHETIC sample data generated for the demo, not the user's own sleep."
       : `This night comes from the user's own ${PLATFORM[n.source.platform] || "watch"} sleep tracking (${n.source.name}).`,
     `Night of ${n.night_of}. Data: ${n.data_quality}.`,
-    "Asleep/awake labels come from the watch's own sleep tracking; SleepWell does not analyse sensor signals. Stages are combined into 'asleep'; SleepWell never reports stages. The 5-minute wake-up cut-off is a SleepWell display choice, not a clinical definition.",
+    "Asleep/awake labels come from the watch's own sleep tracking; SleepWell does not analyse sensor signals. Stage labels (core/light, deep, REM) are shown in the Journal exactly as the watch gave them, with a reliability note; every total counts them as 'asleep' and SleepWell never interprets them. The 5-minute wake-up cut-off is a SleepWell display choice, not a clinical definition.",
     "Night insights (written as if addressed to the sleeper):",
     ...n.insights.map(i => "- " + i.text),
     ...n.caveats.map(c => "Caveat: " + c),
@@ -262,20 +379,91 @@ async function sendChat(text) {
 function setGuideMode(mode, note) {
   guideMode = mode;
   $("#guide-mode").className = "pill " + (mode === "live" ? "ai" : "illus");
-  $("#guide-mode").textContent = mode === "live" ? "Live guide (Claude)" : mode === "offline" ? "Offline guide · pre-written answers" : "Connecting…";
+  $("#guide-mode").textContent = mode === "live" ? "Live guide (AI)" : mode === "offline" ? "Offline guide · pre-written answers" : "Connecting…";
   if (note) toast(note);
 }
+/* ---------- Little lessons: one illustrated card at a time ---------- */
+/* Each lesson gets a small hand-drawn scene (SVG, drawn in code) plus one sea friend
+   from the aquarium art. Scenes use SleepWell's palette and sit on a soft water panel. */
+const LESSON_ART = {
+  "kb-duration": { pal: "otter", svg: `<circle cx="120" cy="62" r="34" fill="#FFF4C2"/><circle cx="134" cy="54" r="30" fill="url(#lw)"/>
+      <g fill="#FFFFFF"><circle cx="70" cy="30" r="2.4"/><circle cx="182" cy="26" r="2"/><circle cx="196" cy="70" r="1.6"/><circle cx="60" cy="84" r="1.8"/></g>
+      <rect x="86" y="106" width="74" height="26" rx="13" fill="#FFFFFF" opacity=".92"/><text x="123" y="124" text-anchor="middle" font-family="Fredoka, Nunito, sans-serif" font-weight="600" font-size="15" fill="#1C7895">7+ hours</text>` },
+  "kb-regular": { pal: "seahorse", svg: `<rect x="40" y="34" width="168" height="96" rx="14" fill="#FFFFFF" opacity=".95"/><rect x="40" y="34" width="168" height="22" rx="11" fill="#42C6E8"/>
+      ${[0, 1, 2, 3, 4, 5, 6].map(i => `<g transform="translate(${56 + i * 23} 92)"><circle r="8" fill="#FFE9A3"/><circle cx="4" cy="-3" r="7" fill="#FFFFFF"/></g>`).join("")}
+      <path d="M48 112 H200" stroke="#8DE4F5" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>` },
+  "kb-caffeine": { pal: "clown", svg: `<path d="M84 64 h70 v40 a24 24 0 0 1 -24 24 h-22 a24 24 0 0 1 -24 -24z" fill="#FFFFFF"/><path d="M154 74 a14 14 0 0 1 0 28" stroke="#FFFFFF" stroke-width="7" fill="none"/>
+      <ellipse cx="119" cy="66" rx="35" ry="7" fill="#B5825A"/>
+      <path class="ls-steam" d="M104 54 c-8 -10 8 -16 0 -28 M122 54 c-8 -10 8 -16 0 -28 M140 54 c-8 -10 8 -16 0 -28" stroke="#FFFFFF" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".8"/>
+      <circle cx="196" cy="44" r="20" fill="#FFFFFF"/><path d="M196 32 V44 L205 50" stroke="#FF9F8A" stroke-width="3.5" stroke-linecap="round" fill="none"/>` },
+  "kb-screens": { pal: "puffer", svg: `<rect x="92" y="22" width="64" height="112" rx="14" fill="#244653"/><rect x="98" y="32" width="52" height="88" rx="6" fill="#8DE4F5"/>
+      <circle cx="124" cy="68" r="14" fill="#FFE9A3"/><circle cx="131" cy="63" r="12" fill="#8DE4F5"/>
+      <path d="M108 100 h32 M112 108 h24" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+      <path class="ls-glow" d="M76 40 l-14 -8 M72 78 h-16 M76 116 l-14 8 M172 40 l14 -8 M176 78 h16 M172 116 l14 8" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity=".7"/>` },
+  "kb-winddown": { pal: "otter", svg: `<path d="M56 120 q34 -14 68 0 q34 -14 68 0 v8 q-34 -12 -68 0 q-34 -12 -68 0z" fill="#FFFFFF"/><path d="M124 120 v8" stroke="#8DE4F5" stroke-width="2"/>
+      <path d="M62 116 q30 -12 58 0 M128 116 q30 -12 58 0" stroke="#DCEFF2" stroke-width="2" fill="none"/>
+      <rect x="160" y="54" width="22" height="46" rx="5" fill="#FFF4C2"/><path class="ls-flame" d="M171 30 q10 12 0 22 q-10 -10 0 -22z" fill="#FFB36B"/>
+      <text class="ls-z" x="88" y="70" font-family="Fredoka, Nunito, sans-serif" font-weight="600" font-size="22" fill="#FFFFFF">z</text><text class="ls-z ls-z2" x="104" y="52" font-family="Fredoka, Nunito, sans-serif" font-weight="600" font-size="16" fill="#FFFFFF" opacity=".8">z</text>` },
+  "kb-inertia": { pal: "tang", svg: `<circle cx="124" cy="112" r="36" fill="#FFE9A3"/><rect x="40" y="112" width="170" height="40" fill="url(#lb)"/>
+      <path d="M124 64 v-14 M90 78 l-10 -10 M158 78 l10 -10" stroke="#FFE9A3" stroke-width="4" stroke-linecap="round"/>
+      <g class="ls-cloud"><ellipse cx="96" cy="58" rx="30" ry="14" fill="#FFFFFF"/><ellipse cx="116" cy="50" rx="20" ry="14" fill="#FFFFFF"/><ellipse cx="80" cy="54" rx="14" ry="10" fill="#FFFFFF"/></g>` },
+  "kb-memory": { pal: "angler", svg: `<path d="M124 30 a36 36 0 0 1 22 64 v12 h-44 v-12 a36 36 0 0 1 22 -64z" fill="#FFF4C2"/><rect x="104" y="110" width="40" height="8" rx="4" fill="#FFFFFF"/><rect x="108" y="122" width="32" height="8" rx="4" fill="#FFFFFF"/>
+      <path d="M112 74 l8 -10 l8 10 l8 -10" stroke="#FFB36B" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <g class="ls-twinkle" fill="#FFFFFF"><path d="M70 40 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 l7 -3z"/><path d="M182 52 l2.4 5.6 l5.6 2.4 l-5.6 2.4 l-2.4 5.6 l-2.4 -5.6 l-5.6 -2.4 l5.6 -2.4z"/><path d="M176 108 l2 4.5 l4.5 2 l-4.5 2 l-2 4.5 l-2 -4.5 l-4.5 -2 l4.5 -2z"/></g>` },
+  "kb-mood": { pal: "butterfly", svg: `<circle cx="92" cy="74" r="30" fill="#FFE9A3"/><circle cx="83" cy="68" r="3" fill="#244653"/><circle cx="101" cy="68" r="3" fill="#244653"/><path d="M82 82 q10 8 20 0" stroke="#244653" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <g transform="translate(160 70)"><ellipse cx="0" cy="6" rx="34" ry="18" fill="#FFFFFF"/><ellipse cx="-12" cy="-6" rx="18" ry="16" fill="#FFFFFF"/><ellipse cx="12" cy="-8" rx="16" ry="14" fill="#FFFFFF"/>
+      <circle cx="-8" cy="2" r="2.6" fill="#244653"/><circle cx="8" cy="2" r="2.6" fill="#244653"/><path d="M-6 14 q6 -5 12 0" stroke="#244653" stroke-width="2.6" fill="none" stroke-linecap="round"/></g>
+      <path class="ls-heart" d="M126 112 c-6 -8 -18 -2 -12 8 l12 12 l12 -12 c6 -10 -6 -16 -12 -8z" fill="#FF9F8A"/>` },
+  "kb-trackers": { pal: "dolphin", svg: `<rect x="104" y="18" width="40" height="26" rx="8" fill="#244653"/><rect x="104" y="112" width="40" height="26" rx="8" fill="#244653"/>
+      <rect x="92" y="38" width="64" height="80" rx="20" fill="#244653"/><rect x="100" y="46" width="48" height="64" rx="14" fill="#102F40"/>
+      <path d="M106 86 h8 l5 -12 l7 22 l6 -16 l4 6 h10" stroke="#8DE4F5" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="186" cy="48" r="16" fill="#FFFFFF"/><text x="186" y="55" text-anchor="middle" font-family="Fredoka, Nunito, sans-serif" font-weight="600" font-size="20" fill="#1C7895">?</text>` },
+  "kb-watch": { pal: "mermaid", svg: `<rect x="40" y="52" width="46" height="56" rx="16" fill="#244653"/><rect x="47" y="59" width="32" height="42" rx="10" fill="#102F40"/><circle cx="63" cy="80" r="8" fill="#FFE9A3"/><circle cx="67" cy="77" r="7" fill="#102F40"/>
+      <path class="ls-flow" d="M96 80 h56" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 10"/><path d="M148 72 l10 8 l-10 8" stroke="#FFFFFF" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="166" y="46" width="46" height="70" rx="10" fill="#FFFFFF"/><rect x="172" y="66" width="34" height="8" rx="4" fill="#8DE4F5"/><rect x="172" y="66" width="12" height="8" rx="4" fill="#FF9F8A"/><rect x="172" y="82" width="22" height="5" rx="2.5" fill="#DCEFF2"/><rect x="172" y="92" width="28" height="5" rx="2.5" fill="#DCEFF2"/>` },
+  "kb-wakeups": { pal: "gold", svg: `<path d="M30 70 q30 0 40 30 q10 30 30 30 q16 0 24 -60 q8 -40 24 -40 q20 0 26 40 q8 50 26 50 q16 0 30 -40" stroke="#FFFFFF" stroke-width="4" fill="none" stroke-linecap="round" opacity=".9"/>
+      <circle cx="144" cy="30" r="9" fill="#FF9F8A"/><circle cx="206" cy="40" r="16" fill="#FFE9A3"/><circle cx="213" cy="35" r="13" fill="url(#lw)"/>` },
+};
+let lessonIdx = null;
+function lessonScene(k) {
+  const a = LESSON_ART[k.id] || LESSON_ART["kb-duration"], pal = artSrc(a.pal);
+  return `<svg class="lesson-art" viewBox="0 0 300 150" role="img" aria-label="Illustration for ${esc(k.title)}">
+    <defs><linearGradient id="lw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9BE3F2"/><stop offset="1" stop-color="#6FCFE6"/></linearGradient>
+      <linearGradient id="lb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7FD6EA"/><stop offset="1" stop-color="#5BC3DE"/></linearGradient></defs>
+    <g class="ls-bubbles" fill="#FFFFFF" opacity=".55"><circle cx="24" cy="128" r="4"/><circle cx="34" cy="110" r="2.5"/><circle cx="276" cy="120" r="3.5"/><circle cx="266" cy="100" r="2"/></g>
+    ${a.svg}
+    ${pal ? `<image class="ls-pal" href="${pal}" x="228" y="88" width="58" height="58"/>` : ""}
+  </svg>`;
+}
 function renderKB() {
-  $("#kb-cards").innerHTML = KB.map(k => {
-    const read = S.readCards.includes(k.id);
-    return `<article class="kb-card"><h3>${esc(k.title)}</h3><p class="meta">${esc(k.source)}</p>
-      <div data-body="${k.id}" ${read ? "" : "hidden"} class="small stack"><p>${esc(k.summary)}</p><p><a href="${esc(k.url)}" target="_blank" rel="noopener">Read the source</a> <span class="muted">· review pending</span></p></div>
-      <button class="btn small ${read ? "ghost" : "soft"}" data-read="${k.id}">${read ? "Read ✓" : "Read card"}</button></article>`;
-  }).join("");
-  $$("[data-read]").forEach(b => b.onclick = () => {
-    const id = b.dataset.read; $(`[data-body="${id}"]`).hidden = false;
-    if (!S.readCards.includes(id)) { S.readCards.push(id); save(); }
-    if (award("card:" + id, "card")) toast("+1 fish food for learning something new");
-    b.textContent = "Read ✓"; b.className = "btn small ghost";
+  const box = $("#kb-cards"); if (!box) return;
+  if (lessonIdx === null) { const u = KB.findIndex(k => !S.readCards.includes(k.id)); lessonIdx = u < 0 ? 0 : u; }
+  const k = KB[lessonIdx], read = S.readCards.includes(k.id), done = KB.filter(x => S.readCards.includes(x.id)).length;
+  box.innerHTML = `<article class="lesson" aria-roledescription="lesson card" aria-label="${lessonIdx + 1} of ${KB.length}: ${esc(k.title)}">
+      <div class="lesson-pic">${lessonScene(k)}</div>
+      <div class="lesson-body stack" style="gap:8px">
+        <div class="row" style="justify-content:space-between;gap:8px"><span class="small muted">Card ${lessonIdx + 1} of ${KB.length}</span>${read ? `<span class="pill user">Read ✓</span>` : `<span class="pill food">+1 food</span>`}</div>
+        <h3>${esc(k.title)}</h3>
+        <div data-body ${read ? "" : "hidden"} class="small stack"><p>${esc(k.summary)}</p><p class="meta">${esc(k.source)} · <a href="${esc(k.url)}" target="_blank" rel="noopener">Read the source</a> <span class="muted">· review pending</span></p></div>
+        ${read ? "" : `<button class="btn soft" data-read="${k.id}">Open card</button>`}
+      </div>
+    </article>
+    <div class="lesson-nav">
+      <button class="btn ghost small" data-l="-1" aria-label="Previous card" ${lessonIdx === 0 ? "disabled" : ""}>‹</button>
+      <div class="lesson-dots" role="group" aria-label="Choose a card">${KB.map((x, i) => `<button type="button" class="${i === lessonIdx ? "on" : ""} ${S.readCards.includes(x.id) ? "seen" : ""}" data-li="${i}" aria-label="Card ${i + 1}: ${esc(x.title)}" ${i === lessonIdx ? 'aria-current="true"' : ""}></button>`).join("")}</div>
+      <button class="btn ghost small" data-l="1" aria-label="Next card" ${lessonIdx === KB.length - 1 ? "disabled" : ""}>›</button>
+    </div>
+    <p class="small muted" style="text-align:center">${done} of ${KB.length} cards read</p>`;
+  const show = i => { lessonIdx = Math.max(0, Math.min(KB.length - 1, i)); renderKB(); $("#kb-cards .lesson")?.focus?.(); };
+  $$("[data-l]", box).forEach(b => b.onclick = () => show(lessonIdx + +b.dataset.l));
+  $$("[data-li]", box).forEach(b => b.onclick = () => show(+b.dataset.li));
+  $("[data-read]", box) && ($("[data-read]", box).onclick = () => {
+    if (!S.readCards.includes(k.id)) { S.readCards.push(k.id); save(); }
+    if (award("card:" + k.id, "card")) toast("+1 fish food for learning something new");
+    renderKB();
   });
+  // swipe between cards
+  const card = $(".lesson", box); let sx = null;
+  card.addEventListener("pointerdown", e => { sx = e.clientX; });
+  card.addEventListener("pointerup", e => { if (sx === null) return; const dx = e.clientX - sx; sx = null; if (Math.abs(dx) > 50) show(lessonIdx + (dx < 0 ? 1 : -1)); });
 }

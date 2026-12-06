@@ -83,23 +83,22 @@ Parsing is done by two existing open-source libraries, installed from PyPI (both
 
 SleepWell's own code (`scripts/adapters/`, `scripts/sleep_model.py`) turns their output into nights. Every rule is listed, with its basis, in `RULES` in `sleep_model.py`, in each `sleep_data.json`, and in the app under *Where these numbers come from*. Rules marked as SleepWell display choices are not clinical definitions.
 
-- **Stages are merged.** Core/light, deep and REM all become *asleep*. SleepWell doesn't show sleep stages: wrist devices estimate them much less reliably than a lab sleep study.
+- **Stages are shown as labelled, never interpreted.** The Journal's stage chart shows the watch's own core/light, deep and REM labels, like the Apple Health and Samsung Health charts. Every total and insight counts them all as *asleep*, and the chart says that wrist devices estimate stages much less reliably than a lab sleep study.
 - **One night per evening.** Sleep that starts before noon belongs to the previous evening. The longest sleep is the night; other sleep that day (e.g. a nap) is noted but not merged.
 - **One source per night.** If several apps recorded the same sleep, the one with the most asleep time is used (watches win ties). Time in bed can come from another source, such as the iPhone's bedtime schedule.
 - **Wake-ups.** Awake periods of 5+ minutes inside the night are listed; shorter ones are counted together. The 5 minutes is a display choice, not a clinical cut-off. The one sleep-science statement the app makes about them ("brief awakenings are a normal part of sleep") cites Bonnet & Arand, *EEG Arousal Norms by Age*, J Clin Sleep Med 2007.
 - **Gaps are not sleep.** Minutes inside the night with no watch data are shown as *No data*.
 - **Samsung clock times.** Samsung CSVs store a date-time plus a `time_offset`. Exports differ on whether that date-time is UTC or local, so the pipeline checks which reading puts sleep in the evening and records its choice in the output.
 
-Output: `sleep_data.json` (schema 2.0) with one entry per night (times, segments, metrics, insights, caveats) and a summary across nights. No file names or paths are stored, and the owner's name that iOS adds to device names ("Ahmad's Apple Watch") is removed, so the file is safe to show in a demo. It still contains sleep times, so only share it with the person's permission.
+Output: `sleep_data.json` (schema 2.0) with one entry per night (times, segments, the watch's stage labels, metrics, insights, caveats) and a summary across nights. No file names or paths are stored, and the owner's name that iOS adds to device names ("Ahmad's Apple Watch") is removed, so the file is safe to show in a demo. It still contains sleep times, so only share it with the person's permission.
 
 ### Tested with
 Synthetic exports only so far (`tests/`). If you try it with a real export and something looks off, please open an issue with the `inspect` output (it contains no health values).
 
 ## Integrity rules built in
 
-- No sleep score, sleep stages or emotion inference anywhere. Watch stages are merged into "asleep".
-- Every value carries `source_type` (`wearable_export`, `synthetic_sample`, `simulated_persona`, `user_input`, `ai_generated`), and the UI labels each.
-- Hana and Mark are fictional; their diaries are simulated, kept separate, and never saved as user data.
+- No sleep score, stage interpretation or emotion inference anywhere. Watch stages appear only in the Journal's stage chart, exactly as the watch labelled them.
+- Every value carries `source_type` (`wearable_export`, `synthetic_sample`, `user_input`, `ai_generated`), and the UI labels each.
 - Fish food is awarded idempotently (keyed per action and day/entry/week) and never for mood or sleep length. No streaks, no lost progress.
 - Mermaid: self-harm, medication, diagnosis and rule-breaking requests are handled by fixed app responses, never left to the model. Live answers are retrieved from the curated sources, schema-validated and checked for banned claims before display; failures fall back to pre-written answers.
 

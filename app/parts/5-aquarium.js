@@ -79,7 +79,11 @@ const PAINT = {
     c.fillStyle = "#FFFFFF"; c.beginPath(); c.arc(x + s * .03, y - s * .02, s * .013, 0, TAU); c.fill();
   },
 };
-const UPRIGHT = { seahorse: true, jelly: true };
+const UPRIGHT = { seahorse: true, jelly: true, crab: true, octopus: true, squid: true };
+/* How each friend moves: "walk" stays on the sand, "low" keeps near the bottom, "burst" darts then glides. */
+const GAIT = { crab: "walk", octopus: "low", squid: "burst" };
+/* Decorations drawn from an illustration (the rest are drawn in code). */
+const DECO_ART = { rocks: "rock", oyster: "oyster", conch: "conch", clam: "clam", fern: "fern", chest: "chest", lily: "lily" };
 
 /* ---------- illustrations ---------- */
 const artImg = {};
@@ -116,18 +120,37 @@ function drawArtFish(c, key, s, ph, happy) {
 class Fish {
   constructor(kind, W, H, r) {
     this.kind = kind; this.r = r;
-    this.size = ({ clown: 46, tang: 52, gold: 46, betta: 50, seahorse: 50, jelly: 52, puffer: 48, butterfly: 50, angler: 54, dolphin: 60 }[kind] || 48) * (0.9 + r() * .2);
+    this.size = ({ clown: 46, tang: 52, gold: 46, betta: 50, seahorse: 50, jelly: 52, puffer: 48, butterfly: 50, angler: 54, dolphin: 60, crab: 40, octopus: 50, squid: 50 }[kind] || 48) * (0.9 + r() * .2);
+    this.gait = GAIT[kind] || "swim"; this.rest = 0;
     this.x = W * (.15 + r() * .7); this.y = H * (.2 + r() * .5);
     this.vx = 0; this.vy = 0; this.face = 1; this.ph = r() * TAU; this.seed = r() * 100;
-    this.base = { clown: 46, tang: 60, gold: 34, betta: 30, seahorse: 14, jelly: 12, puffer: 20, butterfly: 40, angler: 18, dolphin: 55 }[kind] || 30;
+    this.base = { clown: 46, tang: 60, gold: 34, betta: 30, seahorse: 14, jelly: 12, puffer: 20, butterfly: 40, angler: 18, dolphin: 55, crab: 22, octopus: 14, squid: 30 }[kind] || 30;
+    if (this.gait === "walk") this.y = H * .82;
     this.pick(W, H); this.happy = 0; this.target = null;
   }
   pick(W, H) {
     const r = this.r;
     this.tx = W * (.08 + r() * .84);
-    this.ty = this.kind === "seahorse" ? H * (.45 + r() * .25) : H * (.12 + r() * .58);
+    this.ty = this.kind === "seahorse" ? H * (.45 + r() * .25) : this.gait === "low" ? H * (.55 + r() * .18) : H * (.12 + r() * .58);
+    if (this.gait === "walk") { this.ty = H * .82; this.rest = r() < .4 ? 1 + r() * 3 : 0; }
+  }
+  /* Crab: scuttles sideways along the sand, stops now and then, never swims. */
+  walk(dt, t, W, H) {
+    const sandY = H * .82 + 6 - this.size * .32;
+    let tx = this.target ? this.target.x : this.tx;
+    if (this.rest > 0 && !this.target) { this.rest -= dt; this.vx *= .85; }
+    else {
+      const dx = tx - this.x;
+      if (!this.target && Math.abs(dx) < 10) this.pick(W, H);
+      const sp = (this.target ? 70 : this.base) * (this.happy > 0 ? 1.3 : 1);
+      this.vx += (Math.sign(dx) * Math.min(sp, Math.abs(dx) * 2) - this.vx) * Math.min(1, dt * 4);
+    }
+    this.x = Math.max(24, Math.min(W - 24, this.x + this.vx * dt)); this.y = sandY;
+    this.ph += dt * (2 + Math.abs(this.vx) * .25);
+    if (this.happy > 0) this.happy -= dt;
   }
   update(dt, t, W, H) {
+    if (this.gait === "walk") return this.walk(dt, t, W, H);
     let tx = this.tx, ty = this.ty;
     if (this.target) { tx = this.target.x; ty = this.target.y + (this.target.vy || 0) * 0.6; }
     const dx = tx - this.x, dy = ty - this.y, d = Math.hypot(dx, dy) || 1;
@@ -140,6 +163,7 @@ class Fish {
     const k = Math.min(1, dt * (this.target ? 2.2 : 0.9));
     this.vx += ax * k; this.vy += ay * k;
     if (this.kind === "jelly") { this.vy += Math.sin(t * 1.6 + this.seed) * 6 * dt; }
+    if (this.gait === "burst" && !this.target) { const p = Math.max(0, Math.sin(t * 1.1 + this.seed)); this.vx *= 1 + p * .02; this.vy *= 1 + p * .02; }
     this.x += this.vx * dt; this.y += this.vy * dt + (this.kind === "seahorse" ? Math.sin(t * 1.3 + this.seed) * 6 * dt : 0);
     this.x = Math.max(20, Math.min(W - 20, this.x)); this.y = Math.max(22, Math.min(H * .8, this.y));
     if (!UPRIGHT[this.kind] && Math.abs(this.vx) > 4) { const f = Math.sign(this.vx); this.face += (f - this.face) * Math.min(1, dt * 3.5); }
@@ -150,6 +174,16 @@ class Fish {
   }
   draw(c) {
     c.save(); c.translate(this.x, this.y);
+    if (this.gait === "walk") {
+      // little sideways steps: a quick bob and rock, no turning around
+      const step = Math.abs(this.vx) > 3 ? Math.sin(this.ph * 3) : 0;
+      c.translate(0, -Math.abs(step) * 2); c.rotate(step * .05);
+      const s = this.size * 1.45 * (ART.crab?.scale || 1);
+      if (artReady("crab")) c.drawImage(artImg.crab, -s / 2, -s / 2, s, s);
+      c.restore(); return;
+    }
+    if (this.kind === "jelly") { const p = Math.sin(this.ph * 1.4); c.scale(1 + p * .05, 1 - p * .07); }
+    if (this.kind === "octopus" || this.kind === "squid") c.rotate(Math.sin(this.ph * .8) * .08);
     const tilt = UPRIGHT[this.kind] ? 0 : Math.max(-.35, Math.min(.35, this.vy / 90));
     c.scale(UPRIGHT[this.kind] && this.kind === "jelly" ? 1 : (Math.abs(this.face) < .12 ? .12 * Math.sign(this.face || 1) : this.face), 1);
     c.rotate(tilt);
@@ -227,8 +261,8 @@ class Tank {
   sync() {
     if (!this.W) return;
     const A = S.aquarium;
-    this.decor = new Set(this.opts.decor || A.unlocked_decoration_ids);
-    const owned = this.opts.only || A.owned_fish_ids;
+    this.decor = new Set(this.opts.decor || A.tank_decor_ids);
+    const owned = this.opts.only || A.tank_fish_ids;
     const have = new Set(this.fish.map(f => f.kind));
     owned.forEach((k, i) => { if (!have.has(k)) { const f = new Fish(k, this.W, this.H, rng(31 + i * 97 + k.length)); f.size0 = f.size; if (this.opts.fishScale) f.base *= this.opts.fishScale; this.fish.push(f); } });
     this.fish = this.fish.filter(f => owned.includes(f.kind));
@@ -360,6 +394,7 @@ class Tank {
     if (D.has("lily")) this.decoArt("lily", .84, 62, true);
     if (D.has("chest")) this.decoArt("chest", .2, 60);
     if (D.has("clam")) this.decoArt("clam", .47, 46);
+    if (D.has("conch")) this.decoArt("conch", .56, 40);
     if (D.has("pebbles")) this.pebbles.forEach(p => { c.fillStyle = p.col; c.beginPath(); c.ellipse(p.x, p.y, p.rx, p.rx * .6, 0, 0, TAU); c.fill(); });
     if (D.has("coral")) this.coral.forEach(k => this.coralDraw(k));
     if (D.has("seagrass")) this.plants.forEach(p => this.plant(p));
@@ -463,57 +498,74 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) Tank
 function drawFishThumb(canvas, kind, locked) {
   const dpr = Math.min(2, window.devicePixelRatio || 1); canvas.width = 96 * dpr; canvas.height = 64 * dpr;
   const c = canvas.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, 96, 64);
-  c.save(); c.translate(52, kind === "jelly" ? 26 : 32);
+  c.save(); c.translate(kind === "crab" || UPRIGHT[kind] ? 48 : 52, 32);
   if (locked) { c.filter = "grayscale(1) brightness(1.25)"; c.globalAlpha = .45; }
-  if (artReady(kind)) { c.translate(-4, kind === "jelly" ? 6 : 0); drawArtFish(c, kind, 72, 1, 0); }
+  if (artReady(kind)) { c.translate(-4, 0); drawArtFish(c, kind, UPRIGHT[kind] ? 60 : 72, 1, 0); }
   else (PAINT[kind] || PAINT.gold)(c, kind === "seahorse" ? 52 : 56, 1);
   c.restore();
 }
 
 /* ---------- aquarium view ---------- */
+function tankToggle(type, id, on) {
+  return `<button type="button" class="btn small ${on ? "ghost" : "soft"} tank-tg" data-tg="${type}:${id}" aria-pressed="${on}" aria-label="${on ? "In aquarium. Tap to take out" : "Add to aquarium"}">${on ? "✓ In tank" : "+ Add"}</button>`;
+}
+function wireToggles(box) {
+  $$("[data-tg]", box).forEach(b => b.onclick = () => {
+    const [type, id] = b.dataset.tg.split(":"), on = b.getAttribute("aria-pressed") !== "true";
+    setInTank(type, id, on);
+    const nm = type === "fish" ? FISH_BY[id].name : DECOR_BY[id].name;
+    toast(on ? `${nm} added to your aquarium` : `${nm} is resting outside the tank`);
+  });
+}
 function renderFishGrid() {
   const A = S.aquarium;
-  $("#fish-count").textContent = `${A.owned_fish_ids.length} of ${FISH.length}`;
+  $("#fish-count").textContent = `${A.tank_fish_ids.length} in tank · ${A.owned_fish_ids.length} of ${FISH.length} met`;
   $("#fish-grid").innerHTML = FISH.map(f => {
-    const own = A.owned_fish_ids.includes(f.id);
-    return `<div class="fish-card ${own ? "" : "locked"}">
+    const own = A.owned_fish_ids.includes(f.id), inTank = A.tank_fish_ids.includes(f.id);
+    return `<div class="fish-card ${own ? "" : "locked"} ${inTank ? "in" : ""}">
       <canvas data-thumb="${f.id}" aria-hidden="true"></canvas>
       <span class="name">${own ? esc(f.name) : "Not yet"}</span>
       <span class="desc">${esc(f.species)}${own ? "" : ` · after ${f.feeds} feedings`}</span>
+      ${own ? tankToggle("fish", f.id, inTank) : ""}
     </div>`;
   }).join("");
   $$("#fish-grid canvas").forEach(cv => drawFishThumb(cv, cv.dataset.thumb, !A.owned_fish_ids.includes(cv.dataset.thumb)));
+  wireToggles($("#fish-grid"));
 }
-const stagePreviews = [];
-function renderStageGrid() {
-  const P = S.aquarium.progression_state, cur = stageFor(P.total_earned).n, grid = $("#stage-grid");
-  if (!grid.dataset.built) {
-    grid.dataset.built = 1;
-    grid.innerHTML = STAGES.map(st => `<div class="stage-card" data-stage="${st.n}">
-        <div class="tank" style="position:relative"><canvas role="img" aria-label="Preview of the ${esc(st.name)} landscape"></canvas><span class="here" hidden>You're here</span><span class="lock" hidden></span></div>
-        <h3>${st.n}. ${esc(st.name)}</h3><p>${esc(DECOR.filter(d => d.stage === st.n).map(d => d.name).join(", "))}</p></div>`).join("");
-    STAGES.forEach(st => {
-      const el = $(`.stage-card[data-stage="${st.n}"] .tank`, grid);
-      stagePreviews.push(Tanks.add(new Tank(el, { decor: DECOR.filter(d => d.stage <= st.n).map(d => d.id), only: FISH.slice(0, st.n + 1).map(f => f.id), fishScale: .45, decorScale: .6, school: false })));
-    });
-  }
-  STAGES.forEach(st => {
-    const card = $(`.stage-card[data-stage="${st.n}"]`, grid), locked = st.n > cur;
-    card.classList.toggle("locked", locked);
-    $(".here", card).hidden = st.n !== cur;
-    const lock = $(".lock", card); lock.hidden = !locked;
-    if (locked) lock.textContent = `🔒 ${st.min - P.total_earned} more food`;
-  });
+/* A still picture of one decoration in a little patch of water, using the tank's own drawing code. */
+function drawDecoThumb(canvas, id) {
+  const W = 160, H = 110, dpr = Math.min(2, window.devicePixelRatio || 1);
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  const c = canvas.getContext("2d"), art = DECO_ART[id], z = art ? 1 : 1.6;
+  // draw a small patch of the tank, zoomed in so the piece is easy to see
+  const t = Object.create(Tank.prototype);
+  Object.assign(t, { W: W / z, H: H / z, c, t: 2, opts: { decorScale: 1, school: false }, decor: new Set(art ? [] : [id]), fish: [], pellets: [], parts: [], bubbles: [] });
+  c.setTransform(dpr * z, 0, 0, dpr * z, 0, 0); t.layout(); t.snow = []; t.dapples = [];
+  if (id === "bubbler") t.bubbles = [[.5, .7, 3], [.54, .55, 2.4], [.48, .4, 3.4], [.53, .26, 2], [.5, .12, 2.8]].map(([x, y, r]) => ({ x: t.W * x, y: t.H * y, r, v: 0, ph: 0 }));
+  t.draw();
+  if (art && artReady(art)) { c.setTransform(dpr, 0, 0, dpr, 0, 0); const sz = 70; c.drawImage(artImg[art], W / 2 - sz / 2, H * .82 + 8 - sz, sz, sz); }
+}
+function renderDecorGrid() {
+  const A = S.aquarium;
+  $("#decor-count").textContent = `${A.tank_decor_ids.length} in tank · ${A.unlocked_decoration_ids.length} of ${DECOR.length} found`;
+  $("#decor-grid").innerHTML = DECOR.map(d => {
+    const own = A.unlocked_decoration_ids.includes(d.id), inTank = A.tank_decor_ids.includes(d.id);
+    return `<div class="fish-card deco-card ${own ? "" : "locked"} ${inTank ? "in" : ""}">
+      <canvas data-deco="${d.id}" aria-hidden="true"></canvas>
+      <span class="name">${own ? esc(d.name) : "Not yet"}</span>
+      ${own ? tankToggle("decor", d.id, inTank) : `<span class="desc">🔒 at ${d.earn} food earned</span>`}
+    </div>`;
+  }).join("");
+  $$("#decor-grid canvas").forEach(cv => drawDecoThumb(cv, cv.dataset.deco));
+  wireToggles($("#decor-grid"));
 }
 function renderAquariumView() {
-  const A = S.aquarium, P = A.progression_state, st = stageFor(P.total_earned), nx = STAGES.find(s => s.n === st.n + 1);
-  $("#stage-pill").textContent = `Stage ${st.n} of 4`;
-  $("#stage-text").innerHTML = `<b>${esc(st.name)}.</b> ${esc(st.text)}`;
-  const pct = nx ? Math.round(100 * (P.total_earned - st.min) / (nx.min - st.min)) : 100;
-  $("#stage-bar").style.width = pct + "%";
-  $("#stage-next").textContent = nx ? `${nx.min - P.total_earned} more fish food earned until ${nx.name}. Total earned so far: ${P.total_earned}.` : `Your sanctuary is fully grown. Total earned: ${P.total_earned}.`;
+  const P = S.aquarium.progression_state;
+  const nextFish = FISH.find(f => !S.aquarium.owned_fish_ids.includes(f.id)), nextDeco = DECOR.find(d => !S.aquarium.unlocked_decoration_ids.includes(d.id));
+  $("#next-unlock").textContent = [nextFish ? `Next friend after ${nextFish.feeds - P.feedings} more feeding${nextFish.feeds - P.feedings === 1 ? "" : "s"}.` : "You've met every sea friend.",
+    nextDeco ? `Next decoration after ${nextDeco.earn - P.total_earned} more fish food earned.` : "Every decoration is found."].join(" ");
   $("#reward-rules").innerHTML = Object.entries(REWARDS).filter(([k]) => k !== "welcome").map(([, r]) => `<li>${esc(r.label)}: <b>+${r.amount}</b> <span class="muted">(${esc(r.per)})</span></li>`).join("");
-  renderFishGrid(); renderStageGrid();
+  renderFishGrid(); renderDecorGrid();
   $("#feed-btn").disabled = feeding;
 }
 let feeding = false;

@@ -14,7 +14,7 @@ Apple sleep values and how SleepWell reads them:
   HKCategoryValueSleepAnalysisInBed              -> in_bed
   HKCategoryValueSleepAnalysisAwake              -> awake
   HKCategoryValueSleepAnalysisAsleepCore / Deep / REM / Unspecified, and the
-  older HKCategoryValueSleepAnalysisAsleep       -> asleep (stages are merged)
+  older HKCategoryValueSleepAnalysisAsleep       -> asleep (stage kept for the chart)
 """
 from __future__ import annotations
 
@@ -36,6 +36,13 @@ KIND = {
     "HKCategoryValueSleepAnalysisAsleepREM": "asleep",
     # very old exports stored numbers: 0 in bed, 1 asleep, 2 awake
     "0": "in_bed", "1": "asleep", "2": "awake",
+}
+
+
+STAGE = {
+    "HKCategoryValueSleepAnalysisAsleepCore": "light",
+    "HKCategoryValueSleepAnalysisAsleepDeep": "deep",
+    "HKCategoryValueSleepAnalysisAsleepREM": "rem",
 }
 
 
@@ -111,7 +118,7 @@ def load(path: str | Path) -> tuple[list[SleepSample], list[str]]:
             start=r.start_date, end=r.end_date, kind=kind,
             source=anonymise(str(r.source_name)), platform="apple_health",
             utc_offset_min=int(r.start_date.utcoffset().total_seconds() // 60),
-            device=_device_name(r.device), raw=str(r.value)))
+            device=_device_name(r.device), raw=str(r.value), stage=STAGE.get(str(r.value))))
     sources = sorted({s.source for s in samples})
     notes.append(f"Apple Health: {len(samples)} sleep records from {', '.join(sources) or 'no source'}.")
     if skipped:

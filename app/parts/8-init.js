@@ -2,7 +2,7 @@
    Settings and start-up
    ===================================================================== */
 function renderPrefs() {
-  $("#pref-mode").value = S.prefs.mode; $("#pref-motion").value = S.prefs.motion; $("#pref-theme").value = S.prefs.theme; $("#pref-persona").value = S.prefs.persona;
+  $("#pref-mode").value = S.prefs.mode; $("#pref-motion").value = S.prefs.motion; $("#pref-theme").value = S.prefs.theme;
 }
 const CONFIRMS = {
   "reset-aquarium": ["Reset the aquarium? Fish food, fish and reward history go back to the start.", () => { S.aquarium = freshAquarium(); award("welcome", "welcome"); updateProgress(false); Tanks.list.forEach(t => t.fish = []); Tanks.syncAll(); toast("Aquarium reset"); }],
@@ -26,12 +26,10 @@ function wire() {
   $("#ready-bed").onclick = () => { $("#goodnight").hidden = false; $("#gn-close").focus(); };
   $("#gn-close").onclick = () => { $("#goodnight").hidden = true; };
   $("#gn-fade").onclick = async () => { S.prefs.fadeMin = 15; save(); if (!Amb.playing) await Amb.play(); else Amb.startFade(15); renderAmb(); toast("Water sounds will fade out in 15 minutes"); };
-  $$("#diary-switch button").forEach(b => b.onclick = () => { diary = b.dataset.diary; editingId = deletingId = null; calFor = null; renderDiary(); renderPatterns(); });
   $("#pref-mode").onchange = e => { S.prefs.mode = e.target.value; save(); renderHome(); };
   $("#pref-theme").onchange = e => { S.prefs.theme = e.target.value; save(); applyTheme(); };
   $("#hdr-theme").onclick = () => { S.prefs.theme = isDark() ? "light" : "dark"; save(); renderPrefs(); applyTheme(); toast(isDark() ? "Dark mode on" : "Light mode on"); };
   $("#pref-motion").onchange = e => { S.prefs.motion = e.target.value; save(); applyMotion(); Tanks.visibilityChanged(); };
-  $("#pref-persona").onchange = e => { S.prefs.persona = e.target.value; diary = e.target.value === "none" ? "me" : e.target.value; save(); renderDemoNotice(); };
   mq.addEventListener?.("change", () => { applyMotion(); Tanks.visibilityChanged(); });
   $$("[data-confirm]").forEach(b => b.onclick = () => {
     const [q, fn] = CONFIRMS[b.dataset.confirm], box = $("#confirm-box");
@@ -85,7 +83,6 @@ function init() {
   go(VIEWS.includes(start) ? start : "home", false);
   renderHome();
   setGuideMode("connecting"); connectClaude(); loadBundled();
-  if (diary === "me" && S.prefs.persona !== "none") diary = S.prefs.persona;
 }
 init();
 setInterval(() => { if (S.prefs.theme === "auto") applyTheme(); }, 5 * 60 * 1000);

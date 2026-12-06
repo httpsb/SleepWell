@@ -19,6 +19,8 @@ const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(
 function freshAquarium() {
   return {
     fish_food_balance: 0, owned_fish_ids: ["clown"], unlocked_decoration_ids: ["seagrass", "pebbles"],
+    // what's actually in the tank: the user adds and removes unlocked friends and decorations
+    tank_fish_ids: ["clown"], tank_decor_ids: ["seagrass", "pebbles"],
     selected_environment: "lagoon", reward_history: {},
     progression_state: { stage: 1, total_earned: 0, feedings: 0 }, updated_at: new Date().toISOString(),
   };
@@ -26,7 +28,7 @@ function freshAquarium() {
 function freshState() {
   return {
     v: 1,
-    prefs: { mode: "auto", motion: "system", theme: "auto", persona: "none", volume: 0.55, muted: false, fadeMin: 0 },
+    prefs: { mode: "auto", motion: "system", theme: "auto", sound: "ripple", volume: 0.55, muted: false, fadeMin: 0 },
     checkins: [], bedNotes: [], aquarium: freshAquarium(), sleep: null, readCards: [],
   };
 }
@@ -37,6 +39,10 @@ function load() {
     if (raw) {
       const d = JSON.parse(raw);
       S = { ...freshState(), ...d, prefs: { ...freshState().prefs, ...(d.prefs || {}) }, aquarium: { ...freshAquarium(), ...(d.aquarium || {}) } };
+      // older saves had no tank choices: keep their tank exactly as it was
+      const A0 = d.aquarium || {};
+      if (!A0.tank_fish_ids) S.aquarium.tank_fish_ids = [...S.aquarium.owned_fish_ids];
+      if (!A0.tank_decor_ids) S.aquarium.tank_decor_ids = [...S.aquarium.unlocked_decoration_ids];
     }
   } catch (e) { /* storage unavailable: run in memory */ }
 }
@@ -86,23 +92,39 @@ function award(key, action) {
   save(); refreshFood();
   return true;
 }
-function stageFor(total) { return [...STAGES].reverse().find(s => total >= s.min); }
+/* Unlock new friends and decorations. They are never put in the tank automatically:
+   each one gets a little pop-up offering to add it. */
 function updateProgress(announce) {
-  const A = S.aquarium, P = A.progression_state;
-  const st = stageFor(P.total_earned);
-  const newStage = st.n > P.stage;
-  P.stage = st.n;
-  DECOR.forEach(d => { if (d.stage <= P.stage && !A.unlocked_decoration_ids.includes(d.id)) A.unlocked_decoration_ids.push(d.id); });
-  const newFish = [];
-  FISH.forEach(f => { if (P.feedings >= f.feeds && !A.owned_fish_ids.includes(f.id)) { A.owned_fish_ids.push(f.id); newFish.push(f); } });
-  if (announce) {
-    if (newStage) setTimeout(() => toast(`Your ocean grew: ${st.name} 🌿`), 900);
-    newFish.forEach((f, i) => setTimeout(() => toast(`${f.name} the ${f.species.toLowerCase()} joined your aquarium!`), 900 + 1400 * (i + 1)));
-  }
-  if (newFish.length || newStage) Tanks.syncAll();
-  return { newFish, newStage };
+  const A = S.aquarium, P = A.progression_state, fresh = [];
+  DECOR.forEach(d => { if (P.total_earned >= d.earn && !A.unlocked_decoration_ids.includes(d.id)) { A.unlocked_decoration_ids.push(d.id); fresh.push({ type: "decor", item: d }); } });
+  FISH.forEach(f => { if (P.feedings >= f.feeds && !A.owned_fish_ids.includes(f.id)) { A.owned_fish_ids.push(f.id); fresh.push({ type: "fish", item: f }); } });
+  if (announce && fresh.length) { Unlocks.queue.push(...fresh); setTimeout(() => Unlocks.next(), 900); }
+  return fresh;
 }
-function refreshFood() { $$("[data-food]").forEach(el => el.textContent = S.aquarium.fish_food_balance); $$("[data-stage-name]").forEach(el => el.textContent = stageFor(S.aquarium.progression_state.total_earned).name); }
+function setInTank(type, id, on) {
+  const A = S.aquarium, key = type === "fish" ? "tank_fish_ids" : "tank_decor_ids";
+  const list = A[key].filter(x => x !== id);
+  if (on) list.push(id);
+  A[key] = list; save(); Tanks.syncAll();
+  if ($("#v-aquarium") && !$("#v-aquarium").hidden) renderAquariumView();
+}
+const Unlocks = {
+  queue: [], open: false,
+  next() {
+    if (this.open || !this.queue.length) return;
+    const { type, item } = this.queue.shift(), box = $("#unlock-pop"); this.open = true;
+    const fish = type === "fish", art = artSrc(fish ? item.id : DECO_ART[item.id]);
+    $("#unlock-art").innerHTML = art ? `<img src="${art}" alt="" class="${fish && ART[item.id]?.flip ? "flip" : ""}">` : `<canvas width="160" height="110" aria-hidden="true"></canvas>`;
+    if (!art) drawDecoThumb($("#unlock-art canvas"), item.id);
+    $("#unlock-title").textContent = fish ? `${item.name} the ${item.species.toLowerCase()} wants to join!` : `New decoration: ${item.name}`;
+    $("#unlock-text").textContent = fish ? item.desc : "Add it to your aquarium now, or later from the Decorations list.";
+    $("#unlock-add").onclick = () => { setInTank(type, item.id, true); this.close(); toast(fish ? `${item.name} joined your aquarium 🫧` : `${item.name} added`); };
+    $("#unlock-later").onclick = () => this.close();
+    box.hidden = false; $("#unlock-add").focus();
+  },
+  close() { $("#unlock-pop").hidden = true; this.open = false; setTimeout(() => this.next(), 350); },
+};
+function refreshFood() { $$("[data-food]").forEach(el => el.textContent = S.aquarium.fish_food_balance); }
 
 /* =====================================================================
    Navigation and morning / evening mode
@@ -116,9 +138,10 @@ function go(view, push = true) {
   window.scrollTo({ top: 0 });
   const fab = document.getElementById("marina-fab");
   if (fab) {
-    fab.hidden = view !== "home";
+    const line = { home: "Questions about sleep?", journal: "Curious about your night?", aquarium: "Say hi to Marina!" }[view];
+    fab.hidden = !line;
     fab.classList.remove("quiet"); clearTimeout(go.fabT);
-    if (view === "home") go.fabT = setTimeout(() => fab.classList.add("quiet"), 6000);
+    if (line) { $(".fab-bubble", fab).textContent = line; go.fabT = setTimeout(() => fab.classList.add("quiet"), 6000); }
   }
   if (view === "journal") renderJournal(true);
   if (view === "aquarium") renderAquariumView();
@@ -151,20 +174,14 @@ function renderHome() {
   $("#home-title").textContent = night ? "Ready to slow down for tonight?" : "Good morning, ocean friend.";
   const lines = night
     ? ["Anything on your mind before you rest?", "Would you like to try a little quiet time?", "There's nothing else you need to achieve tonight."]
-    : (todayEntry() ? ["Every morning is different. Thanks for checking in."] : ["Take a moment to notice how you're feeling today.", "Every morning is different. Let's check in."]);
+    : (todayEntry() ? ["Every morning is different. Let's check in!"] : ["Take a moment to notice how you're feeling today.", "Every morning is different. Let's check in."]);
   $("#otter-line").textContent = lines[new Date().getDate() % lines.length];
   applyTheme();
   $("#home-morning").hidden = night;
   $("#home-evening").hidden = !night;
-  renderDemoNotice();
   renderCheckin();
   renderHomeReport();
   Tanks.visibilityChanged();
-}
-function renderDemoNotice() {
-  const p = S.prefs.persona, n = $("#demo-notice");
-  n.hidden = p === "none";
-  if (p !== "none") $("#demo-notice-text").innerHTML = `<b>Demo persona: ${esc(PERSONAS[p].name)}.</b> Sleep nights shown are sample or watch data. Morning reflections belong to a fictional demo persona and are simulated. Your own check-ins below are still yours.`;
 }
 
 /* =====================================================================

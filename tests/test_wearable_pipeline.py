@@ -246,7 +246,7 @@ def test_every_non_watch_insight_has_a_source():
 def test_rules_are_published():
     import sleep_model
     ids = {r["id"] for r in sleep_model.RULES}
-    assert {"stages_merged", "wake_5min", "night_noon"} <= ids
+    assert {"stages_as_labelled", "wake_5min", "night_noon"} <= ids
 
 
 def test_owner_names_are_removed(tmp_path):
@@ -262,3 +262,31 @@ def test_owner_names_are_removed(tmp_path):
     text = out.read_text()
     assert "Ahmad" not in text and "export.zip" not in text
     assert json.loads(text)["nights"][0]["source"]["name"] == "Apple Watch"
+
+
+# --------------------------------------------------------------------------- #
+# Sleep stages: passed through exactly as the watch labelled them
+# --------------------------------------------------------------------------- #
+def test_samsung_stages_passed_through(tmp_path):
+    samples, _ = samsung_health.load(_samsung_dir(tmp_path, STAGE_ROWS))
+    [n] = build_nights(samples)
+    st = n["stages"]
+    assert st["available"] and st["names"]["light"] == "Light"
+    assert st["minutes"]["light"] == 150 and st["minutes"]["awake"] == 15 and st["minutes"]["rem"] == 285
+    assert [g["stage"] for g in st["segments"]] == ["light", "awake", "rem"]
+    assert st["segments"][0]["start_min"] == n["sleep_start_min"] and st["segments"][-1]["end_min"] == n["sleep_end_min"]
+    # stages never change the asleep total
+    assert n["metrics"]["asleep_min"] == st["minutes"]["light"] + st["minutes"]["rem"]
+
+
+def test_unstaged_sleep_marks_stages_unavailable(tmp_path):
+    d = _samsung_dir(tmp_path, STAGE_ROWS, sessions=[("night2", t(21, 23, 0), t(22, 6, 30))])
+    samples, _ = samsung_health.load(d)
+    n2 = build_nights(samples)[-1]
+    assert not n2["stages"]["available"] and n2["stages"]["minutes"]["unspecified"] == 450
+    assert any("didn't label sleep stages" in c for c in n2["caveats"])
+
+
+def test_stage_requires_asleep_kind():
+    with pytest.raises(ValueError):
+        SleepSample(start=t(20, 23, 0), end=t(21, 0, 0), kind="awake", source="x", platform="synthetic", stage="rem")

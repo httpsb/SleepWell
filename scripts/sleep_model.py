@@ -6,10 +6,11 @@ Turns sleep samples from any wearable (Apple Watch via Apple Health, Galaxy Watc
 via Samsung Health) into the nights the SleepWell dashboard shows.
 
 Every adapter produces the same thing: a list of ``SleepSample`` records, each a
-stretch of time labelled ``in_bed``, ``asleep`` or ``awake``. Watch sleep stages
-(core/light, deep, REM) are merged into ``asleep`` on purpose. SleepWell does not
-show sleep stages or sleep scores: wrist devices estimate stages much less
-reliably than a lab sleep study, and the app is about awareness, not grading.
+stretch of time labelled ``in_bed``, ``asleep`` or ``awake``. Asleep samples also
+keep the watch's own stage label (core/light, deep or REM) when it has one. All
+totals and insights use asleep vs awake; the stages are only passed through for the
+Journal's stage chart, exactly as the watch labelled them, with a note that wrist
+devices estimate stages less reliably than a lab sleep study. No sleep scores.
 
 What this module does:
   * groups samples into nights (a night belongs to the evening it started on)
@@ -17,7 +18,7 @@ What this module does:
   * picks one source per night when several devices recorded the same sleep
   * builds a minute-by-minute picture and plain-language, descriptive insights
 
-What it deliberately does NOT do: sleep stages, scores, diagnoses, or claims about
+What it deliberately does NOT do: interpret stages, scores, diagnoses, or claims about
 how someone felt. All times come from the watch's own sleep tracking.
 """
 from __future__ import annotations
@@ -28,13 +29,17 @@ from datetime import datetime, timedelta, timezone
 from statistics import median
 
 KINDS = ("in_bed", "asleep", "awake")
+STAGES = ("light", "deep", "rem")   # Apple calls "light" Core; Samsung calls it Light
+STAGE_NAMES = {"apple_health": {"light": "Core", "deep": "Deep", "rem": "REM"},
+               "samsung_health": {"light": "Light", "deep": "Deep", "rem": "REM"}}
 
 # SleepWell never interprets raw sensor signals. Sleep/wake labels come from the watch
 # (Apple HealthKit HKCategoryValueSleepAnalysis; Samsung Health sleep stages). The rules
 # below are SleepWell's own ways of grouping and displaying those labels. They are listed
 # in every output file and in the app so nobody mistakes them for clinical definitions.
 RULES = [
-    {"id": "stages_merged", "rule": "Light/core, deep and REM labels are combined into \"asleep\".",
+    {"id": "stages_as_labelled", "rule": "Sleep stages (core/light, deep, REM) are shown exactly as the watch labelled "
+     "them, in the Journal's stage chart only. Every total and insight counts them all as \"asleep\".",
      "basis": "Wrist devices agree with lab sleep studies far less on individual stages than on sleep vs wake "
               "(\"A Validation of Six Wearable Devices for Estimating Sleep, Heart Rate and Heart Rate Variability "
               "in Healthy Adults\", 2022, https://pmc.ncbi.nlm.nih.gov/articles/PMC9412437).", "official": True},
@@ -63,10 +68,13 @@ class SleepSample:
     utc_offset_min: int = 0    # local offset when the sample was recorded
     device: str | None = None
     raw: str | None = None     # original label, e.g. HKCategoryValueSleepAnalysisAsleepREM
+    stage: str | None = None   # asleep samples only: "light" | "deep" | "rem", as the watch labelled it
 
     def __post_init__(self):
         if self.kind not in KINDS:
             raise ValueError(f"unknown sample kind {self.kind!r}")
+        if self.stage is not None and (self.kind != "asleep" or self.stage not in STAGES):
+            raise ValueError(f"stage {self.stage!r} needs kind 'asleep' and one of {STAGES}")
         if self.start.tzinfo is None or self.end.tzinfo is None:
             raise ValueError("sample times must be timezone-aware")
 
@@ -199,6 +207,11 @@ def analyse_episode(ep: list[SleepSample], p: NightParams | None = None,
     paint(in_bed, "in_bed")
     paint([s for s in stages if s.kind == "asleep"], "asleep")
     paint([s for s in stages if s.kind == "awake"], "awake")
+    stage_lab = [None] * n
+    for s in stages:
+        if s.kind == "asleep" and s.stage:
+            for i in range(max(0, minute(s.start)), min(n, max(minute(s.start) + 1, minute(s.end)))):
+                stage_lab[i] = s.stage
 
     asleep_idx = [i for i, v in enumerate(lab) if v == "asleep"]
     if not asleep_idx:
@@ -276,6 +289,7 @@ def analyse_episode(ep: list[SleepSample], p: NightParams | None = None,
         quality = "short"
 
     platform = stages[0].platform
+    stage_block = _stage_block(lab, stage_lab, sleep_start, sleep_end, platform)
     wake_local = (loc0 + timedelta(minutes=sleep_end)).date().isoformat()
     devices = sorted({s.device for s in stages if s.device})
     return {
@@ -307,17 +321,41 @@ def analyse_episode(ep: list[SleepSample], p: NightParams | None = None,
             "other_sleep_min": int(round(other_sleep_min)),
         },
         "segments": segments,
+        "stages": stage_block,
         "wakes": [{"start_min": s, "end_min": e, "at": at(s), "until": at(e)} for s, e in long_wakes],
         "insights": insights,
         "caveats": [
             f"These times come from your watch's own sleep tracking ({primary}).",
             "Wearables are good at telling sleep from wake overall, but they can miss short wake-ups "
             "or count lying still as sleep.",
-            "Your watch also labels sleep stages such as deep or REM. SleepWell combines them into "
-            "\"asleep\", because wrist devices estimate stages much less reliably than a lab sleep study.",
+            ("Sleep stages are shown as your watch labelled them. Wrist devices estimate stages much less "
+             "reliably than a lab sleep study, so read them as a rough picture." if stage_block["available"] else
+             "Your watch didn't label sleep stages for this night, so only asleep and awake are shown."),
             "This is not a sleep score or a diagnosis.",
         ],
     }
+
+
+def _stage_block(lab, stage_lab, sleep_start, sleep_end, platform) -> dict:
+    """The watch's own stage labels between falling asleep and waking, for the stage chart.
+    Asleep minutes the watch gave no stage are "unspecified"; gaps stay "no_data"."""
+    names = dict(STAGE_NAMES.get(platform, {"light": "Light", "deep": "Deep", "rem": "REM"}))
+    names.update({"awake": "Awake", "unspecified": "Asleep (no stage)", "no_data": "No data"})
+    row = []
+    for i in range(sleep_start, sleep_end):
+        v = lab[i]
+        row.append(v if v in ("awake", "no_data") else (stage_lab[i] or "unspecified") if v == "asleep" else "no_data")
+    segs = []
+    for j, v in enumerate(row):
+        if segs and segs[-1]["stage"] == v:
+            segs[-1]["end_min"] = sleep_start + j + 1
+        else:
+            segs.append({"stage": v, "start_min": sleep_start + j, "end_min": sleep_start + j + 1})
+    minutes = {k: row.count(k) for k in ("awake", "rem", "light", "deep", "unspecified", "no_data")}
+    staged = minutes["rem"] + minutes["light"] + minutes["deep"]
+    asleep = staged + minutes["unspecified"]
+    return {"available": asleep > 0 and staged >= 0.5 * asleep, "names": names,
+            "minutes": minutes, "segments": segs}
 
 
 def build_nights(samples: list[SleepSample], p: NightParams | None = None) -> list[dict]:
