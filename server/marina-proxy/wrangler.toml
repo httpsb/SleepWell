@@ -1,0 +1,19 @@
+# Cloudflare Worker config for Marina's live AI mode. See docs/MARINA_AI_SETUP.md.
+# Never put an API key here.
+
+name = "sleepwell-marina"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# Lets the Worker call Cloudflare Workers AI (free daily allowance, no API key needed).
+[ai]
+binding = "AI"
+
+[vars]
+# Where your SleepWell page is served (no trailing slash), comma-separated.
+ALLOWED_ORIGINS = "https://httpsb.github.io,http://localhost:8000"
+# "workers-ai" (free) or "claude" (paid; also run: npx wrangler secret put ANTHROPIC_API_KEY)
+PROVIDER = "workers-ai"
+# A Workers AI text model (models retire over time: check developers.cloudflare.com/workers-ai/models/).
+# With PROVIDER = "claude", use a Claude model id instead.
+MODEL = "@cf/meta/llama-3.1-8b-instruct-fp8"

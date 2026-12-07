@@ -264,9 +264,13 @@ function retrieve(text, k = 2) {
 function verifiedObservations() {
   const all = nights(); if (!all.length) return null;
   const n = all.find(x => x.id === selectedNight) || all.at(-1), sum = sleepData()?.summary;
+  const P = persona();
+  const moods = P ? S.checkins.filter(c => c.date <= n.wake_date).slice(-10).map(c => `${c.date}: ${MOOD[c.mood]?.label || "note only"}${c.context_tags.length ? " (" + c.context_tags.map(t => TAG[t]?.label || t).join(", ") + ")" : ""}${c.reflection_text ? ` "${c.reflection_text}"` : ""}`) : [];
   return [
+    P ? `DEMO PERSONA: the user is role-playing ${P.name}, a fictional ${P.role.toLowerCase()} who wears an ${P.watch}. ${P.blurb} All nights and check-ins below are SIMULATED for a demo; you may address them as ${P.name}. These check-ins were reported separately from the watch, so never claim the watch data explains or predicts a mood; you may point out what was reported alongside what was recorded, and say patterns are possibilities, not causes.` : "",
     n.provenance.source_type === "synthetic_sample"
       ? "This night is SYNTHETIC sample data generated for the demo, not the user's own sleep."
+      : n.provenance.source_type === "simulated_persona" ? `This night is the persona's SIMULATED ${P?.watch || "watch"} data.`
       : `This night comes from the user's own ${PLATFORM[n.source.platform] || "watch"} sleep tracking (${n.source.name}).`,
     `Night of ${n.night_of}. Data: ${n.data_quality}.`,
     "Asleep/awake labels come from the watch's own sleep tracking; SleepWell does not analyse sensor signals. Stage labels (core/light, deep, REM) are shown in the Journal exactly as the watch gave them, with a reliability note; every total counts them as 'asleep' and SleepWell never interprets them. The 5-minute wake-up cut-off is a SleepWell display choice, not a clinical definition.",
@@ -274,7 +278,9 @@ function verifiedObservations() {
     ...n.insights.map(i => "- " + i.text),
     ...n.caveats.map(c => "Caveat: " + c),
     ...(sum?.available ? ["Across nights:", ...sum.insights.map(t => "- " + t)] : []),
-  ].join("\n");
+    ...(moods.length ? ["Simulated morning check-ins (user-reported, most recent last):", ...moods.map(t => "- " + t)] : []),
+    ...(P && S.bedNotes.length ? ["Simulated bedtime notes (evening date):", ...S.bedNotes.slice(-4).map(b => `- ${b.date}: "${b.text}"`)] : []),
+  ].filter(Boolean).join("\n");
 }
 const FIXED = {
   safety_concern: () => ({ message: `I'm really glad you told me. I'm only a sleep guide, so I can't help the way a person can right now, but you deserve that support.\n\n${CRISIS}\n\nIf you'd like, you could also reach out to a friend, family member or doctor today and tell them what you told me.`, kind: "safety" }),

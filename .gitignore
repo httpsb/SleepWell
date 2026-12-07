@@ -15,3 +15,9 @@ sample_exports/
 sleep_data.json
 *.csv
 # (app/sample_sleep_data.json is synthetic and IS committed)
+
+# Marina proxy secrets and build files: never commit
+.dev.vars
+.env
+.wrangler/
+node_modules/

@@ -33,9 +33,38 @@ function freshState() {
   };
 }
 let S = freshState();
+
+/* ---------- Demo personas: Hana and Mark (fictional, all entries simulated) ----------
+   Each persona has its own saved state, kept apart from the real user's and from each
+   other (PRD 9.3). Settings (theme, sound, motion) carry over when switching. */
+const PERSONA_KEY = "sleepwell.persona";
+const HAS_PERSONAS = typeof SW_PERSONAS !== "undefined";
+let personaId = null;
+try { personaId = localStorage.getItem(PERSONA_KEY); } catch (e) { /* no storage */ }
+if (!HAS_PERSONAS || !SW_PERSONAS[personaId]) personaId = null;
+const persona = () => personaId ? SW_PERSONAS[personaId] : null;
+const storeKey = () => personaId ? `sleepwell.demo.${personaId}` : STORE_KEY;
+const memStore = {};   // keeps switching working when the browser blocks storage
+function seedPersona(id) {
+  const P = SW_PERSONAS[id], s = freshState(), A = s.aquarium, at = (d, t) => new Date(`${d}T${t}:00`).toISOString();
+  s.checkins = P.checkins.map((c, i) => ({ id: `${id}-c${i}`, mood: c.mood, context_tags: c.context_tags, reflection_text: c.reflection_text, date: c.date,
+    source_type: "simulated_persona", created_at: at(c.date, "08:10"), updated_at: at(c.date, "08:10") }));
+  s.bedNotes = P.bedNotes.map((n, i) => ({ id: `${id}-n${i}`, date: n.date, text: n.text, source_type: "simulated_persona", created_at: at(n.date, "23:00") }));
+  s.readCards = [...P.readCards];
+  const q = P.aquarium, P0 = { ...A.progression_state, ...q.progression_state };
+  Object.assign(A, { fish_food_balance: q.fish_food_balance, progression_state: P0,
+    owned_fish_ids: FISH.filter(f => P0.feedings >= f.feeds).map(f => f.id),
+    unlocked_decoration_ids: DECOR.filter(d => P0.total_earned >= d.earn).map(d => d.id),
+    tank_fish_ids: [...q.tank_fish_ids], tank_decor_ids: [...q.tank_decor_ids] });
+  A.reward_history = { welcome: { action: "welcome", amount: 0, at: new Date().toISOString() } };
+  s.readCards.forEach(k => A.reward_history["card:" + k] = { action: "card", amount: 0, at: new Date().toISOString() });
+  return s;
+}
 function load() {
   try {
-    const raw = localStorage.getItem(STORE_KEY);
+    let raw = memStore[storeKey()];
+    try { raw = localStorage.getItem(storeKey()) ?? raw; } catch (e) { /* in memory only */ }
+    if (!raw && personaId) { S = seedPersona(personaId); return; }
     if (raw) {
       const d = JSON.parse(raw);
       S = { ...freshState(), ...d, prefs: { ...freshState().prefs, ...(d.prefs || {}) }, aquarium: { ...freshAquarium(), ...(d.aquarium || {}) } };
@@ -48,7 +77,19 @@ function load() {
 }
 function save() {
   S.aquarium.updated_at = new Date().toISOString();
-  try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) { /* ignore */ }
+  const raw = JSON.stringify(S); memStore[storeKey()] = raw;
+  try { localStorage.setItem(storeKey(), raw); } catch (e) { /* ignore */ }
+}
+/* Switch to a persona (or back to your own app with id = null). reset = start the persona over. */
+function switchPersona(id, reset) {
+  const prefs = { ...S.prefs };
+  save();
+  personaId = id && HAS_PERSONAS && SW_PERSONAS[id] ? id : null;
+  try { personaId ? localStorage.setItem(PERSONA_KEY, personaId) : localStorage.removeItem(PERSONA_KEY); } catch (e) { /* ignore */ }
+  if (reset && personaId) { delete memStore[storeKey()]; try { localStorage.removeItem(storeKey()); } catch (e) { /* ignore */ } }
+  S = freshState(); load(); S.prefs = prefs; save();
+  refreshAll();
+  toast(personaId ? `${reset ? "Restarted" : "Now showing"} ${persona().name}'s demo · simulated entries` : "Back to your own SleepWell");
 }
 
 let toastTimer;
@@ -65,8 +106,6 @@ function applyTheme() {
   applyTheme.done = true;
   el.classList.toggle("sw-dark", dark);
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#0B1E2B" : "#EAFBFA");
-  const b = document.getElementById("hdr-theme");
-  if (b) { b.setAttribute("aria-pressed", dark); b.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode"); }
   if (typeof Tanks !== "undefined") Tanks.list.forEach(t => t.draw());
   if (typeof renderJournal === "function" && !document.getElementById("v-journal").hidden) renderJournal();
 }
@@ -222,17 +261,31 @@ function renderHome() {
   $("#hero").classList.toggle("night", night);
   $("#hero-otter").classList.toggle("is-night", night);
   $("#hero-eyebrow").textContent = night ? "Evening" : "Morning";
-  $("#home-title").textContent = night ? "Ready to slow down for tonight?" : "Good morning, ocean friend.";
+  const who = persona()?.name;
+  $("#home-title").textContent = night ? (who ? `Ready to slow down, ${who}?` : "Ready to slow down for tonight?") : `Good morning, ${who || "ocean friend"}.`;
   const lines = night
     ? ["Anything on your mind before you rest?", "Would you like to try a little quiet time?", "There's nothing else you need to achieve tonight."]
     : (todayEntry() ? ["Every morning is different. Let's check in!"] : ["Take a moment to notice how you're feeling today.", "Every morning is different. Let's check in."]);
   $("#otter-line").textContent = lines[new Date().getDate() % lines.length];
   applyTheme();
+  $$(".mode-toggle [data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === m)));
   $("#home-morning").hidden = night;
   $("#home-evening").hidden = !night;
+  if (night) renderTip();
   renderCheckin();
   renderHomeReport();
   Tanks.visibilityChanged();
+}
+
+/* One tip per night: picked by the date, so it stays the same all evening and changes tomorrow. */
+function renderTip() {
+  const box = $("#dyk-card"); if (!box) return;
+  const d = new Date(), day = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(d.getFullYear(), 0, 0)) / 864e5);
+  const t = WINDDOWN_TIPS[day % WINDDOWN_TIPS.length];
+  box.innerHTML = `<div class="card-head"><h2>Did you know?</h2><span class="dyk-ev ${t.ev}">${EVIDENCE[t.ev]}</span></div>
+    <div class="dyk-body"><span class="dyk-ic" aria-hidden="true">${t.icon}</span><div><h3>${esc(t.title)}</h3><p class="small">${esc(t.text)}</p>
+    <p class="dyk-src">Source: <a href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.src)}</a></p></div></div>
+    <p class="small muted dyk-nav"></p>`;
 }
 
 /* =====================================================================

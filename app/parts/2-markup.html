@@ -51,10 +51,14 @@
   <main id="main">
     <div class="mobile-brand"><span class="brand-word"><span>Sleep</span><span>Well</span></span>
       <div class="row" style="gap:8px;flex-wrap:nowrap">
-        <button class="hud-chip theme-btn" id="hdr-theme" type="button" aria-pressed="false" aria-label="Switch to dark mode"><svg class="i-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="currentColor"/></svg><svg class="i-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+        <div class="hud-chip mode-toggle" role="group" aria-label="Morning or night view">
+          <button type="button" data-mode="morning" aria-pressed="true" aria-label="Morning view" title="Morning view"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+          <button type="button" data-mode="evening" aria-pressed="false" aria-label="Night view" title="Night view"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="currentColor"/></svg></button>
+        </div>
         <button class="hud-chip snd" id="hdr-sound" type="button" aria-pressed="false" aria-label="Play water sounds"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path class="snd-on" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path class="snd-off" d="M16 9.5l5 5M21 9.5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="snd-label">Sound</span></button>
         <span class="hud-chip food-chip" id="hdr-food" style="background:#fff"><svg class="food-icon" aria-hidden="true"><use href="#i-food"/></svg><span data-food>0</span><span class="sr">fish food</span></span>
       </div></div>
+    <div class="persona-strip" id="persona-strip" hidden></div>
     <div class="notice" id="motion-notice" hidden style="margin-bottom:12px"><span aria-hidden="true">🐟</span><p class="small" style="flex:1">Animations are paused because your device is set to reduce motion.</p><button class="btn small soft" id="motion-on" type="button">Turn on</button></div>
 
     <!-- ================= HOME ================= -->
@@ -72,14 +76,14 @@
       <!-- Morning layout -->
       <div id="home-morning" class="stack" style="gap:18px">
         <div class="card" id="checkin-card">
-          <div class="card-head"><h2>Morning check-in</h2><span class="pill food" id="checkin-reward-pill">+1 fish food</span></div>
+          <div class="card-head"><h2>How are you feeling today?</h2><span class="pill food" id="checkin-reward-pill"></span></div>
           <form id="checkin-form" class="stack" novalidate>
             <fieldset class="moods" id="moods">
               <legend class="sr">How are you feeling this morning?</legend>
             </fieldset>
-            <label for="reflection" class="small" style="font-weight:800">Or put it in your own words <span class="muted" style="font-weight:600">(optional)</span></label>
-            <textarea id="reflection" maxlength="1000" placeholder="e.g. Woke up around 4 and couldn't fall back asleep, but feeling okay now"></textarea>
-            <details class="ctx" id="ctx-details"><summary>Add context for today <span class="muted">(exams, stress, caffeine…)</span></summary><div class="tags" id="tags" style="margin-top:10px"></div></details>
+            <label for="reflection" class="small" style="font-weight:800">Or put it in your own words <span class="muted" style="font-weight:600"></span></label>
+            <textarea id="reflection" maxlength="1000" placeholder="ex: Woke up around 4 and couldn't fall back asleep, but feeling okay now"></textarea>
+            <details class="ctx" id="ctx-details"><summary>Add context for today <span class="muted">(stress, caffeine…)</span></summary><div class="tags" id="tags" style="margin-top:10px"></div></details>
             <div class="row"><button class="btn" type="submit" id="checkin-save">Save check-in</button><span class="small muted">Pick a mood, write a few words, or both.</span></div>
           </form>
           <div id="checkin-done" hidden></div>
@@ -107,6 +111,7 @@
             <textarea id="bed-note" placeholder="write down how you feel or any changes in your day routine"></textarea>
             <div class="row" style="margin-top:10px"><button class="btn soft small" id="bed-note-save">Save note</button><span class="small muted" id="bed-note-status"></span></div>
           </div>
+          <div class="card dyk" id="dyk-card" aria-live="polite"></div>
           <div class="card">
             <div class="card-head"><h2>Water ambience</h2></div>
             <div class="amb" data-amb></div>
@@ -224,9 +229,10 @@
         <div class="prefs-row"><div><b>Calmer motion</b><p class="small muted">Stops swimming, drifting and swaying. Follows your device setting unless you change it here.</p></div>
           <select id="pref-motion" style="width:auto"><option value="system">Match device</option><option value="reduce">Reduce motion</option><option value="full">Full motion</option></select></div>
       </div>
-      <div class="card">
+      <div class="card" id="demo-card">
         <h2 style="margin-bottom:6px">Demo controls</h2>
-        <div class="prefs-row"><div><b>Morning or evening view</b><p class="small muted">For testing. "Automatic" follows your local time.</p></div>
+        <div class="persona-pick" id="persona-pick"></div>
+        <div class="prefs-row"><div><b>Morning or evening view</b><p class="small muted">Also on the ☀️/🌙 switch at the top. "Automatic" follows your local time.</p></div>
           <select id="pref-mode" style="width:auto"><option value="auto">Automatic</option><option value="morning">Morning</option><option value="evening">Evening</option></select></div>
         <div class="prefs-row"><div><b>Reset aquarium</b><p class="small muted">Clears fish food, fish and reward history. Your check-ins stay.</p></div><button class="btn soft small" data-confirm="reset-aquarium">Reset aquarium</button></div>
         <div class="prefs-row"><div><b>Delete my check-ins</b><p class="small muted">Removes every morning entry and bedtime note you wrote.</p></div><button class="btn soft small" data-confirm="delete-entries">Delete entries</button></div>
@@ -239,6 +245,7 @@
         <div class="stack small" style="margin-top:10px">
           <p><span class="pill watch">Apple Watch / Galaxy Watch</span> Times recorded by your own watch and converted on your computer.</p>
           <p><span class="pill sim">Sample data</span> Synthetic nights generated for the demo. Nobody slept them.</p>
+          <p><span class="pill sim">Simulated</span> Nights and entries for the fictional demo personas Hana and Mark. Nobody slept or wrote them.</p>
           <p><span class="pill computed">Computed</span> Calculated by SleepWell's processing pipeline. Exploratory.</p>
           <p><span class="pill user">Your entry</span> Something you reported yourself.</p>
           <p><span class="pill ai">AI-written</span> Text written by the mermaid from verified information.</p>

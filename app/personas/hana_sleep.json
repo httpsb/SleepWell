@@ -1,0 +1,3873 @@
+{
+ "schema_version": "2.0",
+ "kind": "sleepwell_nights",
+ "generated_at": "2026-12-07T01:21:35.112407+00:00",
+ "synthetic": false,
+ "sources": [
+  {
+   "platform": "apple_health",
+   "notes": [
+    "Apple Health: 328 sleep records from Apple Watch, iPhone."
+   ]
+  }
+ ],
+ "parameters": {
+  "episode_gap_min": 90,
+  "long_wake_min": 5,
+  "wake_merge_min": 2,
+  "min_main_sleep_min": 60,
+  "night_boundary_hour": 12
+ },
+ "rules": [
+  {
+   "id": "stages_as_labelled",
+   "rule": "Sleep stages (core/light, deep, REM) are shown exactly as the watch labelled them, in the Journal's stage chart only. Every total and insight counts them all as \"asleep\".",
+   "basis": "Wrist devices agree with lab sleep studies far less on individual stages than on sleep vs wake (\"A Validation of Six Wearable Devices for Estimating Sleep, Heart Rate and Heart Rate Variability in Healthy Adults\", 2022, https://pmc.ncbi.nlm.nih.gov/articles/PMC9412437).",
+   "official": true
+  },
+  {
+   "id": "min_sleep",
+   "rule": "Sleep periods under 60 minutes are not treated as a night.",
+   "basis": "Matches Apple's own behaviour: HealthKit doesn't create sleep analysis for rest shorter than an hour (Apple Developer Forums, Worldwide Developer Relations: https://developer.apple.com/forums/thread/762318).",
+   "official": true
+  },
+  {
+   "id": "wake_5min",
+   "rule": "Awake periods of 5+ minutes are listed one by one; shorter ones are counted together.",
+   "basis": "SleepWell display choice to keep the list readable. Not a clinical cut-off.",
+   "official": false
+  },
+  {
+   "id": "night_noon",
+   "rule": "Sleep that starts before noon belongs to the previous evening's night.",
+   "basis": "SleepWell display choice. Not a clinical definition.",
+   "official": false
+  },
+  {
+   "id": "one_source",
+   "rule": "If several apps recorded the same sleep, the one with the most asleep time is used.",
+   "basis": "SleepWell data-handling choice, to avoid counting the same sleep twice.",
+   "official": false
+  },
+  {
+   "id": "no_data",
+   "rule": "Gaps inside the night with no watch data are shown as \"No data\", never as sleep.",
+   "basis": "SleepWell data-handling choice: nothing is filled in that the watch didn't record.",
+   "official": false
+  }
+ ],
+ "nights": [
+  {
+   "id": "apple_health:2026-11-23",
+   "night_of": "2026-11-23",
+   "wake_date": "2026-11-24",
+   "source": {
+    "platform": "apple_health",
+    "name": "Apple Watch",
+    "devices": [
+     "Apple Watch"
+    ],
+    "in_bed_from": [
+     "iPhone"
+    ]
+   },
+   "provenance": {
+    "source_type": "simulated_persona",
+    "persona": "hana"
+   },
+   "start_utc": "2026-11-23T14:40:00Z",
+   "utc_offset_minutes": 540,
+   "window_minutes": 482,
+   "data_quality": "complete",
+   "bed_start_min": 0,
+   "bed_end_min": 481,
+   "sleep_start_min": 18,
+   "sleep_end_min": 470,
+   "has_in_bed": true,
+   "clock": {
+    "bed": "11:40 PM",
+    "asleep": "11:58 PM",
+    "woke": "7:30 AM",
+    "up": "7:41 AM"
+   },
+   "since_noon": {
+    "bed": 700,
+    "asleep": 718,
+    "woke": 1170,
+    "up": 1181
+   },
+   "metrics": {
+    "asleep_min": 451,
+    "time_in_bed_min": 481,
+    "fell_asleep_min": 18,
+    "sleep_window_min": 452,
+    "awake_during_sleep_min": 1,
+    "long_wakes": 0,
+    "brief_wakes": 1,
+    "no_data_min": 0,
+    "other_sleep_min": 0
+   },
+   "segments": [
+    {
+     "kind": "in_bed",
+     "start_min": 0,
+     "end_min": 18
+    },
+    {
+     "kind": "asleep",
+     "start_min": 18,
+     "end_min": 400
+    },
+    {
+     "kind": "awake",
+     "start_min": 400,
+     "end_min": 401
+    },
+    {
+     "kind": "asleep",
+     "start_min": 401,
+     "end_min": 470
+    },
+    {
+     "kind": "in_bed",
+     "start_min": 470,
+     "end_min": 481
+    }
+   ],
+   "stages": {
+    "available": true,
+    "names": {
+     "light": "Core",
+     "deep": "Deep",
+     "rem": "REM",
+     "awake": "Awake",
+     "unspecified": "Asleep (no stage)",
+     "no_data": "No data"
+    },
+    "minutes": {
+     "awake": 1,
+     "rem": 151,
+     "light": 222,
+     "deep": 78,
+     "unspecified": 0,
+     "no_data": 0
+    },
+    "segments": [
+     {
+      "stage": "light",
+      "start_min": 18,
+      "end_min": 39
+     },
+     {
+      "stage": "deep",
+      "start_min": 39,
+      "end_min": 65
+     },
+     {
+      "stage": "light",
+      "start_min": 65,
+      "end_min": 89
+     },
+     {
+      "stage": "rem",
+      "start_min": 89,
+      "end_min": 105
+     },
+     {
+      "stage": "light",
+      "start_min": 105,
+      "end_min": 128
+     },
+     {
+      "stage": "deep",
+      "start_min": 128,
+      "end_min": 147
+     },
+     {
+      "stage": "light",
+      "start_min": 147,
+      "end_min": 165
+     },
+     {
+      "stage": "rem",
+      "start_min": 165,
+      "end_min": 185
+     },
+     {
+      "stage": "light",
+      "start_min": 185,
+      "end_min": 202
+     },
+     {
+      "stage": "deep",
+      "start_min": 202,
+      "end_min": 223
+     },
+     {
+      "stage": "light",
+      "start_min": 223,
+      "end_min": 234
+     },
+     {
+      "stage": "rem",
+      "start_min": 234,
+      "end_min": 260
+     },
+     {
+      "stage": "light",
+      "start_min": 260,
+      "end_min": 275
+     },
+     {
+      "stage": "deep",
+      "start_min": 275,
+      "end_min": 283
+     },
+     {
+      "stage": "light",
+      "start_min": 283,
+      "end_min": 308
+     },
+     {
+      "stage": "rem",
+      "start_min": 308,
+      "end_min": 336
+     },
+     {
+      "stage": "light",
+      "start_min": 336,
+      "end_min": 372
+     },
+     {
+      "stage": "rem",
+      "start_min": 372,
+      "end_min": 400
+     },
+     {
+      "stage": "awake",
+      "start_min": 400,
+      "end_min": 401
+     },
+     {
+      "stage": "light",
+      "start_min": 401,
+      "end_min": 416
+     },
+     {
+      "stage": "deep",
+      "start_min": 416,
+      "end_min": 420
+     },
+     {
+      "stage": "light",
+      "start_min": 420,
+      "end_min": 437
+     },
+     {
+      "stage": "rem",
+      "start_min": 437,
+      "end_min": 470
+     }
+    ]
+   },
+   "wakes": [],
+   "insights": [
+    {
+     "kind": "sleep_window",
+     "text": "You fell asleep around 11:58 PM and woke up around 7:30 AM. You got into bed at 11:40 PM.",
+     "start_min": 18,
+     "end_min": 470,
+     "tone": "neutral",
+     "basis": "watch"
+    },
+    {
+     "kind": "asleep",
+     "text": "Your watch recorded about 7h 31m asleep, out of 8h 01m in bed.",
+     "start_min": 18,
+     "end_min": 470,
+     "tone": "neutral",
+     "basis": "watch"
+    },
+    {
+     "kind": "fell_asleep",
+     "text": "The watch recorded about 18 min between getting into bed and falling asleep (from 11:40 PM to 11:58 PM).",
+     "start_min": 0,
+     "end_min": 18,
+     "tone": "neutral",
+     "basis": "watch"
+    },
+    {
+     "kind": "no_long_wake",
+     "text": "No awake periods of 5 minutes or more were recorded during the night.",
+     "start_min": null,
+     "end_min": null,
+     "tone": "neutral",
+     "basis": "watch"
+    },
+    {
+     "kind": "brief_wakes",
+     "text": "The watch also recorded 1 shorter awake period (under 5 minutes). Brief awakenings are a normal part of sleep.",
+     "start_min": null,
+     "end_min": null,
+     "tone": "neutral",
+     "basis": "kb-wakeups"
+    }
+   ],
+   "caveats": [
+    "These times come from your watch's own sleep tracking (Apple Watch).",
+    "Wearables are good at telling sleep from wake overall, but they can miss short wake-ups or count lying still as sleep.",
+    "Sleep stages are shown as your watch labelled them. Wrist devices estimate stages much less reliably than a lab sleep study, so read them as a rough picture.",
+    "This is not a sleep score or a diagnosis."
+   ]
+  },
+  {
+   "id": "apple_health:2026-11-24",
+   "night_of": "2026-11-24",
+   "wake_date": "2026-11-25",
+   "source": {
+    "platform": "apple_health",
+    "name": "Apple Watch",
+    "devices": [
+     "Apple Watch"
+    ],
+    "in_bed_from": [
+     "iPhone"
+    ]
+   },
+   "provenance": {
+    "source_type": "simulated_persona",
+    "persona": "hana"
+   },
+   "start_utc": "2026-11-24T15:50:00Z",
+   "utc_offset_minutes": 540,
+   "window_minutes": 417,
+   "data_quality": "complete",
+   "bed_start_min": 0,
+   "bed_end_min": 416,
+   "sleep_start_min": 25,
+   "sleep_end_min": 410,
+   "has_in_bed": true,
+   "clock": {
+    "bed": "12:50 AM",
+    "asleep": "1:15 AM",
+    "woke": "7:40 AM",
+    "up": "7:46 AM"
+   },
+   "since_noon": {
+    "bed": 770,
+    "asleep": 795,
+    "woke": 1180,
+    "up": 1186
+   },
+   "metrics": {
+    "asleep_min": 356,
+    "time_in_bed_min": 416,
+    "fell_asleep_min": 25,
+    "sleep_window_min": 385,
+    "awake_during_sleep_min": 29,
+    "long_wakes": 1,
+    "brief_wakes": 2,
+    "no_data_min": 0,
+    "other_sleep_min": 0
+   },
+   "segments": [
+    {
+     "kind": "in_bed",
+     "start_min": 0,
+     "end_min": 25
+    },
+    {
+     "kind": "asleep",
+     "start_min": 25,
+     "end_min": 188
+    },
+    {
+     "kind": "awake",
+     "start_min": 188,
+     "end_min": 213
+    },
+    {
+     "kind": "asleep",
+     "start_min": 213,
+     "end_min": 232
+    },
+    {
+     "kind": "awake",
+     "start_min": 232,
+     "end_min": 233
+    },
+    {
+     "kind": "asleep",
+     "start_min": 233,
+     "end_min": 321
+    },
+    {
+     "kind": "awake",
+     "start_min": 321,
+     "end_min": 324
+    },
+    {
+     "kind": "asleep",
+     "start_min": 324,
+     "end_min": 410
+    },
+    {
+     "kind": "in_bed",
+     "start_min": 410,
+     "end_min": 416
+    }
+   ],
+   "stages": {
+    "available": true,
+    "names": {
+     "light": "Core",
+     "deep": "Deep",
+     "rem": "REM",
+     "awake": "Awake",
+     "unspecified": "Asleep (no stage)",
+     "no_data": "No data"
+    },
+    "minutes": {
+     "awake": 29,
+     "rem": 89,
+     "light": 177,
+     "deep": 90,
+     "unspecified": 0,
+     "no_data": 0
+    },
+    "segments": [
+     {
+      "stage": "light",
+      "start_min": 25,
+      "end_min": 47
+     },
+     {
+      "stage": "deep",
+      "start_min": 47,
+      "end_min": 75
+     },
+     {
+      "stage": "light",
+      "start_min": 75,
+      "end_min": 92
+     },
+     {
+      "stage": "rem",
+      "start_min": 92,
+      "end_min": 106
+     },
+     {
+      "stage": "light",
+      "start_min": 106,
+      "end_min": 136
+     },
+     {
+      "stage": "deep",
+      "start_min": 136,
+      "end_min": 168
+     },
+     {
+      "stage": "light",
+      "start_min": 168,
+      "end_min": 188
+     },
+     {
+      "stage": "awake",
+      "start_min": 188,
+      "end_min": 213
+     },
+     {
+      "stage": "rem",
+      "start_min": 213,
+      "end_min": 232
+     },
+     {
+      "stage": "awake",
+      "start_min": 232,
+      "end_min": 233
+     },
+     {
+      "stage": "light",
+      "start_min": 233,
+      "end_min": 249
+     },
+     {
+      "stage": "deep",
+      "start_min": 249,
+      "end_min": 279
+     },
+     {
+      "stage": "light",
+      "start_min": 279,
+      "end_min": 295
+     },
+     {
+      "stage": "rem",
+      "start_min": 295,
+      "end_min": 321
+     },
+     {
+      "stage": "awake",
+      "start_min": 321,
+      "end_min": 324
+     },
+     {
+      "stage": "light",
+      "start_min": 324,
+      "end_min": 365
+     },
+     {
+      "stage": "rem",
+      "start_min": 365,
+      "end_min": 395
+     },
+     {
+      "stage": "light",
+      "start_min": 395,
+      "end_min": 410
+     }
+    ]
+   },
+   "wakes": [
+    {
+     "start_min": 188,
+     "end_min": 213,
+     "at": "3:58 AM",
+     "until": "4:23 AM"
+    }
+   ],
+   "insights": [
+    {
+     "kind": "sleep_window",
+     "text": "You fell asleep around 1:15 AM and woke up around 7:40 AM. You got into bed at 12:50 AM.",
+     "start_min": 25,
+     "end_min": 410,
+     "tone": "neutral",
+     "basis": "watch"
+    },
+    {
+     "kind": "asleep",
+     "text": "Your watch recorded about 5h 56m asleep, out of 6h 56m in bed.",
+     "start_min": 25,
+     "end_min": 410,
+     "tone": "neutral",
+     "basis": "watch"
+    },
+    {
+     "kind": "fell_asleep",
+     "text": "The watch recorded about 25 min between getting into bed and falling asleep (from 12:50 AM to 1:15 AM).",
+     "start_min": 0,
+     "end_min": 25,
+     "tone": "neutral",
+     "basis": "watch"
+    },
+    {
+     "kind": "wake",
+     "text": "You were awake from 3:58 AM to 4:23 AM (25 min), then fell back asleep.",
+     "start_min": 188,
+     "end_min": 213,
+     "tone": "notice",
+     "basis": "watch"
+    },
+    {
+     "kind": "brief_wakes",
+     "text": "The watch also recorded 2 shorter awake periods (under 5 minutes). Brief awakenings are a normal part of sleep.",
+     "start_min": null,
+     "end_min": null,
+     "tone": "neutral",
+     "basis": "kb-wakeups"
+    }
+   ],
+   "caveats": [
+    "These times come from your watch's own sleep tracking (Apple Watch).",
+    "Wearables are good at telling sleep from wake overall, but they can miss short wake-ups or count lying still as sleep.",
+    "Sleep stages are shown as your watch labelled them. Wrist devices estimate stages much less reliably than a lab sleep study, so read them as a rough picture.",
+    "This is not a sleep score or a diagnosis."
+   ]
+  },
+  {
+   "id": "apple_health:2026-11-25",
+   "night_of": "2026-11-25",
+   "wake_date": "2026-11-26",
+   "source": {
+    "platform": "apple_health",
+    "name": "Apple Watch",
+    "devices": [
+     "Apple Watch"
+    ],
+    "in_bed_from": [
+     "iPhone"
+    ]
+   },
+   "provenance": {
+    "source_type": "simulated_persona",
+    "persona": "hana"
+   },
+   "start_utc": "2026-11-25T16:30:00Z",
+   "utc_offset_minutes": 540,
+   "window_minutes": 387,
+   "data_quality": "complete",
+   "bed_start_min": 0,
+   "bed_end_min": 386,
+   "sleep_start_min": 30,
+   "sleep_end_min": 375,
+   "has_in_bed": true,
+   "clock": {
+    "bed": "1:30 AM",
+    "asleep": "2:00 AM",
+    "woke": "7:45 AM",
+    "up": "7:56 AM"
+   },
+   "since_noon": {
+    "bed": 810,
+    "asleep": 840,
+    "woke": 1185,
+    "up": 1196
+   },
+   "metrics": {
+    "asleep_min": 344,
+    "time_in_bed_min": 386,
+    "fell_asleep_min": 30,
+    "sleep_window_min": 345,
+    "awake_during_sleep_min": 1,
+    "long_wakes": 0,
+    "brief_wakes": 1,
+    "no_data_min": 0,
+    "other_sleep_min": 0
+   },
+   "segments": [
+    {
+     "kind": "in_bed",
+     "start_min": 0,
+     "end_min": 30
+    },
+    {
+     "kind": "asleep",
+     "start_min": 30,
+     "end_min": 109
+    },
+    {
+     "kind": "awake",
+     "start_min": 109,
+     "end_min": 110
+    },
+    {
+     "kind": "asleep",
+     "start_min": 110,
+     "end_min": 375
+    },
+    {
+     "kind": "in_bed",
+     "start_min": 375,
+     "end_min": 386
+    }
+   ],
+   "stages": {
+    "available": true,
+    "names": {
+     "light": "Core",
+     "deep": "Deep",
+     "rem": "REM",
+     "awake": "Awake",
+     "unspecified": "Asleep (no stage)",
+     "no_data": "No data"
+    },
+    "minutes": {
+     "awake": 1,
+     "rem": 81,
+     "light": 201,
+     "deep": 62,
+     "unspecified": 0,
+     "no_data": 0
+    },
+    "segments": [
+     {
+      "stage": "light",
+      "start_min": 30,
+      "end_min": 46
+     },
+     {
+      "stage": "deep",
+      "start_min": 46,
+      "end_min": 67
+     },
+     {
+      "stage": "light",
+      "start_min": 67,
+      "end_min": 92
+     },
+     {
+      "stage": "rem",
+      "start_min": 92,
+      "end_min": 109
+     },
+     {
+      "stage": "awake",
+      "start_min": 109,
+      "end_min": 110
+     },
+     {
+      "stage": "light",
+      "start_min": 110,
+      "end_min": 127
+     },
+     {
+      "stage": "deep",
+      "start_min": 127,
+      "end_min": 143
+     },
+     {
+      "stage": "light",
+      "start_min": 143,
+      "end_min": 165
+     },
+     {
+      "stage": "rem",
+      "start_min": 165,
+      "end_min": 182
+     },
+     {
+      "stage": "light",
+      "start_min": 182,
+      "end_min": 204
+     },
+     {
+      "stage": "deep",
+      "start_min": 204,
+      "end_min": 223
+     },
+     {
+      "stage": "light",
+      "start_min": 223,
+      "end_min": 244
+     },
+     {
+      "stage": "rem",
+      "start_min": 244,
+      "end_min": 265
+     },
+     {
+      "stage": "light",
+      "start_min": 265,
+      "end_min": 281
+     },
+     {
+      "stage": "deep",
+      "start_min": 281,
+      "end_min": 285
+     },
+     {
+      "stage": "light",
+      "start_min": 285,
+      "end_min": 298
+     },
+     {
+      "stage": "rem",
+      "start_min": 298,
+      "end_min": 324
+     },
+     {
+      "stage": "light",
+      "start_min": 324,
+      "end_min": 351
+     },
+     {
+      "stage": "deep",
+      "start_min": 351,
+      "end_min": 353
+     },
+     {
+      "stage": "light",
+      "start_min": 353,
+      "end_min": 375
+     }
+    ]
+   },
+   "wakes": [],
+   "insights": [
+    {
+     "kind": "sleep_window",
+     "text": "You fell asleep around 2:00 AM and woke up around 7:45 AM. You got into bed at 1:30 AM.",
+     "start_min": 30,
+     "end_min": 375,
+     "tone": "neutral",
+     "basis": "watch"
+    },
+    {
+     "kind": "asleep",
+     "text": "Your watch recorded about 5h 44m asleep, out of 6h 26m in bed.",
+     "start_min": 30,
+     "end_min": 375,
+     "tone": "neutral",
+     "basis": "watch"
+    },
+    {
+     "kind": "fell_asleep",
+     "text": "The watch recorded about 30 min between getting into bed and falling asleep (from 1:30 AM to 2:00 AM).",
+     "start_min": 0,
+     "end_min": 30,
+     "tone": "neutral",
+     "basis": "watch"
+    },
+    {
+     "kind": "no_long_wake",
+     "text": "No awake periods of 5 minutes or more were recorded during the night.",
+     "start_min": null,
+     "end_min": null,
+     "tone": "neutral",
+     "basis": "watch"
+    },
+    {
+     "kind": "brief_wakes",
+     "text": "The watch also recorded 1 shorter awake period (under 5 minutes). Brief awakenings are a normal part of sleep.",
+     "start_min": null,
+     "end_min": null,
+     "tone": "neutral",
+     "basis": "kb-wakeups"
+    }
+   ],
+   "caveats": [
+    "These times come from your watch's own sleep tracking (Apple Watch).",
+    "Wearables are good at telling sleep from wake overall, but they can miss short wake-ups or count lying still as sleep.",
+    "Sleep stages are shown as your watch labelled them. Wrist devices estimate stages much less reliably than a lab sleep study, so read them as a rough picture.",
+    "This is not a sleep score or a diagnosis."
+   ]
+  },
+  {
+   "id": "apple_health:2026-11-26",
+   "night_of": "2026-11-26",
+   "wake_date": "2026-11-27",
+   "source": {
+    "platform": "apple_health",
+    "name": "Apple Watch",
+    "devices": [
+     "Apple Watch"
+    ],
+    "in_bed_from": [
+     "iPhone"
+    ]
+   },
+   "provenance": {
+    "source_type": "simulated_persona",
+    "persona": "hana"
+   },
+   "start_utc": "2026-11-26T17:10:00Z",
+   "utc_offset_minutes": 540,
+   "window_minutes": 357,
+   "data_quality": "complete",
+   "bed_start_min": 0,
+   "bed_end_min": 356,
+   "sleep_start_min": 15,
+   "sleep_end_min": 350,
+   "has_in_bed": true,
+   "clock": {
+    "bed": "2:10 AM",
+    "asleep": "2:25 AM",
+    "woke": "8:00 AM",
+    "up": "8:06 AM"
+   },
+   "since_noon": {
+    "bed": 850,
+    "asleep": 865,
+    "woke": 1200,
+    "up": 1206
+   },
+   "metrics": {
+    "asleep_min": 332,
+    "time_in_bed_min": 356,
+    "fell_asleep_min": 15,
+    "sleep_window_min": 335,
+    "awake_during_sleep_min": 3,
+    "long_wakes": 0,
+    "brief_wakes": 1,
+    "no_data_min": 0,
+    "other_sleep_min": 0
+   },
+   "segments": [
+    {
+     "kind": "in_bed",
+     "start_min": 0,
+     "end_min": 15
+    },
+    {
+     "kind": "asleep",
+     "start_min": 15,
+     "end_min": 321
+    },
+    {
+     "kind": "awake",
+     "start_min": 321,
+     "end_min": 324
+    },
+    {
+     "kind": "asleep",
+     "start_min": 324,
+     "end_min": 350
+    },
+    {
+     "kind": "in_bed",
+     "start_min": 350,
+     "end_min": 356
+    }
+   ],
+   "stages": {
+    "available": true,
+    "names": {
+     "light": "Core",
+     "deep": "Deep",
+     "rem": "REM",
+     "awake": "Awake",
+     "unspecified": "Asleep (no stage)",
+     "no_data": "No data"
+    },
+    "minutes": {
+     "awake": 3,
+     "rem": 78,
+     "light": 166,
+     "deep": 88,
+     "unspecified": 0,
+     "no_data": 0
+    },
+    "segments": [
+     {
+      "stage": "light",
+      "start_min": 15,
+      "end_min": 31
+     },
+     {
+      "stage": "deep",
+      "start_min": 31,
+      "end_min": 66
+     },
+     {
+      "stage": "light",
+      "start_min": 66,
+      "end_min": 79
+     },
+     {
+      "stage": "rem",
+      "start_min": 79,
+      "end_min": 93
+     },
+     {
+      "stage": "light",
+      "start_min": 93,
+      "end_min": 113
+     },
+     {
+      "stage": "deep",
+      "start_min": 113,
+      "end_min": 134
+     },
+     {
+      "stage": "light",
+      "start_min": 134,
+      "end_min": 145
+     },
+     {
+      "stage": "rem",
+      "start_min": 145,
+      "end_min": 161
+     },
+     {
+      "stage": "light",
+      "start_min": 161,
+      "end_min": 180
+     },
+     {
+      "stage": "deep",
+      "start_min": 180,
+      "end_min": 207
+     },
+     {
+      "stage": "light",
+      "start_min": 207,
+      "end_min": 223
+     },
+     {
+      "stage": "rem",
+      "start_min": 223,
+      "end_min": 246
+     },
+     {
+      "stage": "light",
+      "start_min": 246,
+      "end_min": 268
+     },
+     {
+      "stage": "deep",
+      "start_min": 268,
+      "end_min": 273
+     },
+     {
+      "stage": "light",
+      "start_min": 273,
+      "end_min": 296
+     },
+     {
+      "stage": "rem",
+      "start_min": 296,
+      "end_min": 321
+     },
+     {
+      "stage": "awake",
+      "start_min": 321,
+      "end_min": 324
+     },
+     {
+      "stage": "light",
+      "start_min": 324,
+      "end_min": 350
+     }
+    ]
+   },
+   "wakes": [],
+   "insights": [
+    {
+     "kind": "sleep_window",
+     "text": "You fell asleep around 2:25 AM and woke up around 8:00 AM. You got into bed at 2:10 AM.",
+     "start_min": 15,
+     "end_min": 350,
+     "tone": "neutral",
+     "basis": "watch"
+    },
+    {
+     "kind": "asleep",
+     "text": "Your watch recorded about 5h 32m asleep, out of 5h 56m in bed.",
+     "start_min": 15,
+     "end_min": 350,
+     "tone": "neutral",
+     "basis": "watch"
+    },
+    {
+     "kind": "fell_asleep",
+     "text": "The watch recorded about 15 min between getting into bed and falling asleep (from 2:10 AM to 2:25 AM).",
+     "start_min": 0,
+     "end_min": 15,
+     "tone": "neutral",
+     "basis": "watch"
+    },
+    {
+     "kind": "no_long_wake",
+     "text": "No awake periods of 5 minutes or more were recorded during the night.",
+     "start_min": null,
+     "end_min": null,
+     "tone": "neutral",
+     "basis": "watch"
+    },
+    {
+     "kind": "brief_wakes",
+     "text": "The watch also recorded 1 shorter awake period (under 5 minutes). Brief awakenings are a normal part of sleep.",
+     "start_min": null,
+     "end_min": null,
+     "tone": "neutral",
+     "basis": "kb-wakeups"
+    }
+   ],
+   "caveats": [
+    "These times come from your watch's own sleep tracking (Apple Watch).",
+    "Wearables are good at telling sleep from wake overall, but they can miss short wake-ups or count lying still as sleep.",
+    "Sleep stages are shown as your watch labelled them. Wrist devices estimate stages much less reliably than a lab sleep study, so read them as a rough picture.",
+    "This is not a sleep score or a diagnosis."
+   ]
+  },
+  {
+   "id": "apple_health:2026-11-27",
+   "night_of": "2026-11-27",
+   "wake_date": "2026-11-28",
+   "source": {
+    "platform": "apple_health",
+    "name": "Apple Watch",
+    "devices": [
+     "Apple Watch"
+    ],
+    "in_bed_from": [
+     "iPhone"
+    ]
+   },
+   "provenance": {
+    "source_type": "simulated_persona",
+    "persona": "hana"
+   },
+   "start_utc": "2026-11-27T15:20:00Z",
+   "utc_offset_minutes": 540,
+   "window_minutes": 439,
+   "data_quality": "complete",
+   "bed_start_min": 0,
+   "bed_end_min": 438,
+   "sleep_start_min": 35,
+   "sleep_end_min": 430,
+   "has_in_bed": true,
+   "clock": {
+    "bed": "12:20 AM",
+    "asleep": "12:55 AM",
+    "woke": "7:30 AM",
+    "up": "7:38 AM"
+   },
+   "since_noon": {
+    "bed": 740,
+    "asleep": 775,
+    "woke": 1170,
+    "up": 1178
+   },
+   "metrics": {
+    "asleep_min": 363,
+    "time_in_bed_min": 438,
+    "fell_asleep_min": 35,
+    "sleep_window_min": 395,
+    "awake_during_sleep_min": 32,
+    "long_wakes": 1,
+    "brief_wakes": 2,
+    "no_data_min": 0,
+    "other_sleep_min": 0
+   },
+   "segments": [
+    {
+     "kind": "in_bed",
+     "start_min": 0,
+     "end_min": 35
+    },
+    {
+     "kind": "asleep",
+     "start_min": 35,
+     "end_min": 130
+    },
+    {
+     "kind": "awake",
+     "start_min": 130,
+     "end_min": 131
+    },
+    {
+     "kind": "asleep",
+     "start_min": 131,
+     "end_min": 243
+    },
+    {
+     "kind": "awake",
+     "start_min": 243,
+     "end_min": 273
+    },
+    {
+     "kind": "asleep",
+     "start_min": 273,
+     "end_min": 331
+    },
+    {
+     "kind": "awake",
+     "start_min": 331,
+     "end_min": 332
+    },
+    {
+     "kind": "asleep",
+     "start_min": 332,
+     "end_min": 430
+    },
+    {
+     "kind": "in_bed",
+     "start_min": 430,
+     "end_min": 438
+    }
+   ],
+   "stages": {
+    "available": true,
+    "names": {
+     "light": "Core",
+     "deep": "Deep",
+     "rem": "REM",
+     "awake": "Awake",
+     "unspecified": "Asleep (no stage)",
+     "no_data": "No data"
+    },
+    "minutes": {
+     "awake": 32,
+     "rem": 84,
+     "light": 201,
+     "deep": 78,
+     "unspecified": 0,
+     "no_data": 0
+    },
+    "segments": [
+     {
+      "stage": "light",
+      "start_min": 35,
+      "end_min": 64
+     },
+     {
+      "stage": "deep",
+      "start_min": 64,
+      "end_min": 96
+     },
+     {
+      "stage": "light",
+      "start_min": 96,
+      "end_min": 115
+     },
+     {
+      "stage": "rem",
+      "start_min": 115,
+      "end_min": 130
+     },
+     {
+      "stage": "awake",
+      "start_min": 130,
+      "end_min": 131
+     },
+     {
+      "stage": "light",
+      "start_min": 131,
+      "end_min": 160
+     },
+     {
+      "stage": "deep",
+      "start_min": 160,
+      "end_min": 180
+     },
+     {
+      "stage": "light",
+      "start_min": 180,
+      "end_min": 201
+     },
+     {
+      "stage": "rem",
+      "start_min": 201,
+      "end_min": 219
+     },
+     {
+      "stage": "light",
+      "start_min": 219,
+      "end_min": 243
+     },
+     {
+      "stage": "awake",
+      "start_min": 243,
+      "end_min": 273
+     },
+     {
+      "stage": "deep",
+      "start_min": 273,
+      "end_min": 293
+     },
+     {
+      "stage": "light",
+      "start_min": 293,
+      "end_min": 306
+     },
+     {
+      "stage": "rem",
+      "start_min": 306,
+      "end_min": 331
+     },
+     {
+      "stage": "awake",
+      "start_min": 331,
+      "end_min": 332
+     },
+     {
+      "stage": "light",
+      "start_min": 332,
+      "end_min": 356
+     },
+     {
+      "stage": "deep",
+      "start_min": 356,
+      "end_min": 362
+     },
+     {
+      "stage": "light",
+      "start_min": 362,
+      "end_min": 382
+     },
+     {
+      "stage": "rem",
+      "start_min": 382,
+      "end_min": 408
+     },
+     {
+      "stage": "light",
+      "start_min": 408,
+      "end_min": 430
+     }
+    ]
+   },
+   "wakes": [
+    {
+     "start_min": 243,
+     "end_min": 273,
+     "at": "4:23 AM",
+     "until": "4:53 AM"
+    }
+   ],
+   "insights": [
+    {
+     "kind": "sleep_window",
+     "text": "You fell asleep around 12:55 AM and woke up around 7:30 AM. You got into bed at 12:20 AM.",
+     "start_min": 35,
+     "end_min": 430,
+     "tone": "neutral",
+     "basis": "watch"
+    },
+    {
+     "kind": "asleep",
+     "text": "Your watch recorded about 6h 03m asleep, out of 7h 18m in bed.",
+     "start_min": 35,
+     "end_min": 430,
+     "tone": "neutral",
+     "basis": "watch"
+    },
+    {
+     "kind": "fell_asleep",
+     "text": "The watch recorded about 35 min between getting into bed and falling asleep (from 12:20 AM to 12:55 AM).",
+     "start_min": 0,
+     "end_min": 35,
+     "tone": "neutral",
+     "basis": "watch"
+    },
+    {
+     "kind": "wake",
+     "text": "You were awake from 4:23 AM to 4:53 AM (30 min), then fell back asleep.",
+     "start_min": 243,
+     "end_min": 273,
+     "tone": "notice",
+     "basis": "watch"
+    },
+    {
+     "kind": "brief_wakes",
+     "text": "The watch also recorded 2 shorter awake periods (under 5 minutes). Brief awakenings are a normal part of sleep.",
+     "start_min": null,
+     "end_min": null,
+     "tone": "neutral",
+     "basis": "kb-wakeups"
+    }
+   ],
+   "caveats": [
+    "These times come from your watch's own sleep tracking (Apple Watch).",
+    "Wearables are good at telling sleep from wake overall, but they can miss short wake-ups or count lying still as sleep.",
+    "Sleep stages are shown as your watch labelled them. Wrist devices estimate stages much less reliably than a lab sleep study, so read them as a rough picture.",
+    "This is not a sleep score or a diagnosis."
+   ]
+  },
+  {
+   "id": "apple_health:2026-11-28",
+   "night_of": "2026-11-28",
+   "wake_date": "2026-11-29",
+   "source": {
+    "platform": "apple_health",
+    "name": "Apple Watch",
+    "devices": [
+     "Apple Watch"
+    ],
+    "in_bed_from": [
+     "iPhone"
+    ]
+   },
+   "provenance": {
+    "source_type": "simulated_persona",
+    "persona": "hana"
+   },
+   "start_utc": "2026-11-28T16:00:00Z",
+   "utc_offset_minutes": 540,
+   "window_minutes": 549,
+   "data_quality": "complete",
+   "bed_start_min": 0,
+   "bed_end_min": 548,
+   "sleep_start_min": 20,
+   "sleep_end_min": 540,
+   "has_in_bed": true,
+   "clock": {
+    "bed": "1:00 AM",
+    "asleep": "1:20 AM",
+    "woke": "10:00 AM",
+    "up": "10:08 AM"
+   },
+   "since_noon": {
+    "bed": 780,
+    "asleep": 800,
+    "woke": 1320,
+    "up": 1328
+   },
+   "metrics": {
+    "asleep_min": 517,
+    "time_in_bed_min": 548,
+    "fell_asleep_min": 20,
+    "sleep_window_min": 520,
+    "awake_during_sleep_min": 3,
+    "long_wakes": 0,
+    "brief_wakes": 2,
+    "no_data_min": 0,
+    "other_sleep_min": 0
+   },
+   "segments": [
+    {
+     "kind": "in_bed",
+     "start_min": 0,
+     "end_min": 20
+    },
+    {
+     "kind": "asleep",
+     "start_min": 20,
+     "end_min": 184
+    },
+    {
+     "kind": "awake",
+     "start_min": 184,
+     "end_min": 185
+    },
+    {
+     "kind": "asleep",
+     "start_min": 185,
+     "end_min": 360
+    },
+    {
+     "kind": "awake",
+     "start_min": 360,
+     "end_min": 362
+    },
+    {
+     "kind": "asleep",
+     "start_min": 362,
+     "end_min": 540
+    },
+    {
+     "kind": "in_bed",
+     "start_min": 540,
+     "end_min": 548
+    }
+   ],
+   "stages": {
+    "available": true,
+    "names": {
+     "light": "Core",
+     "deep": "Deep",
+     "rem": "REM",
+     "awake": "Awake",
+     "unspecified": "Asleep (no stage)",
+     "no_data": "No data"
+    },
+    "minutes": {
+     "awake": 3,
+     "rem": 159,
+     "light": 265,
+     "deep": 93,
+     "unspecified": 0,
+     "no_data": 0
+    },
+    "segments": [
+     {
+      "stage": "light",
+      "start_min": 20,
+      "end_min": 43
+     },
+     {
+      "stage": "deep",
+      "start_min": 43,
+      "end_min": 61
+     },
+     {
+      "stage": "light",
+      "start_min": 61,
+      "end_min": 76
+     },
+     {
+      "stage": "rem",
+      "start_min": 76,
+      "end_min": 94
+     },
+     {
+      "stage": "light",
+      "start_min": 94,
+      "end_min": 119
+     },
+     {
+      "stage": "deep",
+      "start_min": 119,
+      "end_min": 148
+     },
+     {
+      "stage": "light",
+      "start_min": 148,
+      "end_min": 167
+     },
+     {
+      "stage": "rem",
+      "start_min": 167,
+      "end_min": 184
+     },
+     {
+      "stage": "awake",
+      "start_min": 184,
+      "end_min": 185
+     },
+     {
+      "stage": "light",
+      "start_min": 185,
+      "end_min": 213
+     },
+     {
+      "stage": "deep",
+      "start_min": 213,
+      "end_min": 242
+     },
+     {
+      "stage": "light",
+      "start_min": 242,
+      "end_min": 266
+     },
+     {
+      "stage": "rem",
+      "start_min": 266,
+      "end_min": 287
+     },
+     {
+      "stage": "light",
+      "start_min": 287,
+      "end_min": 309
+     },
+     {
+      "stage": "deep",
+      "start_min": 309,
+      "end_min": 315
+     },
+     {
+      "stage": "light",
+      "start_min": 315,
+      "end_min": 329
+     },
+     {
+      "stage": "rem",
+      "start_min": 329,
+      "end_min": 360
+     },
+     {
+      "stage": "awake",
+      "start_min": 360,
+      "end_min": 362
+     },
+     {
+      "stage": "light",
+      "start_min": 362,
+      "end_min": 388
+     },
+     {
+      "stage": "deep",
+      "start_min": 388,
+      "end_min": 396
+     },
+     {
+      "stage": "light",
+      "start_min": 396,
+      "end_min": 417
+     },
+     {
+      "stage": "rem",
+      "start_min": 417,
+      "end_min": 450
+     },
+     {
+      "stage": "light",
+      "start_min": 450,
+      "end_min": 478
+     },
+     {
+      "stage": "deep",
+      "start_min": 478,
+      "end_min": 481
+     },
+     {
+      "stage": "light",
+      "start_min": 481,
+      "end_min": 501
+     },
+     {
+      "stage": "rem",
+      "start_min": 501,
+      "end_min": 540
+     }
+    ]
+   },
+   "wakes": [],
+   "insights": [
+    {
+     "kind": "sleep_window",
+     "text": "You fell asleep around 1:20 AM and woke up around 10:00 AM. You got into bed at 1:00 AM.",
+     "start_min": 20,
+     "end_min": 540,
+     "tone": "neutral",
+     "basis": "watch"
+    },
+    {
+     "kind": "asleep",
+     "text": "Your watch recorded about 8h 37m asleep, out of 9h 08m in bed.",
+     "start_min": 20,
+     "end_min": 540,
+     "tone": "neutral",
+     "basis": "watch"
+    },
+    {
+     "kind": "fell_asleep",
+     "text": "The watch recorded about 20 min between getting into bed and falling asleep (from 1:00 AM to 1:20 AM).",
+     "start_min": 0,
+     "end_min": 20,
+     "tone": "neutral",
+     "basis": "watch"
+    },
+    {
+     "kind": "no_long_wake",
+     "text": "No awake periods of 5 minutes or more were recorded during the night.",
+     "start_min": null,
+     "end_min": null,
+     "tone": "neutral",
+     "basis": "watch"
+    },
+    {
+     "kind": "brief_wakes",
+     "text": "The watch also recorded 2 shorter awake periods (under 5 minutes). Brief awakenings are a normal part of sleep.",
+     "start_min": null,
+     "end_min": null,
+     "tone": "neutral",
+     "basis": "kb-wakeups"
+    }
+   ],
+   "caveats": [
+    "These times come from your watch's own sleep tracking (Apple Watch).",
+    "Wearables are good at telling sleep from wake overall, but they can miss short wake-ups or count lying still as sleep.",
+    "Sleep stages are shown as your watch labelled them. Wrist devices estimate stages much less reliably than a lab sleep study, so read them as a rough picture.",
+    "This is not a sleep score or a diagnosis."
+   ]
+  },
+  {
+   "id": "apple_health:2026-11-29",
+   "night_of": "2026-11-29",
+   "wake_date": "2026-11-30",
+   "source": {
+    "platform": "apple_health",
+    "name": "Apple Watch",
+    "devices": [
+     "Apple Watch"
+    ],
+    "in_bed_from": [
+     "iPhone"
+    ]
+   },
+   "provenance": {
+    "source_type": "simulated_persona",
+    "persona": "hana"
+   },
+   "start_utc": "2026-11-29T15:30:00Z",
+   "utc_offset_minutes": 540,
+   "window_minutes": 554,
+   "data_quality": "complete",
+   "bed_start_min": 0,
+   "bed_end_min": 553,
+   "sleep_start_min": 15,
+   "sleep_end_min": 540,
+   "has_in_bed": true,
+   "clock": {
+    "bed": "12:30 AM",
+    "asleep": "12:45 AM",
+    "woke": "9:30 AM",
+    "up": "9:43 AM"
+   },
+   "since_noon": {
+    "bed": 750,
+    "asleep": 765,
+    "woke": 1290,
+    "up": 1303
+   },
+   "metrics": {
+    "asleep_min": 523,
+    "time_in_bed_min": 553,
+    "fell_asleep_min": 15,
+    "sleep_window_min": 525,
+    "awake_during_sleep_min": 2,
+    "long_wakes": 0,
+    "brief_wakes": 1,
+    "no_data_min": 0,
+    "other_sleep_min": 0
+   },
+   "segments": [
+    {
+     "kind": "in_bed",
+     "start_min": 0,
+     "end_min": 15
+    },
+    {
+     "kind": "asleep",
+     "start_min": 15,
+     "end_min": 109
+    },
+    {
+     "kind": "awake",
+     "start_min": 109,
+     "end_min": 111
+    },
+    {
+     "kind": "asleep",
+     "start_min": 111,
+     "end_min": 540
+    },
+    {
+     "kind": "in_bed",
+     "start_min": 540,
+     "end_min": 553
+    }
+   ],
+   "stages": {
+    "available": true,
+    "names": {
+     "light": "Core",
+     "deep": "Deep",
+     "rem": "REM",
+     "awake": "Awake",
+     "unspecified": "Asleep (no stage)",
+     "no_data": "No data"
+    },
+    "minutes": {
+     "awake": 2,
+     "rem": 153,
+     "light": 293,
+     "deep": 77,
+     "unspecified": 0,
+     "no_data": 0
+    },
+    "segments": [
+     {
+      "stage": "light",
+      "start_min": 15,
+      "end_min": 41
+     },
+     {
+      "stage": "deep",
+      "start_min": 41,
+      "end_min": 74
+     },
+     {
+      "stage": "light",
+      "start_min": 74,
+      "end_min": 92
+     },
+     {
+      "stage": "rem",
+      "start_min": 92,
+      "end_min": 109
+     },
+     {
+      "stage": "awake",
+      "start_min": 109,
+      "end_min": 111
+     },
+     {
+      "stage": "light",
+      "start_min": 111,
+      "end_min": 135
+     },
+     {
+      "stage": "deep",
+      "start_min": 135,
+      "end_min": 151
+     },
+     {
+      "stage": "light",
+      "start_min": 151,
+      "end_min": 171
+     },
+     {
+      "stage": "rem",
+      "start_min": 171,
+      "end_min": 194
+     },
+     {
+      "stage": "light",
+      "start_min": 194,
+      "end_min": 220
+     },
+     {
+      "stage": "deep",
+      "start_min": 220,
+      "end_min": 243
+     },
+     {
+      "stage": "light",
+      "start_min": 243,
+      "end_min": 264
+     },
+     {
+      "stage": "rem",
+      "start_min": 264,
+      "end_min": 288
+     },
+     {
+      "stage": "light",
+      "start_min": 288,
+      "end_min": 315
+     },
+     {
+      "stage": "deep",
+      "start_min": 315,
+      "end_min": 316
+     },
+     {
+      "stage": "light",
+      "start_min": 316,
+      "end_min": 337
+     },
+     {
+      "stage": "rem",
+      "start_min": 337,
+      "end_min": 361
+     },
+     {
+      "stage": "light",
+      "start_min": 361,
+      "end_min": 384
+     },
+     {
+      "stage": "deep",
+      "start_min": 384,
+      "end_min": 385
+     },
+     {
+      "stage": "light",
+      "start_min": 385,
+      "end_min": 406
+     },
+     {
+      "stage": "rem",
+      "start_min": 406,
+      "end_min": 437
+     },
+     {
+      "stage": "light",
+      "start_min": 437,
+      "end_min": 466
+     },
+     {
+      "stage": "deep",
+      "start_min": 466,
+      "end_min": 468
+     },
+     {
+      "stage": "light",
+      "start_min": 468,
+      "end_min": 478
+     },
+     {
+      "stage": "rem",
+      "start_min": 478,
+      "end_min": 512
+     },
+     {
+      "stage": "light",
+      "start_min": 512,
+      "end_min": 531
+     },
+     {
+      "stage": "deep",
+      "start_min": 531,
+      "end_min": 532
+     },
+     {
+      "stage": "light",
+      "start_min": 532,
+      "end_min": 540
+     }
+    ]
+   },
+   "wakes": [],
+   "insights": [
+    {
+     "kind": "sleep_window",
+     "text": "You fell asleep around 12:45 AM and woke up around 9:30 AM. You got into bed at 12:30 AM.",
+     "start_min": 15,
+     "end_min": 540,
+     "tone": "neutral",
+     "basis": "watch"
+    },
+    {
+     "kind": "asleep",
+     "text": "Your watch recorded about 8h 43m asleep, out of 9h 13m in bed.",
+     "start_min": 15,
+     "end_min": 540,
+     "tone": "neutral",
+     "basis": "watch"
+    },
+    {
+     "kind": "fell_asleep",
+     "text": "The watch recorded about 15 min between getting into bed and falling asleep (from 12:30 AM to 12:45 AM).",
+     "start_min": 0,
+     "end_min": 15,
+     "tone": "neutral",
+     "basis": "watch"
+    },
+    {
+     "kind": "no_long_wake",
+     "text": "No awake periods of 5 minutes or more were recorded during the night.",
+     "start_min": null,
+     "end_min": null,
+     "tone": "neutral",
+     "basis": "watch"
+    },
+    {
+     "kind": "brief_wakes",
+     "text": "The watch also recorded 1 shorter awake period (under 5 minutes). Brief awakenings are a normal part of sleep.",
+     "start_min": null,
+     "end_min": null,
+     "tone": "neutral",
+     "basis": "kb-wakeups"
+    }
+   ],
+   "caveats": [
+    "These times come from your watch's own sleep tracking (Apple Watch).",
+    "Wearables are good at telling sleep from wake overall, but they can miss short wake-ups or count lying still as sleep.",
+    "Sleep stages are shown as your watch labelled them. Wrist devices estimate stages much less reliably than a lab sleep study, so read them as a rough picture.",
+    "This is not a sleep score or a diagnosis."
+   ]
+  },
+  {
+   "id": "apple_health:2026-11-30",
+   "night_of": "2026-11-30",
+   "wake_date": "2026-12-01",
+   "source": {
+    "platform": "apple_health",
+    "name": "Apple Watch",
+    "devices": [
+     "Apple Watch"
+    ],
+    "in_bed_from": [
+     "iPhone"
+    ]
+   },
+   "provenance": {
+    "source_type": "simulated_persona",
+    "persona": "hana"
+   },
+   "start_utc": "2026-11-30T14:50:00Z",
+   "utc_offset_minutes": 540,
+   "window_minutes": 469,
+   "data_quality": "complete",
+   "bed_start_min": 0,
+   "bed_end_min": 468,
+   "sleep_start_min": 40,
+   "sleep_end_min": 460,
+   "has_in_bed": true,
+   "clock": {
+    "bed": "11:50 PM",
+    "asleep": "12:30 AM",
+    "woke": "7:30 AM",
+    "up": "7:38 AM"
+   },
+   "since_noon": {
+    "bed": 710,
+    "asleep": 750,
+    "woke": 1170,
+    "up": 1178
+   },
+   "metrics": {
+    "asleep_min": 398,
+    "time_in_bed_min": 468,
+    "fell_asleep_min": 40,
+    "sleep_window_min": 420,
+    "awake_during_sleep_min": 22,
+    "long_wakes": 1,
+    "brief_wakes": 1,
+    "no_data_min": 0,
+    "other_sleep_min": 0
+   },
+   "segments": [
+    {
+     "kind": "in_bed",
+     "start_min": 0,
+     "end_min": 40
+    },
+    {
+     "kind": "asleep",
+     "start_min": 40,
+     "end_min": 213
+    },
+    {
+     "kind": "awake",
+     "start_min": 213,
+     "end_min": 234
+    },
+    {
+     "kind": "asleep",
+     "start_min": 234,
+     "end_min": 399
+    },
+    {
+     "kind": "awake",
+     "start_min": 399,
+     "end_min": 400
+    },
+    {
+     "kind": "asleep",
+     "start_min": 400,
+     "end_min": 460
+    },
+    {
+     "kind": "in_bed",
+     "start_min": 460,
+     "end_min": 468
+    }
+   ],
+   "stages": {
+    "available": true,
+    "names": {
+     "light": "Core",
+     "deep": "Deep",
+     "rem": "REM",
+     "awake": "Awake",
+     "unspecified": "Asleep (no stage)",
+     "no_data": "No data"
+    },
+    "minutes": {
+     "awake": 22,
+     "rem": 103,
+     "light": 196,
+     "deep": 99,
+     "unspecified": 0,
+     "no_data": 0
+    },
+    "segments": [
+     {
+      "stage": "light",
+      "start_min": 40,
+      "end_min": 59
+     },
+     {
+      "stage": "deep",
+      "start_min": 59,
+      "end_min": 88
+     },
+     {
+      "stage": "light",
+      "start_min": 88,
+      "end_min": 101
+     },
+     {
+      "stage": "rem",
+      "start_min": 101,
+      "end_min": 116
+     },
+     {
+      "stage": "light",
+      "start_min": 116,
+      "end_min": 144
+     },
+     {
+      "stage": "deep",
+      "start_min": 144,
+      "end_min": 177
+     },
+     {
+      "stage": "light",
+      "start_min": 177,
+      "end_min": 193
+     },
+     {
+      "stage": "rem",
+      "start_min": 193,
+      "end_min": 213
+     },
+     {
+      "stage": "awake",
+      "start_min": 213,
+      "end_min": 234
+     },
+     {
+      "stage": "light",
+      "start_min": 234,
+      "end_min": 256
+     },
+     {
+      "stage": "deep",
+      "start_min": 256,
+      "end_min": 288
+     },
+     {
+      "stage": "light",
+      "start_min": 288,
+      "end_min": 311
+     },
+     {
+      "stage": "rem",
+      "start_min": 311,
+      "end_min": 336
+     },
+     {
+      "stage": "light",
+      "start_min": 336,
+      "end_min": 355
+     },
+     {
+      "stage": "deep",
+      "start_min": 355,
+      "end_min": 356
+     },
+     {
+      "stage": "light",
+      "start_min": 356,
+      "end_min": 373
+     },
+     {
+      "stage": "rem",
+      "start_min": 373,
+      "end_min": 399
+     },
+     {
+      "stage": "awake",
+      "start_min": 399,
+      "end_min": 400
+     },
+     {
+      "stage": "light",
+      "start_min": 400,
+      "end_min": 425
+     },
+     {
+      "stage": "deep",
+      "start_min": 425,
+      "end_min": 429
+     },
+     {
+      "stage": "light",
+      "start_min": 429,
+      "end_min": 443
+     },
+     {
+      "stage": "rem",
+      "start_min": 443,
+      "end_min": 460
+     }
+    ]
+   },
+   "wakes": [
+    {
+     "start_min": 213,
+     "end_min": 234,
+     "at": "3:23 AM",
+     "until": "3:44 AM"
+    }
+   ],
+   "insights": [
+    {
+     "kind": "sleep_window",
+     "text": "You fell asleep around 12:30 AM and woke up around 7:30 AM. You got into bed at 11:50 PM.",
+     "start_min": 40,
+     "end_min": 460,
+     "tone": "neutral",
+     "basis": "watch"
+    },
+    {
+     "kind": "asleep",
+     "text": "Your watch recorded about 6h 38m asleep, out of 7h 48m in bed.",
+     "start_min": 40,
+     "end_min": 460,
+     "tone": "neutral",
+     "basis": "watch"
+    },
+    {
+     "kind": "fell_asleep",
+     "text": "The watch recorded about 40 min between getting into bed and falling asleep (from 11:50 PM to 12:30 AM).",
+     "start_min": 0,
+     "end_min": 40,
+     "tone": "neutral",
+     "basis": "watch"
+    },
+    {
+     "kind": "wake",
+     "text": "You were awake from 3:23 AM to 3:44 AM (21 min), then fell back asleep.",
+     "start_min": 213,
+     "end_min": 234,
+     "tone": "notice",
+     "basis": "watch"
+    },
+    {
+     "kind": "brief_wakes",
+     "text": "The watch also recorded 1 shorter awake period (under 5 minutes). Brief awakenings are a normal part of sleep.",
+     "start_min": null,
+     "end_min": null,
+     "tone": "neutral",
+     "basis": "kb-wakeups"
+    }
+   ],
+   "caveats": [
+    "These times come from your watch's own sleep tracking (Apple Watch).",
+    "Wearables are good at telling sleep from wake overall, but they can miss short wake-ups or count lying still as sleep.",
+    "Sleep stages are shown as your watch labelled them. Wrist devices estimate stages much less reliably than a lab sleep study, so read them as a rough picture.",
+    "This is not a sleep score or a diagnosis."
+   ]
+  },
+  {
+   "id": "apple_health:2026-12-01",
+   "night_of": "2026-12-01",
+   "wake_date": "2026-12-02",
+   "source": {
+    "platform": "apple_health",
+    "name": "Apple Watch",
+    "devices": [
+     "Apple Watch"
+    ],
+    "in_bed_from": [
+     "iPhone"
+    ]
+   },
+   "provenance": {
+    "source_type": "simulated_persona",
+    "persona": "hana"
+   },
+   "start_utc": "2026-12-01T15:40:00Z",
+   "utc_offset_minutes": 540,
+   "window_minutes": 430,
+   "data_quality": "complete",
+   "bed_start_min": 0,
+   "bed_end_min": 429,
+   "sleep_start_min": 20,
+   "sleep_end_min": 420,
+   "has_in_bed": true,
+   "clock": {
+    "bed": "12:40 AM",
+    "asleep": "1:00 AM",
+    "woke": "7:40 AM",
+    "up": "7:49 AM"
+   },
+   "since_noon": {
+    "bed": 760,
+    "asleep": 780,
+    "woke": 1180,
+    "up": 1189
+   },
+   "metrics": {
+    "asleep_min": 394,
+    "time_in_bed_min": 429,
+    "fell_asleep_min": 20,
+    "sleep_window_min": 400,
+    "awake_during_sleep_min": 6,
+    "long_wakes": 0,
+    "brief_wakes": 3,
+    "no_data_min": 0,
+    "other_sleep_min": 0
+   },
+   "segments": [
+    {
+     "kind": "in_bed",
+     "start_min": 0,
+     "end_min": 20
+    },
+    {
+     "kind": "asleep",
+     "start_min": 20,
+     "end_min": 169
+    },
+    {
+     "kind": "awake",
+     "start_min": 169,
+     "end_min": 171
+    },
+    {
+     "kind": "asleep",
+     "start_min": 171,
+     "end_min": 253
+    },
+    {
+     "kind": "awake",
+     "start_min": 253,
+     "end_min": 255
+    },
+    {
+     "kind": "asleep",
+     "start_min": 255,
+     "end_min": 404
+    },
+    {
+     "kind": "awake",
+     "start_min": 404,
+     "end_min": 406
+    },
+    {
+     "kind": "asleep",
+     "start_min": 406,
+     "end_min": 420
+    },
+    {
+     "kind": "in_bed",
+     "start_min": 420,
+     "end_min": 429
+    }
+   ],
+   "stages": {
+    "available": true,
+    "names": {
+     "light": "Core",
+     "deep": "Deep",
+     "rem": "REM",
+     "awake": "Awake",
+     "unspecified": "Asleep (no stage)",
+     "no_data": "No data"
+    },
+    "minutes": {
+     "awake": 6,
+     "rem": 109,
+     "light": 210,
+     "deep": 75,
+     "unspecified": 0,
+     "no_data": 0
+    },
+    "segments": [
+     {
+      "stage": "light",
+      "start_min": 20,
+      "end_min": 36
+     },
+     {
+      "stage": "deep",
+      "start_min": 36,
+      "end_min": 51
+     },
+     {
+      "stage": "light",
+      "start_min": 51,
+      "end_min": 74
+     },
+     {
+      "stage": "rem",
+      "start_min": 74,
+      "end_min": 87
+     },
+     {
+      "stage": "light",
+      "start_min": 87,
+      "end_min": 110
+     },
+     {
+      "stage": "deep",
+      "start_min": 110,
+      "end_min": 131
+     },
+     {
+      "stage": "light",
+      "start_min": 131,
+      "end_min": 153
+     },
+     {
+      "stage": "rem",
+      "start_min": 153,
+      "end_min": 169
+     },
+     {
+      "stage": "awake",
+      "start_min": 169,
+      "end_min": 171
+     },
+     {
+      "stage": "light",
+      "start_min": 171,
+      "end_min": 186
+     },
+     {
+      "stage": "deep",
+      "start_min": 186,
+      "end_min": 218
+     },
+     {
+      "stage": "light",
+      "start_min": 218,
+      "end_min": 232
+     },
+     {
+      "stage": "rem",
+      "start_min": 232,
+      "end_min": 253
+     },
+     {
+      "stage": "awake",
+      "start_min": 253,
+      "end_min": 255
+     },
+     {
+      "stage": "light",
+      "start_min": 255,
+      "end_min": 276
+     },
+     {
+      "stage": "deep",
+      "start_min": 276,
+      "end_min": 281
+     },
+     {
+      "stage": "light",
+      "start_min": 281,
+      "end_min": 301
+     },
+     {
+      "stage": "rem",
+      "start_min": 301,
+      "end_min": 331
+     },
+     {
+      "stage": "light",
+      "start_min": 331,
+      "end_min": 356
+     },
+     {
+      "stage": "deep",
+      "start_min": 356,
+      "end_min": 358
+     },
+     {
+      "stage": "light",
+      "start_min": 358,
+      "end_min": 375
+     },
+     {
+      "stage": "rem",
+      "start_min": 375,
+      "end_min": 404
+     },
+     {
+      "stage": "awake",
+      "start_min": 404,
+      "end_min": 406
+     },
+     {
+      "stage": "light",
+      "start_min": 406,
+      "end_min": 420
+     }
+    ]
+   },
+   "wakes": [],
+   "insights": [
+    {
+     "kind": "sleep_window",
+     "text": "You fell asleep around 1:00 AM and woke up around 7:40 AM. You got into bed at 12:40 AM.",
+     "start_min": 20,
+     "end_min": 420,
+     "tone": "neutral",
+     "basis": "watch"
+    },
+    {
+     "kind": "asleep",
+     "text": "Your watch recorded about 6h 34m asleep, out of 7h 09m in bed.",
+     "start_min": 20,
+     "end_min": 420,
+     "tone": "neutral",
+     "basis": "watch"
+    },
+    {
+     "kind": "fell_asleep",
+     "text": "The watch recorded about 20 min between getting into bed and falling asleep (from 12:40 AM to 1:00 AM).",
+     "start_min": 0,
+     "end_min": 20,
+     "tone": "neutral",
+     "basis": "watch"
+    },
+    {
+     "kind": "no_long_wake",
+     "text": "No awake periods of 5 minutes or more were recorded during the night.",
+     "start_min": null,
+     "end_min": null,
+     "tone": "neutral",
+     "basis": "watch"
+    },
+    {
+     "kind": "brief_wakes",
+     "text": "The watch also recorded 3 shorter awake periods (under 5 minutes). Brief awakenings are a normal part of sleep.",
+     "start_min": null,
+     "end_min": null,
+     "tone": "neutral",
+     "basis": "kb-wakeups"
+    }
+   ],
+   "caveats": [
+    "These times come from your watch's own sleep tracking (Apple Watch).",
+    "Wearables are good at telling sleep from wake overall, but they can miss short wake-ups or count lying still as sleep.",
+    "Sleep stages are shown as your watch labelled them. Wrist devices estimate stages much less reliably than a lab sleep study, so read them as a rough picture.",
+    "This is not a sleep score or a diagnosis."
+   ]
+  },
+  {
+   "id": "apple_health:2026-12-02",
+   "night_of": "2026-12-02",
+   "wake_date": "2026-12-03",
+   "source": {
+    "platform": "apple_health",
+    "name": "Apple Watch",
+    "devices": [
+     "Apple Watch"
+    ],
+    "in_bed_from": [
+     "iPhone"
+    ]
+   },
+   "provenance": {
+    "source_type": "simulated_persona",
+    "persona": "hana"
+   },
+   "start_utc": "2026-12-02T16:50:00Z",
+   "utc_offset_minutes": 540,
+   "window_minutes": 368,
+   "data_quality": "complete",
+   "bed_start_min": 0,
+   "bed_end_min": 368,
+   "sleep_start_min": 25,
+   "sleep_end_min": 355,
+   "has_in_bed": true,
+   "clock": {
+    "bed": "1:50 AM",
+    "asleep": "2:15 AM",
+    "woke": "7:45 AM",
+    "up": "7:58 AM"
+   },
+   "since_noon": {
+    "bed": 830,
+    "asleep": 855,
+    "woke": 1185,
+    "up": 1198
+   },
+   "metrics": {
+    "asleep_min": 315,
+    "time_in_bed_min": 368,
+    "fell_asleep_min": 25,
+    "sleep_window_min": 330,
+    "awake_during_sleep_min": 15,
+    "long_wakes": 1,
+    "brief_wakes": 0,
+    "no_data_min": 0,
+    "other_sleep_min": 0
+   },
+   "segments": [
+    {
+     "kind": "in_bed",
+     "start_min": 0,
+     "end_min": 25
+    },
+    {
+     "kind": "asleep",
+     "start_min": 25,
+     "end_min": 162
+    },
+    {
+     "kind": "awake",
+     "start_min": 162,
+     "end_min": 177
+    },
+    {
+     "kind": "asleep",
+     "start_min": 177,
+     "end_min": 355
+    },
+    {
+     "kind": "in_bed",
+     "start_min": 355,
+     "end_min": 368
+    }
+   ],
+   "stages": {
+    "available": true,
+    "names": {
+     "light": "Core",
+     "deep": "Deep",
+     "rem": "REM",
+     "awake": "Awake",
+     "unspecified": "Asleep (no stage)",
+     "no_data": "No data"
+    },
+    "minutes": {
+     "awake": 15,
+     "rem": 58,
+     "light": 152,
+     "deep": 105,
+     "unspecified": 0,
+     "no_data": 0
+    },
+    "segments": [
+     {
+      "stage": "light",
+      "start_min": 25,
+      "end_min": 49
+     },
+     {
+      "stage": "deep",
+      "start_min": 49,
+      "end_min": 79
+     },
+     {
+      "stage": "light",
+      "start_min": 79,
+      "end_min": 95
+     },
+     {
+      "stage": "rem",
+      "start_min": 95,
+      "end_min": 112
+     },
+     {
+      "stage": "light",
+      "start_min": 112,
+      "end_min": 129
+     },
+     {
+      "stage": "deep",
+      "start_min": 129,
+      "end_min": 162
+     },
+     {
+      "stage": "awake",
+      "start_min": 162,
+      "end_min": 177
+     },
+     {
+      "stage": "light",
+      "start_min": 177,
+      "end_min": 198
+     },
+     {
+      "stage": "rem",
+      "start_min": 198,
+      "end_min": 215
+     },
+     {
+      "stage": "light",
+      "start_min": 215,
+      "end_min": 239
+     },
+     {
+      "stage": "deep",
+      "start_min": 239,
+      "end_min": 273
+     },
+     {
+      "stage": "light",
+      "start_min": 273,
+      "end_min": 288
+     },
+     {
+      "stage": "rem",
+      "start_min": 288,
+      "end_min": 312
+     },
+     {
+      "stage": "light",
+      "start_min": 312,
+      "end_min": 339
+     },
+     {
+      "stage": "deep",
+      "start_min": 339,
+      "end_min": 347
+     },
+     {
+      "stage": "light",
+      "start_min": 347,
+      "end_min": 355
+     }
+    ]
+   },
+   "wakes": [
+    {
+     "start_min": 162,
+     "end_min": 177,
+     "at": "4:32 AM",
+     "until": "4:47 AM"
+    }
+   ],
+   "insights": [
+    {
+     "kind": "sleep_window",
+     "text": "You fell asleep around 2:15 AM and woke up around 7:45 AM. You got into bed at 1:50 AM.",
+     "start_min": 25,
+     "end_min": 355,
+     "tone": "neutral",
+     "basis": "watch"
+    },
+    {
+     "kind": "asleep",
+     "text": "Your watch recorded about 5h 15m asleep, out of 6h 08m in bed.",
+     "start_min": 25,
+     "end_min": 355,
+     "tone": "neutral",
+     "basis": "watch"
+    },
+    {
+     "kind": "fell_asleep",
+     "text": "The watch recorded about 25 min between getting into bed and falling asleep (from 1:50 AM to 2:15 AM).",
+     "start_min": 0,
+     "end_min": 25,
+     "tone": "neutral",
+     "basis": "watch"
+    },
+    {
+     "kind": "wake",
+     "text": "You were awake from 4:32 AM to 4:47 AM (15 min), then fell back asleep.",
+     "start_min": 162,
+     "end_min": 177,
+     "tone": "notice",
+     "basis": "watch"
+    }
+   ],
+   "caveats": [
+    "These times come from your watch's own sleep tracking (Apple Watch).",
+    "Wearables are good at telling sleep from wake overall, but they can miss short wake-ups or count lying still as sleep.",
+    "Sleep stages are shown as your watch labelled them. Wrist devices estimate stages much less reliably than a lab sleep study, so read them as a rough picture.",
+    "This is not a sleep score or a diagnosis."
+   ]
+  },
+  {
+   "id": "apple_health:2026-12-03",
+   "night_of": "2026-12-03",
+   "wake_date": "2026-12-04",
+   "source": {
+    "platform": "apple_health",
+    "name": "Apple Watch",
+    "devices": [
+     "Apple Watch"
+    ],
+    "in_bed_from": [
+     "iPhone"
+    ]
+   },
+   "provenance": {
+    "source_type": "simulated_persona",
+    "persona": "hana"
+   },
+   "start_utc": "2026-12-03T14:30:00Z",
+   "utc_offset_minutes": 540,
+   "window_minutes": 495,
+   "data_quality": "complete",
+   "bed_start_min": 0,
+   "bed_end_min": 494,
+   "sleep_start_min": 12,
+   "sleep_end_min": 480,
+   "has_in_bed": true,
+   "clock": {
+    "bed": "11:30 PM",
+    "asleep": "11:42 PM",
+    "woke": "7:30 AM",
+    "up": "7:44 AM"
+   },
+   "since_noon": {
+    "bed": 690,
+    "asleep": 702,
+    "woke": 1170,
+    "up": 1184
+   },
+   "metrics": {
+    "asleep_min": 464,
+    "time_in_bed_min": 494,
+    "fell_asleep_min": 12,
+    "sleep_window_min": 468,
+    "awake_during_sleep_min": 4,
+    "long_wakes": 0,
+    "brief_wakes": 2,
+    "no_data_min": 0,
+    "other_sleep_min": 0
+   },
+   "segments": [
+    {
+     "kind": "in_bed",
+     "start_min": 0,
+     "end_min": 12
+    },
+    {
+     "kind": "asleep",
+     "start_min": 12,
+     "end_min": 347
+    },
+    {
+     "kind": "awake",
+     "start_min": 347,
+     "end_min": 350
+    },
+    {
+     "kind": "asleep",
+     "start_min": 350,
+     "end_min": 421
+    },
+    {
+     "kind": "awake",
+     "start_min": 421,
+     "end_min": 422
+    },
+    {
+     "kind": "asleep",
+     "start_min": 422,
+     "end_min": 480
+    },
+    {
+     "kind": "in_bed",
+     "start_min": 480,
+     "end_min": 494
+    }
+   ],
+   "stages": {
+    "available": true,
+    "names": {
+     "light": "Core",
+     "deep": "Deep",
+     "rem": "REM",
+     "awake": "Awake",
+     "unspecified": "Asleep (no stage)",
+     "no_data": "No data"
+    },
+    "minutes": {
+     "awake": 4,
+     "rem": 123,
+     "light": 251,
+     "deep": 90,
+     "unspecified": 0,
+     "no_data": 0
+    },
+    "segments": [
+     {
+      "stage": "light",
+      "start_min": 12,
+      "end_min": 36
+     },
+     {
+      "stage": "deep",
+      "start_min": 36,
+      "end_min": 65
+     },
+     {
+      "stage": "light",
+      "start_min": 65,
+      "end_min": 79
+     },
+     {
+      "stage": "rem",
+      "start_min": 79,
+      "end_min": 97
+     },
+     {
+      "stage": "light",
+      "start_min": 97,
+      "end_min": 127
+     },
+     {
+      "stage": "deep",
+      "start_min": 127,
+      "end_min": 152
+     },
+     {
+      "stage": "light",
+      "start_min": 152,
+      "end_min": 174
+     },
+     {
+      "stage": "rem",
+      "start_min": 174,
+      "end_min": 192
+     },
+     {
+      "stage": "light",
+      "start_min": 192,
+      "end_min": 220
+     },
+     {
+      "stage": "deep",
+      "start_min": 220,
+      "end_min": 242
+     },
+     {
+      "stage": "light",
+      "start_min": 242,
+      "end_min": 254
+     },
+     {
+      "stage": "rem",
+      "start_min": 254,
+      "end_min": 277
+     },
+     {
+      "stage": "light",
+      "start_min": 277,
+      "end_min": 303
+     },
+     {
+      "stage": "deep",
+      "start_min": 303,
+      "end_min": 307
+     },
+     {
+      "stage": "light",
+      "start_min": 307,
+      "end_min": 317
+     },
+     {
+      "stage": "rem",
+      "start_min": 317,
+      "end_min": 347
+     },
+     {
+      "stage": "awake",
+      "start_min": 347,
+      "end_min": 350
+     },
+     {
+      "stage": "light",
+      "start_min": 350,
+      "end_min": 367
+     },
+     {
+      "stage": "deep",
+      "start_min": 367,
+      "end_min": 370
+     },
+     {
+      "stage": "light",
+      "start_min": 370,
+      "end_min": 392
+     },
+     {
+      "stage": "rem",
+      "start_min": 392,
+      "end_min": 421
+     },
+     {
+      "stage": "awake",
+      "start_min": 421,
+      "end_min": 422
+     },
+     {
+      "stage": "light",
+      "start_min": 422,
+      "end_min": 448
+     },
+     {
+      "stage": "deep",
+      "start_min": 448,
+      "end_min": 455
+     },
+     {
+      "stage": "light",
+      "start_min": 455,
+      "end_min": 475
+     },
+     {
+      "stage": "rem",
+      "start_min": 475,
+      "end_min": 480
+     }
+    ]
+   },
+   "wakes": [],
+   "insights": [
+    {
+     "kind": "sleep_window",
+     "text": "You fell asleep around 11:42 PM and woke up around 7:30 AM. You got into bed at 11:30 PM.",
+     "start_min": 12,
+     "end_min": 480,
+     "tone": "neutral",
+     "basis": "watch"
+    },
+    {
+     "kind": "asleep",
+     "text": "Your watch recorded about 7h 44m asleep, out of 8h 14m in bed.",
+     "start_min": 12,
+     "end_min": 480,
+     "tone": "neutral",
+     "basis": "watch"
+    },
+    {
+     "kind": "fell_asleep",
+     "text": "The watch recorded about 12 min between getting into bed and falling asleep (from 11:30 PM to 11:42 PM).",
+     "start_min": 0,
+     "end_min": 12,
+     "tone": "neutral",
+     "basis": "watch"
+    },
+    {
+     "kind": "no_long_wake",
+     "text": "No awake periods of 5 minutes or more were recorded during the night.",
+     "start_min": null,
+     "end_min": null,
+     "tone": "neutral",
+     "basis": "watch"
+    },
+    {
+     "kind": "brief_wakes",
+     "text": "The watch also recorded 2 shorter awake periods (under 5 minutes). Brief awakenings are a normal part of sleep.",
+     "start_min": null,
+     "end_min": null,
+     "tone": "neutral",
+     "basis": "kb-wakeups"
+    }
+   ],
+   "caveats": [
+    "These times come from your watch's own sleep tracking (Apple Watch).",
+    "Wearables are good at telling sleep from wake overall, but they can miss short wake-ups or count lying still as sleep.",
+    "Sleep stages are shown as your watch labelled them. Wrist devices estimate stages much less reliably than a lab sleep study, so read them as a rough picture.",
+    "This is not a sleep score or a diagnosis."
+   ]
+  },
+  {
+   "id": "apple_health:2026-12-04",
+   "night_of": "2026-12-04",
+   "wake_date": "2026-12-05",
+   "source": {
+    "platform": "apple_health",
+    "name": "Apple Watch",
+    "devices": [
+     "Apple Watch"
+    ],
+    "in_bed_from": [
+     "iPhone"
+    ]
+   },
+   "provenance": {
+    "source_type": "simulated_persona",
+    "persona": "hana"
+   },
+   "start_utc": "2026-12-04T15:10:00Z",
+   "utc_offset_minutes": 540,
+   "window_minutes": 459,
+   "data_quality": "complete",
+   "bed_start_min": 0,
+   "bed_end_min": 458,
+   "sleep_start_min": 15,
+   "sleep_end_min": 450,
+   "has_in_bed": true,
+   "clock": {
+    "bed": "12:10 AM",
+    "asleep": "12:25 AM",
+    "woke": "7:40 AM",
+    "up": "7:48 AM"
+   },
+   "since_noon": {
+    "bed": 730,
+    "asleep": 745,
+    "woke": 1180,
+    "up": 1188
+   },
+   "metrics": {
+    "asleep_min": 434,
+    "time_in_bed_min": 458,
+    "fell_asleep_min": 15,
+    "sleep_window_min": 435,
+    "awake_during_sleep_min": 1,
+    "long_wakes": 0,
+    "brief_wakes": 1,
+    "no_data_min": 0,
+    "other_sleep_min": 0
+   },
+   "segments": [
+    {
+     "kind": "in_bed",
+     "start_min": 0,
+     "end_min": 15
+    },
+    {
+     "kind": "asleep",
+     "start_min": 15,
+     "end_min": 175
+    },
+    {
+     "kind": "awake",
+     "start_min": 175,
+     "end_min": 176
+    },
+    {
+     "kind": "asleep",
+     "start_min": 176,
+     "end_min": 450
+    },
+    {
+     "kind": "in_bed",
+     "start_min": 450,
+     "end_min": 458
+    }
+   ],
+   "stages": {
+    "available": true,
+    "names": {
+     "light": "Core",
+     "deep": "Deep",
+     "rem": "REM",
+     "awake": "Awake",
+     "unspecified": "Asleep (no stage)",
+     "no_data": "No data"
+    },
+    "minutes": {
+     "awake": 1,
+     "rem": 119,
+     "light": 234,
+     "deep": 81,
+     "unspecified": 0,
+     "no_data": 0
+    },
+    "segments": [
+     {
+      "stage": "light",
+      "start_min": 15,
+      "end_min": 31
+     },
+     {
+      "stage": "deep",
+      "start_min": 31,
+      "end_min": 50
+     },
+     {
+      "stage": "light",
+      "start_min": 50,
+      "end_min": 68
+     },
+     {
+      "stage": "rem",
+      "start_min": 68,
+      "end_min": 82
+     },
+     {
+      "stage": "light",
+      "start_min": 82,
+      "end_min": 107
+     },
+     {
+      "stage": "deep",
+      "start_min": 107,
+      "end_min": 132
+     },
+     {
+      "stage": "light",
+      "start_min": 132,
+      "end_min": 155
+     },
+     {
+      "stage": "rem",
+      "start_min": 155,
+      "end_min": 175
+     },
+     {
+      "stage": "awake",
+      "start_min": 175,
+      "end_min": 176
+     },
+     {
+      "stage": "light",
+      "start_min": 176,
+      "end_min": 204
+     },
+     {
+      "stage": "deep",
+      "start_min": 204,
+      "end_min": 237
+     },
+     {
+      "stage": "light",
+      "start_min": 237,
+      "end_min": 250
+     },
+     {
+      "stage": "rem",
+      "start_min": 250,
+      "end_min": 276
+     },
+     {
+      "stage": "light",
+      "start_min": 276,
+      "end_min": 299
+     },
+     {
+      "stage": "deep",
+      "start_min": 299,
+      "end_min": 303
+     },
+     {
+      "stage": "light",
+      "start_min": 303,
+      "end_min": 316
+     },
+     {
+      "stage": "rem",
+      "start_min": 316,
+      "end_min": 344
+     },
+     {
+      "stage": "light",
+      "start_min": 344,
+      "end_min": 393
+     },
+     {
+      "stage": "rem",
+      "start_min": 393,
+      "end_min": 424
+     },
+     {
+      "stage": "light",
+      "start_min": 424,
+      "end_min": 450
+     }
+    ]
+   },
+   "wakes": [],
+   "insights": [
+    {
+     "kind": "sleep_window",
+     "text": "You fell asleep around 12:25 AM and woke up around 7:40 AM. You got into bed at 12:10 AM.",
+     "start_min": 15,
+     "end_min": 450,
+     "tone": "neutral",
+     "basis": "watch"
+    },
+    {
+     "kind": "asleep",
+     "text": "Your watch recorded about 7h 14m asleep, out of 7h 38m in bed.",
+     "start_min": 15,
+     "end_min": 450,
+     "tone": "neutral",
+     "basis": "watch"
+    },
+    {
+     "kind": "fell_asleep",
+     "text": "The watch recorded about 15 min between getting into bed and falling asleep (from 12:10 AM to 12:25 AM).",
+     "start_min": 0,
+     "end_min": 15,
+     "tone": "neutral",
+     "basis": "watch"
+    },
+    {
+     "kind": "no_long_wake",
+     "text": "No awake periods of 5 minutes or more were recorded during the night.",
+     "start_min": null,
+     "end_min": null,
+     "tone": "neutral",
+     "basis": "watch"
+    },
+    {
+     "kind": "brief_wakes",
+     "text": "The watch also recorded 1 shorter awake period (under 5 minutes). Brief awakenings are a normal part of sleep.",
+     "start_min": null,
+     "end_min": null,
+     "tone": "neutral",
+     "basis": "kb-wakeups"
+    }
+   ],
+   "caveats": [
+    "These times come from your watch's own sleep tracking (Apple Watch).",
+    "Wearables are good at telling sleep from wake overall, but they can miss short wake-ups or count lying still as sleep.",
+    "Sleep stages are shown as your watch labelled them. Wrist devices estimate stages much less reliably than a lab sleep study, so read them as a rough picture.",
+    "This is not a sleep score or a diagnosis."
+   ]
+  },
+  {
+   "id": "apple_health:2026-12-05",
+   "night_of": "2026-12-05",
+   "wake_date": "2026-12-06",
+   "source": {
+    "platform": "apple_health",
+    "name": "Apple Watch",
+    "devices": [
+     "Apple Watch"
+    ],
+    "in_bed_from": [
+     "iPhone"
+    ]
+   },
+   "provenance": {
+    "source_type": "simulated_persona",
+    "persona": "hana"
+   },
+   "start_utc": "2026-12-05T16:20:00Z",
+   "utc_offset_minutes": 540,
+   "window_minutes": 516,
+   "data_quality": "complete",
+   "bed_start_min": 0,
+   "bed_end_min": 515,
+   "sleep_start_min": 20,
+   "sleep_end_min": 505,
+   "has_in_bed": true,
+   "clock": {
+    "bed": "1:20 AM",
+    "asleep": "1:40 AM",
+    "woke": "9:45 AM",
+    "up": "9:55 AM"
+   },
+   "since_noon": {
+    "bed": 800,
+    "asleep": 820,
+    "woke": 1305,
+    "up": 1315
+   },
+   "metrics": {
+    "asleep_min": 479,
+    "time_in_bed_min": 515,
+    "fell_asleep_min": 20,
+    "sleep_window_min": 485,
+    "awake_during_sleep_min": 6,
+    "long_wakes": 0,
+    "brief_wakes": 4,
+    "no_data_min": 0,
+    "other_sleep_min": 0
+   },
+   "segments": [
+    {
+     "kind": "in_bed",
+     "start_min": 0,
+     "end_min": 20
+    },
+    {
+     "kind": "asleep",
+     "start_min": 20,
+     "end_min": 112
+    },
+    {
+     "kind": "awake",
+     "start_min": 112,
+     "end_min": 113
+    },
+    {
+     "kind": "asleep",
+     "start_min": 113,
+     "end_min": 209
+    },
+    {
+     "kind": "awake",
+     "start_min": 209,
+     "end_min": 211
+    },
+    {
+     "kind": "asleep",
+     "start_min": 211,
+     "end_min": 299
+    },
+    {
+     "kind": "awake",
+     "start_min": 299,
+     "end_min": 300
+    },
+    {
+     "kind": "asleep",
+     "start_min": 300,
+     "end_min": 372
+    },
+    {
+     "kind": "awake",
+     "start_min": 372,
+     "end_min": 374
+    },
+    {
+     "kind": "asleep",
+     "start_min": 374,
+     "end_min": 505
+    },
+    {
+     "kind": "in_bed",
+     "start_min": 505,
+     "end_min": 515
+    }
+   ],
+   "stages": {
+    "available": true,
+    "names": {
+     "light": "Core",
+     "deep": "Deep",
+     "rem": "REM",
+     "awake": "Awake",
+     "unspecified": "Asleep (no stage)",
+     "no_data": "No data"
+    },
+    "minutes": {
+     "awake": 6,
+     "rem": 137,
+     "light": 249,
+     "deep": 93,
+     "unspecified": 0,
+     "no_data": 0
+    },
+    "segments": [
+     {
+      "stage": "light",
+      "start_min": 20,
+      "end_min": 49
+     },
+     {
+      "stage": "deep",
+      "start_min": 49,
+      "end_min": 82
+     },
+     {
+      "stage": "light",
+      "start_min": 82,
+      "end_min": 96
+     },
+     {
+      "stage": "rem",
+      "start_min": 96,
+      "end_min": 112
+     },
+     {
+      "stage": "awake",
+      "start_min": 112,
+      "end_min": 113
+     },
+     {
+      "stage": "light",
+      "start_min": 113,
+      "end_min": 140
+     },
+     {
+      "stage": "deep",
+      "start_min": 140,
+      "end_min": 174
+     },
+     {
+      "stage": "light",
+      "start_min": 174,
+      "end_min": 191
+     },
+     {
+      "stage": "rem",
+      "start_min": 191,
+      "end_min": 209
+     },
+     {
+      "stage": "awake",
+      "start_min": 209,
+      "end_min": 211
+     },
+     {
+      "stage": "light",
+      "start_min": 211,
+      "end_min": 240
+     },
+     {
+      "stage": "deep",
+      "start_min": 240,
+      "end_min": 257
+     },
+     {
+      "stage": "light",
+      "start_min": 257,
+      "end_min": 279
+     },
+     {
+      "stage": "rem",
+      "start_min": 279,
+      "end_min": 299
+     },
+     {
+      "stage": "awake",
+      "start_min": 299,
+      "end_min": 300
+     },
+     {
+      "stage": "light",
+      "start_min": 300,
+      "end_min": 326
+     },
+     {
+      "stage": "deep",
+      "start_min": 326,
+      "end_min": 328
+     },
+     {
+      "stage": "light",
+      "start_min": 328,
+      "end_min": 344
+     },
+     {
+      "stage": "rem",
+      "start_min": 344,
+      "end_min": 372
+     },
+     {
+      "stage": "awake",
+      "start_min": 372,
+      "end_min": 374
+     },
+     {
+      "stage": "light",
+      "start_min": 374,
+      "end_min": 391
+     },
+     {
+      "stage": "deep",
+      "start_min": 391,
+      "end_min": 395
+     },
+     {
+      "stage": "light",
+      "start_min": 395,
+      "end_min": 409
+     },
+     {
+      "stage": "rem",
+      "start_min": 409,
+      "end_min": 438
+     },
+     {
+      "stage": "light",
+      "start_min": 438,
+      "end_min": 460
+     },
+     {
+      "stage": "deep",
+      "start_min": 460,
+      "end_min": 463
+     },
+     {
+      "stage": "light",
+      "start_min": 463,
+      "end_min": 479
+     },
+     {
+      "stage": "rem",
+      "start_min": 479,
+      "end_min": 505
+     }
+    ]
+   },
+   "wakes": [],
+   "insights": [
+    {
+     "kind": "sleep_window",
+     "text": "You fell asleep around 1:40 AM and woke up around 9:45 AM. You got into bed at 1:20 AM.",
+     "start_min": 20,
+     "end_min": 505,
+     "tone": "neutral",
+     "basis": "watch"
+    },
+    {
+     "kind": "asleep",
+     "text": "Your watch recorded about 7h 59m asleep, out of 8h 35m in bed.",
+     "start_min": 20,
+     "end_min": 505,
+     "tone": "neutral",
+     "basis": "watch"
+    },
+    {
+     "kind": "fell_asleep",
+     "text": "The watch recorded about 20 min between getting into bed and falling asleep (from 1:20 AM to 1:40 AM).",
+     "start_min": 0,
+     "end_min": 20,
+     "tone": "neutral",
+     "basis": "watch"
+    },
+    {
+     "kind": "no_long_wake",
+     "text": "No awake periods of 5 minutes or more were recorded during the night.",
+     "start_min": null,
+     "end_min": null,
+     "tone": "neutral",
+     "basis": "watch"
+    },
+    {
+     "kind": "brief_wakes",
+     "text": "The watch also recorded 4 shorter awake periods (under 5 minutes). Brief awakenings are a normal part of sleep.",
+     "start_min": null,
+     "end_min": null,
+     "tone": "neutral",
+     "basis": "kb-wakeups"
+    }
+   ],
+   "caveats": [
+    "These times come from your watch's own sleep tracking (Apple Watch).",
+    "Wearables are good at telling sleep from wake overall, but they can miss short wake-ups or count lying still as sleep.",
+    "Sleep stages are shown as your watch labelled them. Wrist devices estimate stages much less reliably than a lab sleep study, so read them as a rough picture.",
+    "This is not a sleep score or a diagnosis."
+   ]
+  },
+  {
+   "id": "apple_health:2026-12-06",
+   "night_of": "2026-12-06",
+   "wake_date": "2026-12-07",
+   "source": {
+    "platform": "apple_health",
+    "name": "Apple Watch",
+    "devices": [
+     "Apple Watch"
+    ],
+    "in_bed_from": [
+     "iPhone"
+    ]
+   },
+   "provenance": {
+    "source_type": "simulated_persona",
+    "persona": "hana"
+   },
+   "start_utc": "2026-12-06T15:45:00Z",
+   "utc_offset_minutes": 540,
+   "window_minutes": 437,
+   "data_quality": "complete",
+   "bed_start_min": 0,
+   "bed_end_min": 436,
+   "sleep_start_min": 35,
+   "sleep_end_min": 425,
+   "has_in_bed": true,
+   "clock": {
+    "bed": "12:45 AM",
+    "asleep": "1:20 AM",
+    "woke": "7:50 AM",
+    "up": "8:01 AM"
+   },
+   "since_noon": {
+    "bed": 765,
+    "asleep": 800,
+    "woke": 1190,
+    "up": 1201
+   },
+   "metrics": {
+    "asleep_min": 360,
+    "time_in_bed_min": 436,
+    "fell_asleep_min": 35,
+    "sleep_window_min": 390,
+    "awake_during_sleep_min": 30,
+    "long_wakes": 1,
+    "brief_wakes": 2,
+    "no_data_min": 0,
+    "other_sleep_min": 0
+   },
+   "segments": [
+    {
+     "kind": "in_bed",
+     "start_min": 0,
+     "end_min": 35
+    },
+    {
+     "kind": "asleep",
+     "start_min": 35,
+     "end_min": 172
+    },
+    {
+     "kind": "awake",
+     "start_min": 172,
+     "end_min": 200
+    },
+    {
+     "kind": "asleep",
+     "start_min": 200,
+     "end_min": 245
+    },
+    {
+     "kind": "awake",
+     "start_min": 245,
+     "end_min": 246
+    },
+    {
+     "kind": "asleep",
+     "start_min": 246,
+     "end_min": 345
+    },
+    {
+     "kind": "awake",
+     "start_min": 345,
+     "end_min": 346
+    },
+    {
+     "kind": "asleep",
+     "start_min": 346,
+     "end_min": 425
+    },
+    {
+     "kind": "in_bed",
+     "start_min": 425,
+     "end_min": 436
+    }
+   ],
+   "stages": {
+    "available": true,
+    "names": {
+     "light": "Core",
+     "deep": "Deep",
+     "rem": "REM",
+     "awake": "Awake",
+     "unspecified": "Asleep (no stage)",
+     "no_data": "No data"
+    },
+    "minutes": {
+     "awake": 30,
+     "rem": 96,
+     "light": 187,
+     "deep": 77,
+     "unspecified": 0,
+     "no_data": 0
+    },
+    "segments": [
+     {
+      "stage": "light",
+      "start_min": 35,
+      "end_min": 59
+     },
+     {
+      "stage": "deep",
+      "start_min": 59,
+      "end_min": 85
+     },
+     {
+      "stage": "light",
+      "start_min": 85,
+      "end_min": 107
+     },
+     {
+      "stage": "rem",
+      "start_min": 107,
+      "end_min": 124
+     },
+     {
+      "stage": "light",
+      "start_min": 124,
+      "end_min": 142
+     },
+     {
+      "stage": "deep",
+      "start_min": 142,
+      "end_min": 172
+     },
+     {
+      "stage": "awake",
+      "start_min": 172,
+      "end_min": 200
+     },
+     {
+      "stage": "light",
+      "start_min": 200,
+      "end_min": 222
+     },
+     {
+      "stage": "rem",
+      "start_min": 222,
+      "end_min": 245
+     },
+     {
+      "stage": "awake",
+      "start_min": 245,
+      "end_min": 246
+     },
+     {
+      "stage": "light",
+      "start_min": 246,
+      "end_min": 275
+     },
+     {
+      "stage": "deep",
+      "start_min": 275,
+      "end_min": 294
+     },
+     {
+      "stage": "light",
+      "start_min": 294,
+      "end_min": 319
+     },
+     {
+      "stage": "rem",
+      "start_min": 319,
+      "end_min": 345
+     },
+     {
+      "stage": "awake",
+      "start_min": 345,
+      "end_min": 346
+     },
+     {
+      "stage": "light",
+      "start_min": 346,
+      "end_min": 372
+     },
+     {
+      "stage": "deep",
+      "start_min": 372,
+      "end_min": 374
+     },
+     {
+      "stage": "light",
+      "start_min": 374,
+      "end_min": 386
+     },
+     {
+      "stage": "rem",
+      "start_min": 386,
+      "end_min": 416
+     },
+     {
+      "stage": "light",
+      "start_min": 416,
+      "end_min": 425
+     }
+    ]
+   },
+   "wakes": [
+    {
+     "start_min": 172,
+     "end_min": 200,
+     "at": "3:37 AM",
+     "until": "4:05 AM"
+    }
+   ],
+   "insights": [
+    {
+     "kind": "sleep_window",
+     "text": "You fell asleep around 1:20 AM and woke up around 7:50 AM. You got into bed at 12:45 AM.",
+     "start_min": 35,
+     "end_min": 425,
+     "tone": "neutral",
+     "basis": "watch"
+    },
+    {
+     "kind": "asleep",
+     "text": "Your watch recorded about 6h asleep, out of 7h 16m in bed.",
+     "start_min": 35,
+     "end_min": 425,
+     "tone": "neutral",
+     "basis": "watch"
+    },
+    {
+     "kind": "fell_asleep",
+     "text": "The watch recorded about 35 min between getting into bed and falling asleep (from 12:45 AM to 1:20 AM).",
+     "start_min": 0,
+     "end_min": 35,
+     "tone": "neutral",
+     "basis": "watch"
+    },
+    {
+     "kind": "wake",
+     "text": "You were awake from 3:37 AM to 4:05 AM (28 min), then fell back asleep.",
+     "start_min": 172,
+     "end_min": 200,
+     "tone": "notice",
+     "basis": "watch"
+    },
+    {
+     "kind": "brief_wakes",
+     "text": "The watch also recorded 2 shorter awake periods (under 5 minutes). Brief awakenings are a normal part of sleep.",
+     "start_min": null,
+     "end_min": null,
+     "tone": "neutral",
+     "basis": "kb-wakeups"
+    }
+   ],
+   "caveats": [
+    "These times come from your watch's own sleep tracking (Apple Watch).",
+    "Wearables are good at telling sleep from wake overall, but they can miss short wake-ups or count lying still as sleep.",
+    "Sleep stages are shown as your watch labelled them. Wrist devices estimate stages much less reliably than a lab sleep study, so read them as a rough picture.",
+    "This is not a sleep score or a diagnosis."
+   ]
+  }
+ ],
+ "summary": {
+  "nights": 14,
+  "available": true,
+  "avg_asleep_min": 409,
+  "min_asleep_min": 315,
+  "max_asleep_min": 523,
+  "typical_asleep_clock": "1:08 AM",
+  "typical_woke_clock": "7:42 AM",
+  "asleep_iqr": [
+   "12:34 AM",
+   "1:35 AM"
+  ],
+  "asleep_spread_min": 61,
+  "asleep_range_min": 163,
+  "nights_with_long_wakes": 5,
+  "insights": [
+   "Across 14 nights, your watch recorded an average of 6h 49m asleep (from 5h 15m to 8h 43m).",
+   "You usually fell asleep around 1:08 AM and woke up around 7:42 AM.",
+   "On half of these nights you fell asleep between 12:34 AM and 1:35 AM.",
+   "On 5 of 14 nights the watch recorded at least one awake period of 5 minutes or more."
+  ]
+ },
+ "errors": [],
+ "persona": "hana",
+ "simulated": true,
+ "notes": [
+  "SIMULATED demo data for the fictional persona Hana. Nobody slept these nights."
+ ]
+}

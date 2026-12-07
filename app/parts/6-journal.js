@@ -4,11 +4,14 @@
    ===================================================================== */
 let bundled = null;          // sample data built into the page, or sleep_data.json next to it
 let selectedNight = null;
-function sleepData() { return S.sleep || bundled; }
+function sleepData() { return S.sleep || persona()?.sleep || bundled; }
 function nights() { return sleepData()?.nights || []; }
-const isSampleData = () => !S.sleep && !!bundled?.synthetic;
+const isSampleData = () => !S.sleep && !persona() && !!bundled?.synthetic;
+const isPersonaData = () => !S.sleep && !!persona();
 const PLATFORM = { apple_health: "Apple Watch", samsung_health: "Galaxy Watch", synthetic: "Sample data" };
-const watchName = n => n.provenance?.source_type === "synthetic_sample" ? "sample watch data" : `your ${PLATFORM[n.source?.platform] || "watch"}`;
+const watchName = n => n.provenance?.source_type === "synthetic_sample" ? "sample watch data"
+  : n.provenance?.source_type === "simulated_persona" ? `${persona()?.name || "the persona"}'s ${PLATFORM[n.source?.platform] || "watch"} (simulated)`
+  : `your ${PLATFORM[n.source?.platform] || "watch"}`;
 const nightLabel = n => new Date(n.night_of + "T12:00:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
 const mins = m => m == null ? "–" : m < 60 ? `${m} min` : `${Math.floor(m / 60)}h ${pad(m % 60)}m`;
 
@@ -26,6 +29,7 @@ function validateSleep(d) {
 }
 function sourcePill() {
   if (!nights().length) return `<span class="pill watch">Your watch</span>`;
+  if (isPersonaData()) return `<span class="pill sim">Simulated · ${esc(PLATFORM[nights().at(-1).source?.platform] || "watch")}</span>`;
   if (isSampleData() || sleepData()?.synthetic) return `<span class="pill sim">Sample data</span>`;
   const p = nights().at(-1).source?.platform;
   return `<span class="pill watch">${esc(PLATFORM[p] || "Your watch")}</span>`;
@@ -81,7 +85,7 @@ function renderHomeReport() {
 /* ---------- journal: one night ---------- */
 /* Loading your own data lives in Settings, to keep the Journal short. */
 function loaderBlock() {
-  return `<h2>Your sleep data</h2><p class="small muted">${S.sleep ? `Using your file (${S.sleep.nights.length} nights).` : "Until you load your own file, SleepWell shows synthetic sample nights."}</p>
+  return `<h2>Your sleep data</h2><p class="small muted">${S.sleep ? `Using your file (${S.sleep.nights.length} nights).` : isPersonaData() ? `Showing ${esc(persona().name)}'s simulated ${esc(persona().watch)} nights (demo persona).` : "Until you load your own file, SleepWell shows synthetic sample nights."}</p>
     <details class="more"><summary>How to load your own Apple Watch or Galaxy Watch data</summary>
     <ol class="small" style="margin:0;padding-left:20px;display:grid;gap:6px">
       <li><b>Export from your phone.</b> Apple Watch: iPhone Health app → your profile picture → <i>Export All Health Data</i> (gives <code>export.zip</code>). Galaxy Watch: Samsung Health → Settings → <i>Download personal data</i> (gives a folder of CSV files).</li>
@@ -114,7 +118,7 @@ function renderSleepPanel(viewing) {
           <span aria-hidden="true">📅</span> ${esc(nightLabel(n))} <span class="chev" aria-hidden="true">▾</span></button>
         <div class="night-cal card" id="night-cal" role="dialog" aria-label="Choose a night" hidden></div>
       </div>
-      <span class="small muted">${S.sleep ? "Loaded from your file" : isSampleData() ? "Sample data" : "Bundled with the app"} · ${all.length} nights</span></div>` : "";
+      <span class="small muted">${S.sleep ? "Loaded from your file" : isPersonaData() ? `${esc(persona().name)} · simulated` : isSampleData() ? "Sample data" : "Bundled with the app"} · ${all.length} nights</span></div>` : "";
   const quality = { complete: ["✓ Complete", "q-good"], partial: ["Partial", "q-part"], short: ["Short", "q-poor"] }[n.data_quality] || ["–", "q-part"];
   const head = headline(n, clk), rep = reportedFor(n, idx);
   box.innerHTML = picker + `
@@ -136,7 +140,7 @@ function renderSleepPanel(viewing) {
       <div class="card"><span class="ptag sensor">From the watch</span><p class="small">${esc(head.short)}</p></div>
       <div class="card"><span class="ptag you">You reported</span>${rep.html}</div>
     </div>
-    ${isSampleData() ? `<p class="small muted">Sample night: synthetic data generated for the demo.</p>` : ""}
+    ${isSampleData() ? `<p class="small muted">Sample night: synthetic data generated for the demo.</p>` : isPersonaData() ? `<p class="small muted">Simulated night and check-in for the fictional persona ${esc(persona().name)}.</p>` : ""}
     <details class="card flat more"><summary>See the full night and every observation</summary>${insightsBlock(n, clk)}</details>`;
   $("#night-btn") && wireNightPicker(all, n);
   $$("[data-ins]", box).forEach(el => {
@@ -427,7 +431,7 @@ function diaryEntries() {
 let editingId = null, deletingId = null;
 function renderDiary() {
   const list = diaryEntries();
-  $("#diary-pill").innerHTML = `<span class="pill user">Your entries</span>`;
+  $("#diary-pill").innerHTML = persona() ? `<span class="pill sim">${esc(persona().name)}'s entries · simulated</span>` : `<span class="pill user">Your entries</span>`;
   $("#mood-strip").innerHTML = list.slice(0, 14).reverse().map(e => `<div class="strip-day" title="${esc(moodOf(e).label)}"><span class="emo" aria-hidden="true">${moodOf(e).emo}</span><span>${esc(e.mood ? moodOf(e).label : "Note")}</span><span class="muted">${esc(fmtDay(e.date).replace(/^\w+,?\s*/, ""))}</span></div>`).join("") || `<p class="small muted">No check-ins yet.</p>`;
   const box = $("#entries");
   if (!list.length) { box.innerHTML = `<div class="empty"><p>Your morning check-ins will gather here. Each one takes a few seconds and earns a little fish food.</p><button class="btn small" data-nav="home">Check in now</button></div>`; return; }
@@ -435,7 +439,7 @@ function renderDiary() {
     if (e.id === editingId) return editForm(e);
     const m = moodOf(e);
     return `<article class="entry">
-      <div class="entry-top"><span class="mood-tag">${m.emo} ${esc(m.label)}</span><span class="row" style="gap:6px"><span class="small muted">${esc(fmtDay(e.date))}</span><span class="pill user">Your entry</span></span></div>
+      <div class="entry-top"><span class="mood-tag">${m.emo} ${esc(m.label)}</span><span class="row" style="gap:6px"><span class="small muted">${esc(fmtDay(e.date))}</span>${e.source_type === "simulated_persona" ? `<span class="pill sim">Simulated</span>` : `<span class="pill user">Your entry</span>`}</span></div>
       ${e.context_tags.length ? `<div class="chips">${e.context_tags.map(t => `<span class="chip">${esc(TAG[t].label)}</span>`).join("")}</div>` : ""}
       ${e.reflection_text ? `<p class="small">"${esc(e.reflection_text)}"</p>` : ""}
       ${deletingId === e.id
@@ -513,7 +517,7 @@ function renderPatterns() {
   const summary = inMonth ? `<p class="small muted">${esc(first.toLocaleDateString(undefined, { month: "long" }))}: ${[...MOODS.map(m => [m, counts[m.id] || 0]).filter(([, n]) => n).map(([m, n]) => `${m.emo} ${n} ${m.label.toLowerCase()}`), counts.note ? `📝 ${counts.note} note${counts.note > 1 ? "s" : ""}` : ""].filter(Boolean).join(" · ")}</p>
       ${tired >= 3 && top.length ? `<div class="obs"><span aria-hidden="true">💭</span><p class="small">On the ${tired} tired mornings this month, the context noted most often was ${top.map(([t, n]) => `"${esc(TAG[t].label.toLowerCase())}" (${n})`).join(" and ")}. This describes what was written down, not a cause.</p></div>` : ""}` : `<p class="small muted">No entries this month yet.</p>`;
   const recent = S.checkins.filter(c => (Date.now() - new Date(c.date + "T12:00:00")) / 864e5 < 7);
-  box.innerHTML = `<div class="card-head"><h2>Your month</h2><span class="pill user">Your entries</span></div>
+  box.innerHTML = `<div class="card-head"><h2>Your month</h2>${persona() ? `<span class="pill sim">Simulated</span>` : `<span class="pill user">Your entries</span>`}</div>
     <div class="cal-nav"><button class="btn ghost small" id="cal-prev" aria-label="Previous month">‹</button><b>${esc(monthName)}</b><button class="btn ghost small" id="cal-next" aria-label="Next month">›</button></div>
     <div class="cal-grid" role="group" aria-label="${esc(monthName)}">${["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(d => `<span class="cal-h">${d[0]}</span>`).join("")}${cells}</div>
     <div class="legend" style="margin-top:8px"><span><i class="d-bed" style="border-radius:50%"></i>Bedtime note</span><span><i class="d-ctx" style="border-radius:50%"></i>Context added</span></div>

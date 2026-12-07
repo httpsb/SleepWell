@@ -20,6 +20,7 @@ const TAGS = [
   { id: "screen", label: "Late-night screen use" },
   { id: "exercise", label: "Exercise" },
   { id: "disturbance", label: "Environmental disturbance" },
+  { id: "family", label: "Family or caregiving" },
   { id: "travel", label: "Travel" },
   { id: "schedule", label: "Unusual schedule" },
   { id: "other", label: "Other" },
@@ -169,6 +170,45 @@ if (typeof SW_EXTRA_KB !== "undefined") SW_EXTRA_KB.forEach(c => {
   if (!KB.some(k => k.id === c.id)) KB.push({ ...c, tags: Array.isArray(c.tags) ? c.tags : [], answer: c.answer || c.summary });
 });
 const KB_BY = Object.fromEntries(KB.map(k => [k.id, k]));
+
+/* "Did you know?" wind-down tips on the night screen. Every tip is checked against its
+   source, and each one says how strong the evidence is:
+     expert = recommended by sleep medicine bodies (AASM, Harvard Medical School)
+     some   = supported by research, but from a few or small studies
+     mixed  = studies are small or disagree; fine as a ritual, not a cure          */
+const EVIDENCE = { expert: "Sleep experts recommend", some: "Some research support", mixed: "Evidence is mixed" };
+const WINDDOWN_TIPS = [
+  { icon: "📝", ev: "some", title: "Write tomorrow's to-do list",
+    text: "In a sleep-lab study, young adults who spent 5 minutes writing a specific to-do list for the next few days fell asleep about 9 minutes faster than those who wrote about what they had already done.",
+    src: "Scullin et al., J Exp Psychol Gen 2018", url: "https://pubmed.ncbi.nlm.nih.gov/29058942/" },
+  { icon: "🚿", ev: "some", title: "A warm shower 1–2 hours before bed",
+    text: "A review of 17 studies found that a warm bath or shower 1–2 hours before bedtime, even for about 10 minutes, helped people fall asleep sooner. Warming up helps your body cool down afterwards, which is part of getting sleepy.",
+    src: "Haghayegh et al., Sleep Med Rev 2019", url: "https://pubmed.ncbi.nlm.nih.gov/31102877/" },
+  { icon: "☕", ev: "expert", title: "Caffeine lasts longer than it feels",
+    text: "In one study, caffeine taken even 6 hours before bed cut sleep by more than an hour, and people didn't notice. Sleep experts suggest avoiding caffeine in the afternoon and evening.",
+    src: "Drake et al., J Clin Sleep Med 2013 · AASM", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC3805807/" },
+  { icon: "🌬️", ev: "some", title: "Slow breathing and muscle relaxation",
+    text: "Relaxation techniques like slow belly breathing and progressive muscle relaxation are safe and easy, and are part of the main therapy for insomnia. The breathing bubble below is one way to try it.",
+    src: "NIH National Center for Complementary and Integrative Health", url: "https://www.nccih.nih.gov/health/tips/things-to-know-about-mind-and-body-practices-for-sleep-disorders" },
+  { icon: "🛏️", ev: "expert", title: "Can't sleep? Get up for a bit",
+    text: "If you haven't fallen asleep after about 20 minutes, get out of bed and do something quiet in low light, away from screens. Go back when you feel sleepy.",
+    src: "American Academy of Sleep Medicine (SleepEducation.org)", url: "https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" },
+  { icon: "🌙", ev: "expert", title: "Cool, dark and quiet",
+    text: "A quiet, dark, comfortably cool and well-ventilated bedroom helps sleep. Blackout curtains, an eye mask or earplugs can help when you can't change the room.",
+    src: "Harvard Medical School, Division of Sleep Medicine", url: "https://sleep.hms.harvard.edu/education-training/public-education/sleep-and-health-education-program/sleep-health-education-50" },
+  { icon: "📵", ev: "expert", title: "Screens off 30 minutes before bed",
+    text: "Sleep experts suggest limiting bright light in the evening and turning off electronic devices at least 30 minutes before bedtime.",
+    src: "American Academy of Sleep Medicine (SleepEducation.org)", url: "https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" },
+  { icon: "🍽️", ev: "expert", title: "Go light in the late evening",
+    text: "A large meal or alcohol close to bedtime can get in the way of sleep. If you're hungry at night, a light snack is a better choice.",
+    src: "American Academy of Sleep Medicine (SleepEducation.org)", url: "https://sleepeducation.org/healthy-sleep/healthy-sleep-habits/" },
+  { icon: "🍵", ev: "mixed", title: "Chamomile tea: a nice ritual, not a sleeping pill",
+    text: "A 2024 review of 10 trials found chamomile gave a small improvement in how well people rated their sleep, but the NIH says there's very little evidence it helps insomnia. A warm, caffeine-free cup can still be a calming part of your routine. Skip it if you're allergic to ragweed or daisies.",
+    src: "Complement Ther Med 2024 · NIH NCCIH", url: "https://www.nccih.nih.gov/health/chamomile" },
+  { icon: "💜", ev: "mixed", title: "Lavender scent: promising but unproven",
+    text: "Small studies, including one with college students, found that smelling lavender alongside good sleep habits improved sleep quality. But the NIH says it's still unclear whether lavender aromatherapy helps sleep, because the studies are small.",
+    src: "Lillehei et al., J Altern Complement Med 2015 · NIH NCCIH", url: "https://www.nccih.nih.gov/health/lavender" },
+];
 
 const SUGGESTED = [
   "Why might I feel tired after a long night?",

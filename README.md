@@ -1,57 +1,102 @@
-# SleepWell
+# SleepWell 🐟
 
-A mindful sleep awareness and reflection prototype: an aquarium that grows with reflection, a sea otter for bedtime and morning check-ins, a sleep journal and dashboard built on your own Apple Watch or Galaxy Watch sleep data, synthesised water ambience, and Marina the mermaid sleep guide.
+**Understand your nights, reflect on your days.**
 
-## What's here
+SleepWell is a mindful sleep awareness app. It pairs the sleep your Apple Watch or Galaxy Watch already tracks with how *you* say you felt in the morning, and helps you notice patterns gently, with no sleep scores and no pressure. A small aquarium grows as you reflect, a sea otter keeps you company at bedtime and in the morning, and Marina the mermaid answers sleep questions from cited sources.
 
-| Path | What it is |
-|---|---|
-| `app/index.html` | The whole app in one page (vanilla HTML/CSS/JS). Built from `app/parts/` by `build.py`. |
-| `build.py` | Rebuilds `app/index.html` from `app/parts/`. |
-| `app/sample_sleep_data.json` | 14 synthetic sample nights, built into the page so the dashboard works before you load your own. |
-| `scripts/wearable_pipeline.py` | Turns your Apple Health or Samsung Health export into `sleep_data.json`. |
-| `scripts/adapters/` | One adapter per export format; each wraps an open-source parser. |
-| `scripts/sleep_model.py` | Groups sleep into nights and writes the plain-language insights. |
-| `scripts/make_sample_exports.py` | Makes synthetic Apple and Samsung exports for demos and tests. |
-| `scripts/fetch_knowledge.py` | Fetches draft sleep-education cards from MedlinePlus and PubMed for review. |
-| `app/knowledge_cards.json` | Fetched cards and their review status (created by the script). Only approved cards are built into the app. |
-| `tests/` | Pipeline tests (synthetic data generated inside the tests only). |
+> SleepWell is a student prototype made for the *Mindfulness & Technology* course at Hanyang University (Fall 2026). It is **not a medical device**. It does not diagnose, treat or score sleep. If sleep problems keep affecting your days, please talk to a healthcare professional.
 
-## Run it locally
+**Try it:** [httpsb.github.io/SleepWell](https://httpsb.github.io/SleepWell/) *(after GitHub Pages is switched on, see [Publish your own copy](#publish-your-own-copy))*. It opens with 14 synthetic sample nights, so you can explore it without a watch.
+
+---
+
+## Why SleepWell
+
+Sleep trackers are good at numbers: duration, stages, scores and trends. But people still wonder: *Why am I still tired? What changed? What should I notice?* You can spend seven hours in bed and still wake up exhausted. A number can describe how long you slept; it cannot explain how the night felt.
+
+SleepWell shifts the question from **"Why?"** to **"What can I learn and improve?"** It builds awareness, not performance: no sleep scores, just your watch's sleep data next to how you felt that morning.
+
+## Project objectives: awareness before optimisation
+
+| | Question | What SleepWell does |
+|---|---|---|
+| **Observe** | What happened? | Makes nightly patterns visible without turning sleep into a performance score. |
+| **Reflect** | How do I feel? | Pairs wearable data with gentle morning and evening check-ins, in your own words. |
+| **Learn** | What patterns emerge? | Supports personal meaning-making through trends, prompts and honest explanations, with sleep education from reliable sources. |
+
+## Features
+
+- **Morning check-in.** Tired · Okay · Good · Refreshed, or your own words, plus optional context tags (exams or deadlines, caffeine, late screens, exercise…).
+- **Evening wind-down.** A bedtime note, a breathing bubble and four calming water sounds (synthesised in code) with a sleep timer. Dark mode switches on automatically in the evening.
+- **Sleep Journal.** Last night's sleep from your watch, a sleep-stage chart in the Apple/Samsung Health style, a calendar to browse past nights, and plain-language patterns across up to 14 nights. Watch data and your own check-in are always shown side by side, never mixed.
+- **Marina the mermaid.** A sleep guide who answers only from reviewed knowledge cards and shows her source. Works offline with pre-written answers, or live with a free AI model on Cloudflare Workers AI (see [Marina's live AI mode](#marinas-live-ai-mode)).
+- **Your own data.** Load your Apple Watch or Galaxy Watch export, converted on your own computer. Nothing is uploaded.
+- **Demo personas.** Two fictional people, Hana and Mark, with simulated nights and check-ins, clearly labelled as simulated.
+- **Accessible and calm.** Mobile-first layout, text labels on every mood, reduced-motion support and sound controls.
+
+## Gamification: an aquarium that rewards care, not performance
+
+- Earn **fish food** for checking in, writing a reflection and reviewing your nights.
+- Feed your fish, meet new **sea friends** and unlock **decorations** as your aquarium grows through landscape stages.
+- **No penalties, no pressure, just steady progress.** No streaks, no dying fish, no lost progress, no leaderboards.
+- Rewards are the same whether you feel tired or refreshed, and are never tied to sleep length.
+
+## Honest by design
+
+- **SleepWell never interprets raw sensor signals.** It shows the sleep and stage labels your watch already wrote.
+- **No sleep score, no diagnosis, no emotion read from data.** Patterns are described, not explained as causes.
+- **Everything is labelled:** *Sample data*, *From the watch*, *You reported*, *Computed*.
+- **Marina has safety rules** handled by the app itself: no diagnosis, no medication advice, crisis lines when someone may be in danger.
+- Every processing rule is listed with its source, or marked as a display choice. See [docs/HOW_THE_DATA_IS_PROCESSED.md](docs/HOW_THE_DATA_IS_PROCESSED.md).
+
+## Expected outcomes
+
+SleepWell is designed to help people:
+
+- **understand** their own sleep patterns and routines, without a score to chase;
+- **reflect** on how they feel in their own words;
+- **learn** about sleep health from reliable sources;
+- **feel calmer** about sleep, through a design that rewards care rather than performance.
+
+These are design goals, not measured results. The app has not been evaluated with real users yet; usability testing is planned (see [Roadmap](#roadmap)).
+
+---
+
+## Use it on your phone
+
+SleepWell is a web app: open it in your phone's browser and add it to your home screen, and it opens full screen like an app.
+
+1. Open **[httpsb.github.io/SleepWell](https://httpsb.github.io/SleepWell/)** in **Safari** (iPhone) or **Chrome** (Android).
+2. Add it to your home screen:
+   - **iPhone:** tap **Share** → **Add to Home Screen** → **Add**.
+   - **Android:** tap **⋮** → **Add to Home screen** (or **Install app**).
+3. Open **SleepWell** from your home screen. It starts with sample nights.
+
+To see **your own** sleep, you export it from your phone, convert it once on a computer, and load the small result file back on your phone. Step-by-step guide: **[docs/USING_ON_YOUR_PHONE.md](docs/USING_ON_YOUR_PHONE.md)**.
+
+> Your check-ins, aquarium and settings are saved only in that browser on that phone. There are no accounts. Clearing the browser's data resets SleepWell.
+
+## Run it on your computer
 
 Open `app/index.html` in a browser (double-click works), or serve it:
 
 ```bash
 cd app
-python -m http.server 8000      # open http://localhost:8000
+python -m http.server 8000      # then open http://localhost:8000
 ```
+
 In VS Code, the **Live Server** extension also works: right-click `app/index.html` → *Open with Live Server*.
 
-Marina answers from pre-written content when run locally. In the published Claude artifact she uses live Claude (each viewer is asked once).
-
-If the fish and otter don't move, your device is asking for reduced motion (on Windows: *Settings → Accessibility → Visual effects → Animation effects*). Tap **Turn on** in the banner, or choose *Full motion* in SleepWell's Settings. Water sounds start with the **Sound** button at the top.
-
-## Editing the app
-
-Edit the files in `app/parts/`, then rebuild the page:
-
-```bash
-python build.py
-```
-This writes `app/index.html`, a single self-contained page. Don't edit `index.html` by hand, as the next build overwrites it.
+If the fish don't move, your device is asking for reduced motion. Choose *Full motion* in SleepWell's **Settings**. Water sounds start with the **Sound** button at the top.
 
 ## Use your own sleep data
 
-SleepWell reads the sleep your watch already tracks. You export it from your phone, convert it on your computer, and load the result in the app. Nothing is uploaded anywhere.
-
-**1. Export from your phone**
-
-| Watch | How to export | You get |
+| Watch | Export on your phone | You get |
 |---|---|---|
 | Apple Watch | iPhone **Health** app → your profile picture → **Export All Health Data** | `export.zip` |
 | Galaxy Watch | **Samsung Health** → Settings → **Download personal data** | a folder of CSV files |
 
-**2. Convert it**
+Convert it on a computer with Python 3:
 
 ```bash
 pip install -r requirements.txt
@@ -59,78 +104,98 @@ python scripts/wearable_pipeline.py process --apple path/to/export.zip -o sleep_
 # or
 python scripts/wearable_pipeline.py process --samsung path/to/samsunghealth_folder -o sleep_data.json
 ```
-Run `inspect` instead of `process` to see what's in the export first. Useful options: `--last 30` (keep the latest 30 nights), `--long-wake-min 10` (only list wake-ups of 10+ minutes), `--samsung-clock utc|local` (if Samsung times look shifted by your time-zone offset).
 
-**3. Load it**
+Then in SleepWell: **Settings** → **Your sleep data** → *How to load your own Apple Watch or Galaxy Watch data* → **Load sleep_data.json**. Run `inspect` instead of `process` to see what's in an export first. More options and every processing rule: [docs/HOW_THE_DATA_IS_PROCESSED.md](docs/HOW_THE_DATA_IS_PROCESSED.md).
 
-In SleepWell → **Sleep Journal** → **Load your own sleep data**, pick `sleep_data.json`. It stays in your browser. If you serve the app, you can also put `sleep_data.json` next to `index.html` and it loads automatically.
+> **Privacy:** health exports contain far more than sleep (heart rate, workouts, sometimes locations). Keep only `sleep_data.json`, delete the raw export when you're done, and never commit either. `.gitignore` already blocks them.
 
-**No watch?** The app shows synthetic sample nights until you load your own. To make your own sample exports:
-```bash
-python scripts/make_sample_exports.py -o sample_exports --nights 14
-python scripts/wearable_pipeline.py process --apple sample_exports/apple/export.zip --synthetic -o app/sample_sleep_data.json
-python build.py
-```
+## Marina's live AI mode
 
-## How the data is processed
+Out of the box, Marina uses **pre-written answers** from her knowledge cards. That works everywhere, costs nothing and needs no key.
 
-Parsing is done by two existing open-source libraries, installed from PyPI (both MIT licence):
+For live AI answers, deploy the ready-made Cloudflare Worker in `server/marina-proxy/` and paste its address into `MARINA_ENDPOINT` in `app/parts/8-init.js`. It uses **Cloudflare Workers AI's free daily allowance**, with no API key in the page or the repo. Step-by-step guide: **[docs/MARINA_AI_SETUP.md](docs/MARINA_AI_SETUP.md)**.
 
-| Export | Library |
-|---|---|
-| Apple Health | [parse-apple-health-data](https://github.com/soomelauri/parse_apple_health_data) by Lauri Soome |
-| Samsung Health | [samsung-health-sdk](https://pypi.org/project/samsung-health-sdk/) (unofficial, not made by Samsung) |
+Whichever mode is on, the app's safety rules run first: medication, diagnosis, self-harm and rule-breaking requests always get fixed, pre-written responses, and live answers are checked before they are shown.
 
-**SleepWell never analyses raw sensor signals.** Whether you were asleep, awake or in bed comes only from the labels your watch already wrote (Apple HealthKit `HKCategoryValueSleepAnalysis`; Samsung Health sleep stages: awake, light, deep, REM). SleepWell groups and displays those labels.
+## Marina's knowledge cards
 
-SleepWell's own code (`scripts/adapters/`, `scripts/sleep_model.py`) turns their output into nights. Every rule is listed, with its basis, in `RULES` in `sleep_model.py`, in each `sleep_data.json`, and in the app under *Where these numbers come from*. Rules marked as SleepWell display choices are not clinical definitions.
+Marina answers only from reviewed lesson cards built on **MedlinePlus** (US National Library of Medicine), **SleepEducation.org** (American Academy of Sleep Medicine), **Harvard Medical School's Division of Sleep Medicine**, the **CDC**, **NIH NCCIH** and peer-reviewed research on **PubMed**. Each card shows its source in the app.
 
-- **Stages are shown as labelled, never interpreted.** The Journal's stage chart shows the watch's own core/light, deep and REM labels, like the Apple Health and Samsung Health charts. Every total and insight counts them all as *asleep*, and the chart says that wrist devices estimate stages much less reliably than a lab sleep study.
-- **One night per evening.** Sleep that starts before noon belongs to the previous evening. The longest sleep is the night; other sleep that day (e.g. a nap) is noted but not merged.
-- **One source per night.** If several apps recorded the same sleep, the one with the most asleep time is used (watches win ties). Time in bed can come from another source, such as the iPhone's bedtime schedule.
-- **Wake-ups.** Awake periods of 5+ minutes inside the night are listed; shorter ones are counted together. The 5 minutes is a display choice, not a clinical cut-off. The one sleep-science statement the app makes about them ("brief awakenings are a normal part of sleep") cites Bonnet & Arand, *EEG Arousal Norms by Age*, J Clin Sleep Med 2007.
-- **Gaps are not sleep.** Minutes inside the night with no watch data are shown as *No data*.
-- **Samsung clock times.** Samsung CSVs store a date-time plus a `time_offset`. Exports differ on whether that date-time is UTC or local, so the pipeline checks which reading puts sleep in the evening and records its choice in the output.
-
-Output: `sleep_data.json` (schema 2.0) with one entry per night (times, segments, the watch's stage labels, metrics, insights, caveats) and a summary across nights. No file names or paths are stored, and the owner's name that iOS adds to device names ("Ahmad's Apple Watch") is removed, so the file is safe to show in a demo. It still contains sleep times, so only share it with the person's permission.
-
-### Tested with
-Synthetic exports only so far (`tests/`). If you try it with a real export and something looks off, please open an issue with the `inspect` output (it contains no health values).
-
-## Marina's knowledge cards (MedlinePlus and PubMed)
-
-Marina only answers from lesson cards. Besides the hand-written ones, you can pull new material from two free, official sources:
-
-- **MedlinePlus** health topics (US National Library of Medicine): free, no key, up to 85 requests per minute.
-- **PubMed** via NCBI E-utilities: free, up to 3 requests per second without a key (10 with a free NCBI API key).
+To add cards from MedlinePlus and PubMed:
 
 ```bash
 python scripts/fetch_knowledge.py fetch          # saves DRAFT cards to app/knowledge_cards.json
 python scripts/fetch_knowledge.py list           # see each card's id and status
-# open app/knowledge_cards.json and rewrite "title", "summary" and "answer" in plain, calm language
+# rewrite "title", "summary" and "answer" in plain, calm language
 python scripts/fetch_knowledge.py approve mp-healthysleep pm-25454674
-python build.py                                  # approved cards appear in the app and Marina can cite them
+python build.py                                  # approved cards appear in the app
 ```
 
-Drafts never reach the app. Fetching again never overwrites cards you've edited. Run the script on your own computer: the Claude artifact can't call outside websites, so the cards are built into the page instead.
+Drafts never reach the app, and fetching again never overwrites cards you've edited.
 
-## Integrity rules built in
+---
 
-- No sleep score, stage interpretation or emotion inference anywhere. Watch stages appear only in the Journal's stage chart, exactly as the watch labelled them.
-- Every value carries `source_type` (`wearable_export`, `synthetic_sample`, `user_input`, `ai_generated`), and the UI labels each.
-- Fish food is awarded idempotently (keyed per action and day/entry/week) and never for mood or sleep length. No streaks, no lost progress.
-- Mermaid: self-harm, medication, diagnosis and rule-breaking requests are handled by fixed app responses, never left to the model. Live answers are retrieved from the curated sources, schema-validated and checked for banned claims before display; failures fall back to pre-written answers.
+## Project structure
+
+| Path | What it is |
+|---|---|
+| `app/index.html` | The whole app in one self-contained page (vanilla HTML/CSS/JS). **Built** from `app/parts/` by `build.py`; don't edit by hand. |
+| `app/parts/` | The source: styles, markup and scripts, numbered in build order. |
+| `app/assets/` | Illustrations (see `app/assets/CREDITS.md`), embedded into the page at build time. |
+| `app/sample_sleep_data.json` | 14 synthetic sample nights, built into the page. |
+| `app/personas/` | Simulated nights and check-ins for the demo personas Hana and Mark. |
+| `app/knowledge_cards.json` | Marina's fetched cards and their review status. |
+| `build.py` | Rebuilds `app/index.html`. |
+| `scripts/wearable_pipeline.py` | Turns an Apple Health or Samsung Health export into `sleep_data.json`. |
+| `scripts/adapters/` | One adapter per export format, each wrapping an open-source parser. |
+| `scripts/sleep_model.py` | Groups sleep into nights and writes the plain-language insights. All rules are in `RULES`. |
+| `scripts/make_sample_exports.py` | Makes synthetic Apple and Samsung exports for demos and tests. |
+| `scripts/make_persona_data.py` | Makes the demo personas' simulated data. |
+| `scripts/fetch_knowledge.py` | Fetches draft knowledge cards from MedlinePlus and PubMed. |
+| `server/marina-proxy/` | Optional Cloudflare Worker for Marina's live AI mode. |
+| `tests/` | Pipeline and knowledge-card tests (synthetic data only). |
+| `docs/` | Phone guide, data-processing rules and Marina AI setup. |
+
+## Development
+
+```bash
+pip install -r requirements.txt
+python build.py          # after editing anything in app/parts/
+python -m pytest         # run the tests
+```
+
+## Publish your own copy
+
+1. Fork this repo.
+2. In your fork: **Settings** → **Pages** → **Source: GitHub Actions**.
+3. Push to `main`. The workflow in `.github/workflows/pages.yml` publishes the `app/` folder to `https://<your-username>.github.io/SleepWell/`.
+
+## Roadmap
+
+- **Real user testing** with students and working adults, to measure usability and actual impact.
+- **Aquarium as a resting-mode display** when the phone is charging on its side at night (like iPhone StandBy).
+- **Live sync** with Apple HealthKit and Android Health Connect, so nobody has to export and convert files by hand.
+- Converting exports in the browser, so phone-only users don't need a computer.
+- Better offline matching for Marina, and more reviewed cards, including Korean and Malay.
 
 ## Known limitations
 
-- The knowledge-base links and summaries need a final review by the team (marked "review pending").
-- Data stays in the browser (localStorage); there are no accounts or server.
-- There's no live connection to the watch: you re-export to see new nights. A phone app using HealthKit or Health Connect could do this later.
-- The pipeline hasn't been checked against real Apple or Samsung exports yet, only synthetic ones.
-- Very large Apple exports (several GB) are read fully into memory by the parser and can be slow.
+- Wearable sleep stages are estimates, and exports differ by device.
+- The pipeline has only been tested with synthetic exports so far. If a real export looks wrong, please open an issue with the `inspect` output (it contains no health values).
+- Data stays in one browser on one device; there are no accounts, no backend and no sync.
+- Marina's offline mode matches keywords, so a few questions get a less relevant card.
+- The knowledge cards need regular review to stay reliable.
+- Very large Apple exports (several GB) can be slow to convert.
 
-## Acknowledgements
+## Contributing
 
-- [parse-apple-health-data](https://github.com/soomelauri/parse_apple_health_data), MIT licence
-- [samsung-health-sdk](https://pypi.org/project/samsung-health-sdk/), MIT licence
-- No chatbot evaluation set beyond the PRD's safety prompts has been run.
+Issues and pull requests are welcome. Please keep SleepWell's principles: no sleep scores, no diagnosis, no rewards for "good" sleep or moods, and a cited source for every sleep fact. Never include anyone's real health data in an issue, a test or a commit.
+
+## Credits and licence
+
+- SleepWell's code is released under the [MIT Licence](LICENSE).
+- Illustrations come from [SVG Repo](https://www.svgrepo.com) and keep their own licences (Apache 2.0, CC BY 4.0 and others). See [`app/assets/CREDITS.md`](app/assets/CREDITS.md).
+- Export parsing: [parse-apple-health-data](https://github.com/soomelauri/parse_apple_health_data) by Lauri Soome and [samsung-health-sdk](https://pypi.org/project/samsung-health-sdk/) (unofficial, not made by Samsung), both MIT licence.
+- SleepWell is not affiliated with Apple, Samsung or any of the organisations whose sleep-education material it cites.
+
+Made by Balqis, Hanyang University, Mindfulness & Technology, Fall 2026.

@@ -28,7 +28,11 @@ function wire() {
   $("#gn-fade").onclick = async () => { S.prefs.fadeMin = 15; save(); if (!Amb.playing) await Amb.play(); else Amb.startFade(15); renderAmb(); toast("Water sounds will fade out in 15 minutes"); };
   $("#pref-mode").onchange = e => { S.prefs.mode = e.target.value; save(); renderHome(); };
   $("#pref-theme").onchange = e => { S.prefs.theme = e.target.value; save(); applyTheme(); };
-  $("#hdr-theme").onclick = () => { S.prefs.theme = isDark() ? "light" : "dark"; save(); renderPrefs(); applyTheme(); toast(isDark() ? "Dark mode on" : "Light mode on"); };
+  $$(".mode-toggle [data-mode]").forEach(b => b.onclick = () => {
+    if (currentMode() === b.dataset.mode && S.prefs.mode !== "auto") return;
+    S.prefs.mode = b.dataset.mode; S.prefs.theme = "auto"; save(); renderPrefs(); renderHome();
+    toast(b.dataset.mode === "evening" ? "Night view: before bed 🌙" : "Morning view: after waking ☀️");
+  });
   $("#pref-motion").onchange = e => { S.prefs.motion = e.target.value; save(); applyMotion(); Tanks.visibilityChanged(); };
   mq.addEventListener?.("change", () => { applyMotion(); Tanks.visibilityChanged(); });
   $$("[data-confirm]").forEach(b => b.onclick = () => {
@@ -45,12 +49,63 @@ function wire() {
 }
 function greet() { renderHistory(); }
 
+/* ---------- demo personas: banner, picker, full refresh ---------- */
+function renderPersonaUI() {
+  const P = persona(), strip = $("#persona-strip"), pick = $("#persona-pick");
+  document.documentElement.classList.toggle("is-persona", !!P);
+  if (strip) {
+    strip.hidden = !P;
+    if (P) strip.innerHTML = `<span class="ps-av ${personaId}" aria-hidden="true">${P.name[0]}</span><span class="ps-txt"><b>${esc(P.name)}</b> · ${esc(P.watch)}<small>Demo persona · simulated data</small></span><button type="button" class="btn small ghost" id="ps-switch">Switch</button>`;
+    $("#ps-switch") && ($("#ps-switch").onclick = () => { go("preferences"); $("#demo-card")?.scrollIntoView({ block: "start" }); });
+  }
+  if (pick && HAS_PERSONAS) {
+    const opt = (id, P) => `<button type="button" class="persona-opt ${personaId === id ? "on" : ""}" data-persona="${id}" aria-pressed="${personaId === id}">
+        <span class="ps-av ${id}" aria-hidden="true">${P.name[0]}</span><span><b>${esc(P.name)}</b><small>${esc(P.role)} · ${esc(P.watch)}</small></span></button>`;
+    pick.innerHTML = `<div><b>Demo persona</b><p class="small muted">Load a fictional person with two weeks of simulated nights, check-ins and notes. Each persona's history is kept separate from yours, and from each other.</p></div>
+      <div class="persona-opts">${Object.entries(SW_PERSONAS).map(([id, P]) => opt(id, P)).join("")}
+        <button type="button" class="persona-opt ${personaId ? "" : "on"}" data-persona="" aria-pressed="${!personaId}"><span class="ps-av you" aria-hidden="true">🫧</span><span><b>Off</b><small>Your own SleepWell</small></span></button></div>
+      ${personaId ? `<p class="small">${esc(persona().blurb)}</p><button type="button" class="btn small soft" id="persona-reset">Restart ${esc(persona().name)}'s demo</button>` : ""}`;
+    $$("[data-persona]", pick).forEach(b => b.onclick = () => { if ((b.dataset.persona || null) !== personaId) switchPersona(b.dataset.persona || null); });
+    $("#persona-reset") && ($("#persona-reset").onclick = () => switchPersona(personaId, true));
+  }
+}
+function refreshAll() {
+  const view = VIEWS.find(v => !$("#v-" + v).hidden) || "home";
+  selectedNight = null; chatTurns = []; chatThinking = false; Unlocks.queue = [];
+  if (typeof lessonIdx !== "undefined") lessonIdx = null;
+  applyTheme.done = false; applyTheme(); renderPrefs(); refreshFood();
+  Tanks.list.forEach(t => t.fish = []); Tanks.syncAll();
+  renderKB(); renderHistory(); renderPersonaUI(); renderHome();
+  go(view, false);
+}
+
+/* Marina's live AI. Paste your Cloudflare Worker address from server/marina-proxy
+   (see docs/MARINA_AI_SETUP.md). Leave "" to keep Marina on pre-written answers. */
+const MARINA_ENDPOINT = "https://sleepwell-marina.httpsb-sleepwell.workers.dev";
+
+async function askProxy(prompt, { signal } = {}) {
+  const r = await fetch(MARINA_ENDPOINT, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ prompt }),
+    signal,
+  });
+  if (r.status === 429) throw { code: "rate_limited" };
+  if (!r.ok) throw { code: "unavailable" };
+  return r.json();
+}
+
 async function connectClaude() {
   try {
-    if (!window.claude?.use) throw 0;
-    const s = await window.claude.use("sample");
-    if (!s) throw 0;
-    sampleFn = s; setGuideMode("live");
+    if (window.claude?.use) {                       // inside a Claude artifact
+      const s = await window.claude.use("sample");
+      if (s) { sampleFn = s; setGuideMode("live"); return; }
+    }
+    if (MARINA_ENDPOINT) {                          // your own proxy (Cloudflare Worker)
+      sampleFn = { json: (prompt, opts) => askProxy(prompt, opts) };
+      setGuideMode("live"); return;
+    }
+    throw 0;
   } catch (e) { sampleFn = null; setGuideMode("offline"); }
 }
 async function loadBundled() {
@@ -82,6 +137,7 @@ function init() {
   const start = location.hash.slice(1);
   go(VIEWS.includes(start) ? start : "home", false);
   renderHome();
+  renderPersonaUI();
   setGuideMode("connecting"); connectClaude(); loadBundled();
 }
 init();

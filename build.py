@@ -16,6 +16,7 @@ PARTS = ROOT / "app" / "parts"
 OUT = ROOT / "app" / "index.html"
 SAMPLE = ROOT / "app" / "sample_sleep_data.json"
 ASSETS = ROOT / "app" / "assets"
+PERSONAS = ROOT / "app" / "personas"           # simulated demo personas (scripts/make_persona_data.py + personas.json)
 KNOWLEDGE = ROOT / "app" / "knowledge_cards.json"  # from scripts/fetch_knowledge.py; only approved cards are built in
 
 HEAD = """<!DOCTYPE html>
@@ -44,6 +45,12 @@ def main():
     if SAMPLE.exists():  # synthetic demo nights, so the dashboard works opened straight from disk
         data = json.dumps(json.loads(SAMPLE.read_text(encoding="utf-8")), separators=(",", ":"))
         sample = "<script>\nconst SAMPLE_SLEEP = " + data.replace("</", "<\\/") + ";\n</script>\n"
+    personas = ""
+    if (PERSONAS / "personas.json").exists():
+        prof = json.loads((PERSONAS / "personas.json").read_text(encoding="utf-8"))
+        bundle = {k: {**v, "sleep": json.loads((PERSONAS / f"{k}_sleep.json").read_text(encoding="utf-8"))}
+                  for k, v in prof.items() if not k.startswith("_") and (PERSONAS / f"{k}_sleep.json").exists()}
+        personas = "<script>\nconst SW_PERSONAS = " + json.dumps(bundle, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/") + ";\n</script>\n"
     extra, n_extra = "", 0
     if KNOWLEDGE.exists():
         keep = ("id", "site", "title", "source", "url", "date", "summary", "answer", "tags", "reviewed")
@@ -51,7 +58,7 @@ def main():
         n_extra = len(approved)
         extra = "<script>\nconst SW_EXTRA_KB = " + json.dumps(approved, ensure_ascii=False).replace("</", "<\\/") + ";\n</script>\n"
     html = (HEAD + style + "\n</head>\n<body>\n" + markup
-            + "\n" + art + sample + extra + "<script>\n" + "\n".join(scripts) + "\n</script>\n</body>\n</html>\n")
+            + "\n" + art + sample + personas + extra + "<script>\n" + "\n".join(scripts) + "\n</script>\n</body>\n</html>\n")
     OUT.write_text(html, encoding="utf-8", newline="\n")
     print(f"Built {OUT.relative_to(ROOT)} ({len(html.encode('utf-8')) // 1024} KB) from {2 + len(scripts)} parts and {len(assets)} illustrations, plus {n_extra} approved knowledge card(s)")
 

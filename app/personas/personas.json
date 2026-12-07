@@ -1,0 +1,68 @@
+{
+  "_note": "SIMULATED demo entries for SleepWell's two fictional personas. Nobody wrote these. Dates are the morning of each check-in (check-ins) or the evening of each note (bedtime notes). The newest morning is left empty so it can be done live in the demo. Sleep nights come from scripts/make_persona_data.py.",
+  "hana": {
+    "name": "Hana",
+    "role": "University student",
+    "watch": "Apple Watch",
+    "blurb": "Studies late in exam season, bedtime changes a lot, sometimes wakes at night and struggles to fall back asleep.",
+    "checkins": [
+      { "date": "2026-11-24", "mood": "good", "context_tags": [], "reflection_text": "Fresh start to the week." },
+      { "date": "2026-11-25", "mood": "tired", "context_tags": ["exams", "late", "caffeine"], "reflection_text": "Woke up around 3:40 and lay there thinking about the stats exam." },
+      { "date": "2026-11-26", "mood": "okay", "context_tags": ["exams", "screen"], "reflection_text": "" },
+      { "date": "2026-11-27", "mood": "tired", "context_tags": ["exams", "late", "caffeine"], "reflection_text": "Studied until 2. Is seven hours even enough for me?" },
+      { "date": "2026-11-28", "mood": "okay", "context_tags": ["exams", "stress"], "reflection_text": "Exam day. Woke at 4 and couldn't really fall back asleep, but felt okay once I got going." },
+      { "date": "2026-11-29", "mood": "refreshed", "context_tags": [], "reflection_text": "Slept in!" },
+      { "date": "2026-12-01", "mood": "tired", "context_tags": ["stress"], "reflection_text": "Sunday night, took ages to fall asleep." },
+      { "date": "2026-12-02", "mood": "okay", "context_tags": ["late", "screen"], "reflection_text": "Watched videos in bed for longer than I planned." },
+      { "date": "2026-12-03", "mood": "tired", "context_tags": ["exams", "caffeine"], "reflection_text": "Coffee at 5 pm to finish my report. Woke up around 4:30." },
+      { "date": "2026-12-04", "mood": "refreshed", "context_tags": ["exercise"], "reflection_text": "Last exam done! Went for a walk by the river after." },
+      { "date": "2026-12-05", "mood": "good", "context_tags": [], "reflection_text": "" }
+    ],
+    "bedNotes": [
+      { "date": "2026-11-24", "text": "Stats exam on Thursday. Still two chapters to go." },
+      { "date": "2026-11-27", "text": "Exam tomorrow at 9. Trying to stop studying now." },
+      { "date": "2026-12-02", "text": "Had coffee late to finish the report. Feeling a bit wired." },
+      { "date": "2026-12-06", "text": "Final presentation tomorrow! Mind is racing a bit, going to try the breathing bubble." }
+    ],
+    "readCards": ["kb-duration", "kb-caffeine", "kb-screens", "kb-wakeups", "kb-regular", "kb-winddown"],
+    "aquarium": {
+      "fish_food_balance": 3,
+      "progression_state": { "total_earned": 16, "feedings": 9 },
+      "tank_fish_ids": ["clown", "tang", "gold", "betta", "crab"],
+      "tank_decor_ids": ["seagrass", "pebbles", "rocks", "kelp", "conch", "coral", "shells"]
+    }
+  },
+  "mark": {
+    "name": "Mark",
+    "role": "Office worker and dad",
+    "watch": "Galaxy Watch",
+    "blurb": "Full days at the office and a toddler at home. Steady bedtime, but often wakes up tired after what seems like a full night.",
+    "checkins": [
+      { "date": "2026-11-24", "mood": "tired", "context_tags": ["family"], "reflection_text": "Little one was up around 2 again. Teething." },
+      { "date": "2026-11-25", "mood": "tired", "context_tags": ["family", "stress"], "reflection_text": "Another early-morning wake-up. Long day at work ahead." },
+      { "date": "2026-11-26", "mood": "okay", "context_tags": ["stress", "screen"], "reflection_text": "Answered work emails in bed. Didn't help." },
+      { "date": "2026-11-27", "mood": "tired", "context_tags": ["family"], "reflection_text": "Up with the baby around 3. Took a while to settle both of us." },
+      { "date": "2026-11-28", "mood": "good", "context_tags": ["exercise"], "reflection_text": "Full night for once. Cycled to work." },
+      { "date": "2026-11-29", "mood": "okay", "context_tags": ["family"], "reflection_text": "" },
+      { "date": "2026-11-30", "mood": "good", "context_tags": [], "reflection_text": "Family day at the park." },
+      { "date": "2026-12-01", "mood": "tired", "context_tags": ["family"], "reflection_text": "Over 7 hours in bed and I still feel heavy this morning." },
+      { "date": "2026-12-02", "mood": "okay", "context_tags": [], "reflection_text": "" },
+      { "date": "2026-12-03", "mood": "tired", "context_tags": ["stress", "late", "screen"], "reflection_text": "Deadline. Was on the laptop until midnight." },
+      { "date": "2026-12-04", "mood": "tired", "context_tags": ["family", "caffeine"], "reflection_text": "Toddler nightmare around 3. Already on coffee number two." },
+      { "date": "2026-12-05", "mood": "good", "context_tags": [], "reflection_text": "" },
+      { "date": "2026-12-06", "mood": "okay", "context_tags": ["family"], "reflection_text": "Weekend, but the little one still wakes us at 6:30." }
+    ],
+    "bedNotes": [
+      { "date": "2026-11-25", "text": "Big client deck due Thursday." },
+      { "date": "2026-12-02", "text": "Deadline tomorrow. Need to stop checking email." },
+      { "date": "2026-12-06", "text": "Kid finally asleep. Want to try the water sounds tonight." }
+    ],
+    "readCards": ["kb-inertia", "kb-winddown", "kb-wakeups"],
+    "aquarium": {
+      "fish_food_balance": 2,
+      "progression_state": { "total_earned": 12, "feedings": 7 },
+      "tank_fish_ids": ["clown", "tang", "gold", "betta"],
+      "tank_decor_ids": ["seagrass", "pebbles", "rocks", "shells", "kelp", "coral"]
+    }
+  }
+}
