@@ -142,3 +142,9 @@ function init() {
 }
 init();
 setInterval(() => { if (S.prefs.theme === "auto") applyTheme(); }, 5 * 60 * 1000);
+
+/* ---------- installable app (PWA): offline support when served over http(s) ----------
+   Skipped when the page is opened as a file or inside a Claude artifact; see app/sw.js. */
+if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+  addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
+}

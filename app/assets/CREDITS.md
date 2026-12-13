@@ -39,3 +39,7 @@ Seagrass, kelp, coral, little shells, flowers, the rock arch, sand hills and sce
 
 Please double-check the licence shown on each file's svgrepo.com page before publishing; the seahorse and
 jellyfish pages list their own terms.
+
+## App icon
+
+`app/icons/` (the installable app's icon): the sleeping sea otter from `characters/otter-svgrepo-com.svg` (Google Noto Emoji, Apache License 2.0), with the moon and "z z z" from SleepWell's evening home screen, on a background drawn for SleepWell.

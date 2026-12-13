@@ -13,10 +13,10 @@ SleepWell runs in your phone's browser. You can add it to your home screen so it
 **Android (Chrome)**
 
 1. Open [httpsb.github.io/SleepWell](https://httpsb.github.io/SleepWell/) in **Chrome**.
-2. Tap **⋮** → **Add to Home screen** (on some phones, **Install app**).
+2. Tap **⋮** → **Install app** (on some phones, **Add to Home screen**).
 3. Open **SleepWell** from your home screen.
 
-SleepWell starts with **14 synthetic sample nights** (labelled *Sample data*), so you can try every screen straight away.
+SleepWell opens full screen with its own fish icon and keeps working without internet. It starts with **14 synthetic sample nights** (labelled *Sample data*), so you can try every screen straight away.
 
 > **Where your data lives.** Check-ins, the aquarium and settings are saved in the browser storage of the app you opened SleepWell in. On iPhone, the home-screen app and Safari keep **separate** storage, so pick one and stick with it. Clearing your browser's website data resets SleepWell. There are no accounts and nothing is sent to a server.
 

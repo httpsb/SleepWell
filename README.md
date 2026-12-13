@@ -67,10 +67,12 @@ These are design goals, not measured results. The app has not been evaluated wit
 SleepWell is a web app: open it in your phone's browser and add it to your home screen, and it opens full screen like an app.
 
 1. Open **[httpsb.github.io/SleepWell](https://httpsb.github.io/SleepWell/)** in **Safari** (iPhone) or **Chrome** (Android).
-2. Add it to your home screen:
+2. Install it:
    - **iPhone:** tap **Share** → **Add to Home Screen** → **Add**.
-   - **Android:** tap **⋮** → **Add to Home screen** (or **Install app**).
-3. Open **SleepWell** from your home screen. It starts with sample nights.
+   - **Android:** tap **⋮** → **Install app** (or **Add to Home screen**).
+3. Open **SleepWell** from your home screen. It opens full screen with its own fish icon, works offline, and starts with sample nights.
+
+SleepWell is an installable web app (PWA): `app/manifest.webmanifest` describes it, and `app/sw.js` saves it for offline use.
 
 To see **your own** sleep, you export it from your phone, convert it once on a computer, and load the small result file back on your phone. Step-by-step guide: **[docs/USING_ON_YOUR_PHONE.md](docs/USING_ON_YOUR_PHONE.md)**.
 
@@ -142,6 +144,7 @@ Drafts never reach the app, and fetching again never overwrites cards you've edi
 | `app/index.html` | The whole app in one self-contained page (vanilla HTML/CSS/JS). **Built** from `app/parts/` by `build.py`; don't edit by hand. |
 | `app/parts/` | The source: styles, markup and scripts, numbered in build order. |
 | `app/assets/` | Illustrations (see `app/assets/CREDITS.md`), embedded into the page at build time. |
+| `app/manifest.webmanifest`, `app/sw.js`, `app/icons/` | What makes SleepWell installable and usable offline (PWA). |
 | `app/sample_sleep_data.json` | 14 synthetic sample nights, built into the page. |
 | `app/personas/` | Simulated nights and check-ins for the demo personas Hana and Mark. |
 | `app/knowledge_cards.json` | Marina's fetched cards and their review status. |
@@ -176,10 +179,12 @@ python -m pytest         # run the tests
 - **Aquarium as a resting-mode display** when the phone is charging on its side at night (like iPhone StandBy).
 - **Live sync** with Apple HealthKit and Android Health Connect, so nobody has to export and convert files by hand.
 - Converting exports in the browser, so phone-only users don't need a computer.
+- A native app shell (for example Capacitor) with HealthKit and Health Connect, so last night's sleep arrives automatically.
 - Better offline matching for Marina, and more reviewed cards, including Korean and Malay.
 
 ## Known limitations
 
+- **Sleep data must be exported by hand.** Web apps can't read Apple Health or Health Connect, so users export their data and load it into SleepWell. The data is only as recent as the last export: check-ins are daily, but sleep nights arrive when the user next exports (for example once a week). Only a native app could read last night's sleep automatically.
 - Wearable sleep stages are estimates, and exports differ by device.
 - The pipeline has only been tested with synthetic exports so far. If a real export looks wrong, please open an issue with the `inspect` output (it contains no health values).
 - Data stays in one browser on one device; there are no accounts, no backend and no sync.
